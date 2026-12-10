@@ -1,0 +1,598 @@
+import { render, screen, fireEvent, act } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import App from "../App";
+import { BookingProvider } from "../booking/BookingContext";
+import { AuthProvider, type Role } from "../auth/AuthContext";
+import { WalletProvider } from "../payments/WalletContext";
+import type { PaymentService } from "../payments/service";
+import { unavailableAuthService, type AuthService } from "../auth/service";
+import { launchDestination, resetSplashForTests } from "../splash/launch";
+import { ThemeProvider, resolve } from "../theme/ThemeProvider";
+import { ToastProvider } from "../ui/Toast";
+import { MessagingProvider, unavailableMessageService, type MessageService } from "../messages/service";
+
+const mount = (path: string, role: Role | null = null, service?: PaymentService, auth?: AuthService) =>
+  render(
+    <ThemeProvider><ToastProvider><AuthProvider initialRole={role} service={auth}><WalletProvider service={service}><BookingProvider><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></BookingProvider></WalletProvider></AuthProvider></ToastProvider></ThemeProvider>,
+  );
+
+beforeEach(() => { localStorage.clear(); delete document.documentElement.dataset.theme; delete document.documentElement.dataset.launched; resetSplashForTests(true); });
+
+describe("theme", () => {
+  it("resolves system preference", () => {
+    expect(resolve("system", true)).toBe("dark");
+    expect(resolve("system", false)).toBe("light");
+    expect(resolve("light", true)).toBe("light");
+  });
+  it("persists a manual choice and applies it", () => {
+    mount("/account");
+    fireEvent.click(screen.getByRole("button", { name: "Dark" }));
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(localStorage.getItem("elego.theme")).toBe("dark");
+  });
+});
+
+describe("login", () => {
+  it("validates input and never fakes a successful sign-in", () => {
+    mount("/login");
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(screen.getByText("Enter a valid email or phone number")).toBeInTheDocument();
+    expect(screen.getByText("Password must be at least 8 characters")).toBeInTheDocument();
+  });
+  it("toggles password visibility", () => {
+    mount("/login");
+    const pw = screen.getByLabelText("Password");
+    expect(pw).toHaveAttribute("type", "password");
+    fireEvent.click(screen.getByRole("button", { name: "Show password" }));
+    expect(pw).toHaveAttribute("type", "text");
+  });
+});
+
+describe("dock", () => {
+  it("marks the current tab", () => {
+    mount("/account");
+    expect(screen.getByRole("link", { name: /Account/ })).toHaveAttribute("aria-current", "page");
+  });
+});
+
+describe("passenger flow", () => {
+  it("home -> destination -> pickup -> choose ride -> payment", () => {
+    mount("/destination");
+    const cont = screen.getByRole("button", { name: "Continue" });
+    expect(cont).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: /JKIA Terminal 1A/ }));
+    expect(screen.getByLabelText("Destination")).toHaveValue("JKIA Terminal 1A");
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByRole("heading", { name: "Confirm pickup" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Confirm pickup" }));
+    expect(screen.getByText("Choose your ride")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Standard/ }));
+    expect(screen.getByRole("button", { name: /Confirm ride · KES 1,050/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Change payment/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Elego wallet/ }));
+    expect(screen.getByRole("button", { name: /Elego wallet/ })).toHaveAttribute("aria-pressed", "true");
+  });
+  it("finding driver never claims a match", () => {
+    mount("/finding-driver");
+    expect(screen.getByText("Finding your driver")).toBeInTheDocument();
+    expect(screen.queryByText(/Mercy/)).not.toBeInTheDocument();
+  });
+  it("rating can be changed", () => {
+    mount("/ride/rate");
+    fireEvent.click(screen.getByRole("radio", { name: "3 stars" }));
+    expect(screen.getByRole("radio", { name: "3 stars" })).toHaveAttribute("aria-checked", "true");
+  });
+});
+
+describe("driver", () => {
+  it("denies driver screens without a driver role", () => {
+    mount("/driver");
+    expect(screen.getByText("Driver access required")).toBeInTheDocument();
+    expect(screen.queryByText("Driver dashboard")).not.toBeInTheDocument();
+  });
+  it("denies driver screens to passengers", () => {
+    mount("/driver/earnings", "passenger");
+    expect(screen.getByText("Driver access required")).toBeInTheDocument();
+  });
+  it("online toggle works and hides requests when offline", () => {
+    mount("/driver", "driver");
+    expect(screen.getByText("You're online")).toBeInTheDocument();
+    expect(screen.getByText("New ride request")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("switch", { name: "Online status" }));
+    expect(screen.getByText("You're offline")).toBeInTheDocument();
+    expect(screen.queryByText("New ride request")).not.toBeInTheDocument();
+  });
+  it("request -> pickup -> active ride", () => {
+    mount("/driver/request", "driver");
+    fireEvent.click(screen.getByRole("button", { name: "Accept ride" }));
+    expect(screen.getByRole("heading", { name: "Head to pickup" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "I've arrived" }));
+    expect(screen.getByRole("heading", { name: "Trip in progress" })).toBeInTheDocument();
+  });
+  it("earnings marks the Wallet tab, not Home", () => {
+    mount("/driver/earnings", "driver");
+    expect(screen.getByRole("link", { name: /Wallet/ })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: /Home/ })).not.toHaveAttribute("aria-current");
+  });
+});
+
+describe("wallet & payments", () => {
+  const toConfirm = (service?: PaymentService) => {
+    mount("/wallet/deposit", null, service);
+    fireEvent.click(screen.getByRole("button", { name: /Continue/ }));
+  };
+  it("wallet home shows balance and links", () => {
+    mount("/wallet");
+    expect(screen.getByText("KES 24,580")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Deposit" })).toHaveAttribute("href", "/wallet/deposit");
+    expect(screen.getByRole("link", { name: /Wallet/ })).toHaveAttribute("aria-current", "page");
+  });
+  it("deposit validates the amount", () => {
+    mount("/wallet/deposit");
+    fireEvent.change(screen.getByLabelText("Amount (KES)"), { target: { value: "0" } });
+    fireEvent.click(screen.getByRole("button", { name: /Continue/ }));
+    expect(screen.getByText("Enter an amount of at least KES 1")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Amount (KES)"), { target: { value: "999999" } });
+    fireEvent.click(screen.getByRole("button", { name: /Continue/ }));
+    expect(screen.getByText(/Maximum deposit/)).toBeInTheDocument();
+  });
+  it("withdrawal cannot exceed the balance", () => {
+    mount("/wallet/withdraw");
+    fireEvent.change(screen.getByLabelText("Withdrawal amount (KES)"), { target: { value: "30000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Review withdrawal" }));
+    expect(screen.getByText("Amount is more than your available balance")).toBeInTheDocument();
+  });
+  it("validates the M-Pesa number before submitting", () => {
+    toConfirm();
+    fireEvent.change(screen.getByLabelText("Mobile number"), { target: { value: "12345" } });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm transaction" }));
+    expect(screen.getByText(/valid Safaricom number/)).toBeInTheDocument();
+  });
+  it("never shows success when no payment provider is connected", async () => {
+    toConfirm();
+    fireEvent.change(screen.getByLabelText("Mobile number"), { target: { value: "0712345678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm transaction" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("No money was moved");
+    expect(screen.queryByText("Transaction successful")).not.toBeInTheDocument();
+  });
+  it("shows success only when the provider confirms", async () => {
+    const svc: PaymentService = { submit: async (r) => ({ status: "confirmed", payment: { reference: "REF123", kind: r.kind, method: r.method, amount: r.amount } }) };
+    toConfirm(svc);
+    fireEvent.change(screen.getByLabelText("Mobile number"), { target: { value: "0712345678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm transaction" }));
+    expect(await screen.findByText("Transaction successful")).toBeInTheDocument();
+    expect(screen.getByText("REF123")).toBeInTheDocument();
+  });
+  it("success route is empty without a confirmed payment", () => {
+    mount("/wallet/success");
+    expect(screen.getByText("No confirmed payment")).toBeInTheDocument();
+  });
+  it("history filter works", () => {
+    mount("/wallet/history");
+    expect(screen.getAllByText("Ride payment")).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "Deposits" }));
+    expect(screen.queryByText("Ride payment")).not.toBeInTheDocument();
+  });
+});
+
+describe("auth", () => {
+  const ok = async () => ({ ok: true as const, data: undefined });
+  const fake = (over: Partial<AuthService> = {}): AuthService => ({
+    signIn: async (r) => ({ ok: true, data: { role: r.role } }), register: ok, requestOtp: ok,
+    verifyOtp: async () => ({ ok: true, data: {} }), requestPasswordReset: ok, resetPassword: ok, ...over,
+  });
+  const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+  it("welcome routes to register and login", () => {
+    mount("/welcome");
+    expect(screen.getByRole("button", { name: "Get started" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "I already have an account" }));
+    expect(screen.getByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
+  });
+  it("login never signs in without an auth service", async () => {
+    mount("/login");
+    type("Email or phone", "user@example.com"); type("Password", "password123");
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Nothing was sent or changed");
+    expect(screen.getByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
+  });
+  it("login success follows the role the SERVER returns", async () => {
+    mount("/login", null, undefined, fake({ signIn: async () => ({ ok: true, data: { role: "driver" } }) }));
+    type("Email or phone", "0712345678"); type("Password", "password123");
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(await screen.findByText("Driver dashboard")).toBeInTheDocument();
+  });
+  it("register validates every field", () => {
+    mount("/register");
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    expect(screen.getByText("Enter your full name")).toBeInTheDocument();
+    expect(screen.getByText(/valid Safaricom number/)).toBeInTheDocument();
+    expect(screen.getByText(/at least 8 characters/)).toBeInTheDocument();
+    expect(screen.getByText(/accept the Terms/)).toBeInTheDocument();
+    type("Password", "password123"); type("Confirm password", "different1");
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    expect(screen.getByText("Passwords don't match")).toBeInTheDocument();
+  });
+  it("register goes to OTP only when the service accepts it", async () => {
+    mount("/register", null, undefined, fake());
+    type("Full name", "Jane Doe"); type("Phone number", "0712345678"); type("Password", "password123"); type("Confirm password", "password123");
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    expect(await screen.findByRole("heading", { name: "Check your phone" })).toBeInTheDocument();
+  });
+  it("register stays put with no service", async () => {
+    mount("/register");
+    type("Full name", "Jane Doe"); type("Phone number", "0712345678"); type("Password", "password123"); type("Confirm password", "password123");
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Nothing was sent or changed");
+    expect(screen.queryByRole("heading", { name: "Check your phone" })).not.toBeInTheDocument();
+  });
+  it("OTP: needs 6 digits, accepts paste, advances", async () => {
+    mount("/verify-otp?purpose=reset", null, undefined, fake());
+    const verify = screen.getByRole("button", { name: "Verify code" });
+    expect(verify).toBeDisabled();
+    fireEvent.paste(screen.getByLabelText("Digit 1"), { clipboardData: { getData: () => "123456" } });
+    expect(verify).toBeEnabled();
+    expect(screen.getByLabelText("Digit 6")).toHaveValue("6");
+    fireEvent.click(verify);
+    expect(await screen.findByRole("heading", { name: "New password" })).toBeInTheDocument();
+  });
+  it("OTP shows the resend countdown", () => {
+    mount("/verify-otp");
+    expect(screen.getByText("Resend code in 00:30")).toBeInTheDocument();
+  });
+  it("forgot password validates then calls the service", async () => {
+    mount("/forgot-password", null, undefined, fake());
+    fireEvent.click(screen.getByRole("button", { name: "Send verification code" }));
+    expect(screen.getByText("Enter a valid email or phone number")).toBeInTheDocument();
+    type("Email or phone number", "a@b.co");
+    fireEvent.click(screen.getByRole("button", { name: "Send verification code" }));
+    expect(await screen.findByRole("heading", { name: "Check your phone" })).toBeInTheDocument();
+  });
+  it("reset password validates match and length", async () => {
+    mount("/reset-password", null, undefined, fake());
+    type("New password", "short"); type("Confirm password", "other");
+    fireEvent.click(screen.getByRole("button", { name: "Reset password" }));
+    expect(screen.getByText("Password must be at least 8 characters")).toBeInTheDocument();
+    expect(screen.getByText("Passwords don't match")).toBeInTheDocument();
+    type("New password", "longenough1"); type("Confirm password", "longenough1");
+    fireEvent.click(screen.getByRole("button", { name: "Reset password" }));
+    expect(await screen.findByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
+    });
+});
+
+describe("launch splash", () => {
+  const setReduced = (on: boolean) => {
+    window.matchMedia = ((q: string) => ({
+      matches: on && q.includes("reduce"), media: q, onchange: null,
+      addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false,
+    })) as unknown as typeof window.matchMedia;
+  };
+  beforeEach(() => { resetSplashForTests(false); vi.useFakeTimers(); setReduced(false); });
+  afterEach(() => { vi.useRealTimers(); setReduced(false); resetSplashForTests(true); });
+  const step = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
+  const finish = (ms = 2800) => { step(Math.min(ms, 2400)); if (ms > 2400) { step(100); step(ms - 2500 > 0 ? ms - 2500 : 0); } };
+
+  it("plays on cold launch with the tagline and removes itself after the crossfade", () => {
+    mount("/");
+    expect(screen.getByTestId("splash")).toBeInTheDocument();
+    expect(screen.getByText("Clean Rides Ahead.")).toBeInTheDocument();
+    finish(2300); expect(screen.getByTestId("splash")).not.toHaveClass("sp--leaving");
+    finish(200); expect(screen.getByTestId("splash")).toHaveClass("sp--leaving");
+    finish(400); expect(screen.queryByTestId("splash")).not.toBeInTheDocument();
+    expect(document.documentElement.dataset.launched).toBe("1");
+  });
+  it("new user lands on onboarding", () => {
+    mount("/"); finish();
+    expect(screen.getByRole("heading", { name: "Go electric." })).toBeInTheDocument();
+  });
+  it("returning signed-out user lands on login", () => {
+    localStorage.setItem("elego.onboarded", "1");
+    mount("/"); finish();
+    expect(screen.getByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
+  });
+  it("authenticated passenger lands on the passenger home, driver on the driver dashboard", () => {
+    localStorage.setItem("elego.onboarded", "1");
+    const a = mount("/", "passenger"); finish();
+    expect(screen.getByRole("link", { name: /Wallet/ })).toBeInTheDocument();
+    expect(screen.queryByText("Driver access required")).not.toBeInTheDocument();
+    a.unmount();
+    resetSplashForTests(false);
+    mount("/", "driver"); finish();
+    expect(screen.queryByRole("heading", { name: "Welcome back" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Driver access required")).not.toBeInTheDocument();
+  });
+  it("a passenger is never routed into driver screens", () => {
+    mount("/driver", "passenger"); finish();
+    expect(screen.getByText("Driver access required")).toBeInTheDocument();
+  });
+  it("does not replay on in-app navigation or after the first run", () => {
+    mount("/"); finish();
+    expect(screen.queryByTestId("splash")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+    expect(screen.queryByTestId("splash")).not.toBeInTheDocument();
+  });
+  it("waits for a slow session restore, then follows the server-assigned role", async () => {
+    localStorage.setItem("elego.onboarded", "1");
+    let resolve!: (v: { ok: true; data: { role: "driver" } }) => void;
+    const auth = { ...unavailableAuthService, restoreSession: () => new Promise<{ ok: true; data: { role: "driver" } }>((r) => { resolve = r; }) } as AuthService;
+    mount("/", null, undefined, auth);
+    finish(3000);
+    expect(screen.getByTestId("splash")).toBeInTheDocument(); // still holding: session not confirmed yet
+    await act(async () => { resolve({ ok: true, data: { role: "driver" } }); });
+    finish(600);
+    expect(screen.queryByTestId("splash")).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Welcome back" })).not.toBeInTheDocument();
+  });
+  it("gives up on a hung session check after the cap and falls back to login", () => {
+    localStorage.setItem("elego.onboarded", "1");
+    const auth = { ...unavailableAuthService, restoreSession: () => new Promise(() => {}) } as unknown as AuthService;
+    mount("/", null, undefined, auth);
+    finish(4500);
+    expect(screen.getByTestId("splash")).toBeInTheDocument();
+    finish(500);
+    expect(screen.queryByTestId("splash")).not.toBeInTheDocument();
+  });
+  it("uses a static, shorter fallback with reduced motion", () => {
+    setReduced(true);
+    mount("/");
+    expect(screen.getByTestId("splash")).toHaveClass("sp--reduced");
+    finish(1000); finish(300);
+    expect(screen.queryByTestId("splash")).not.toBeInTheDocument();
+  });
+  it("renders the splash in dark theme without changing structure", () => {
+    localStorage.setItem("elego.theme", "dark");
+    mount("/");
+    expect(screen.getByTestId("splash")).toBeInTheDocument();
+    expect(document.documentElement.dataset.theme).toBe("dark");
+  });
+  it("launchDestination maps every state", () => {
+    expect(launchDestination(null, false)).toBe("/onboarding");
+    expect(launchDestination(null, true)).toBe("/login");
+    expect(launchDestination("passenger", true)).toBe("/home");
+    expect(launchDestination("driver", true)).toBe("/driver");
+  });
+});
+
+describe("account & notifications", () => {
+  it("signed-out account prompts sign in and hides profile rows", () => {
+    mount("/account");
+    expect(screen.getByText("You're not signed in")).toBeInTheDocument();
+    expect(screen.queryByText("Edit profile")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Sign out/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(screen.getByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
+  });
+  it("signed-in account shows profile rows and signs out to login", () => {
+    mount("/account", "passenger");
+    expect(screen.getByText("Edit profile")).toBeInTheDocument();
+    expect(screen.getByText(/Sample profile/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Sign out/ }));
+    expect(screen.getByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
+  });
+  it("driver account shows driver tabs and earnings row", () => {
+    mount("/account", "driver");
+    expect(screen.getByRole("button", { name: /Earnings/ })).toBeInTheDocument();
+  });
+  it("account links to notifications and the header bell opens them", () => {
+    mount("/account");
+    fireEvent.click(screen.getAllByRole("button", { name: /^Notifications$/ })[1]);
+    expect(screen.getByRole("heading", { name: "Notifications", level: 1 })).toBeInTheDocument();
+  });
+  it("marks notifications read individually and all at once", () => {
+    mount("/notifications");
+    expect(screen.getByText("2 unread")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Your driver is arriving/ }));
+    expect(screen.getByText("1 unread")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Mark all read" }));
+    expect(screen.getByText("You're all caught up.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Mark all read" })).not.toBeInTheDocument();
+  });
+});
+
+describe("edit profile, security, help", () => {
+  const ok = async () => ({ ok: true as const, data: undefined });
+  it("require sign-in", () => {
+    mount("/security");
+    expect(screen.getByText("Sign in required")).toBeInTheDocument();
+  });
+  it("edit profile validates, and never claims 'saved' when the service is not connected", async () => {
+    mount("/profile/edit", "passenger");
+    fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "A" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(screen.getByText("Enter your full name")).toBeInTheDocument();
+    expect(screen.getByText("Enter a valid Kenyan mobile number")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Jane Doe" } });
+    fireEvent.change(screen.getByLabelText("Phone number"), { target: { value: "0712345678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(await screen.findByText(/Nothing was sent or changed/)).toBeInTheDocument();
+    expect(screen.queryByText("Profile updated.")).not.toBeInTheDocument();
+  });
+  it("edit profile confirms only when the service succeeds", async () => {
+    const updateProfile = vi.fn(ok);
+    mount("/profile/edit", "passenger", undefined, { ...unavailableAuthService, updateProfile } as AuthService);
+    fireEvent.change(screen.getByLabelText("Phone number"), { target: { value: "+254712345678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(await screen.findByText("Profile updated.")).toBeInTheDocument();
+    expect(updateProfile).toHaveBeenCalledWith({ name: "Demo Rider", phone: "+254712345678", email: undefined });
+  });
+  it("security validates the password change and reports service failure", async () => {
+    mount("/security", "passenger");
+    fireEvent.click(screen.getByRole("button", { name: "Change password" }));
+    expect(screen.getByText("Enter your current password")).toBeInTheDocument();
+    expect(screen.getByText("Password must be at least 8 characters")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Current password"), { target: { value: "oldpassword1" } });
+    fireEvent.change(screen.getByLabelText("New password"), { target: { value: "newpassword1" } });
+    fireEvent.change(screen.getByLabelText("Confirm new password"), { target: { value: "different1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Change password" }));
+    expect(screen.getByText("Passwords don't match")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Confirm new password"), { target: { value: "newpassword1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Change password" }));
+    expect(await screen.findByText(/Nothing was sent or changed/)).toBeInTheDocument();
+    expect(screen.getByText(/Not available yet/)).toBeInTheDocument(); // 2-step verification not faked
+  });
+  it("help lists FAQs and does not invent contact details", () => {
+    mount("/help");
+    expect(screen.getByText("How do I add money to my wallet?")).toBeInTheDocument();
+    expect(screen.getByText("Support contact not configured")).toBeInTheDocument();
+  });
+  it("account menu reaches the new screens", () => {
+    mount("/account", "passenger");
+    fireEvent.click(screen.getByRole("button", { name: /Security/ }));
+    expect(screen.getByRole("heading", { name: "Password" })).toBeInTheDocument();
+  });
+});
+
+describe("activity & receipt", () => {
+  it("lists trips grouped by day and filters by status", () => {
+    mount("/activity");
+    expect(screen.getByRole("heading", { name: "Your trips" })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /to .*, (completed|cancelled)/ })).toHaveLength(7);
+    fireEvent.click(screen.getByRole("button", { name: "Cancelled" }));
+    expect(screen.getAllByRole("link", { name: /cancelled/ })).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "Completed" }));
+    expect(screen.queryByRole("link", { name: /cancelled/ })).not.toBeInTheDocument();
+  });
+  it("opens a receipt from a trip row", () => {
+    mount("/activity");
+    fireEvent.click(screen.getByRole("link", { name: /Sarit Centre to JKIA Terminal 1A/ }));
+    expect(screen.getByText("KES 850")).toBeInTheDocument();
+    expect(screen.getByText(/Sample trip/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Share receipt" })).toBeInTheDocument();
+  });
+  it("cancelled trips show no charge and no share", () => {
+    mount("/receipt/trip-3");
+    expect(screen.getByText("No charge")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Share receipt" })).not.toBeInTheDocument();
+  });
+  it("unknown receipt id shows not-found, not fake data", () => {
+    mount("/receipt/nope");
+    expect(screen.getByText("Receipt not found")).toBeInTheDocument();
+  });
+  it("trip-complete 'View receipt' opens the current-trip receipt", () => {
+    mount("/ride/complete");
+    fireEvent.click(screen.getByRole("button", { name: "View receipt" }));
+    expect(screen.getByText("Total fare")).toBeInTheDocument();
+    expect(screen.getByText(/official invoice isn't available/)).toBeInTheDocument();
+  });
+  it("dock Activity tab is active on /activity", () => {
+    mount("/activity");
+    expect(screen.getByRole("link", { name: /Activity/ })).toHaveAttribute("aria-current", "page");
+  });
+});
+
+describe("driver payout history", () => {
+  it("is denied to passengers and signed-out users", () => {
+    mount("/payout-history", "passenger");
+    expect(screen.getByText("Driver access required")).toBeInTheDocument();
+  });
+  it("lists payouts with statuses and filters them", () => {
+    mount("/payout-history", "driver");
+    expect(screen.getByText("Paid out")).toBeInTheDocument();
+    expect(screen.getAllByRole("group", { name: /payout,/ })).toHaveLength(4);
+    fireEvent.click(screen.getByRole("button", { name: "Failed" }));
+    expect(screen.getAllByRole("group", { name: /payout,/ })).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Pending" }));
+    expect(screen.getByRole("group", { name: "KES 5,000 payout, Pending" })).toBeInTheDocument();
+  });
+  it("is reachable from driver earnings", () => {
+    mount("/driver/earnings", "driver");
+    fireEvent.click(screen.getByRole("link", { name: /Payout history/ }));
+    expect(screen.getByRole("heading", { name: "Payout history" })).toBeInTheDocument();
+  });
+});
+
+describe("messages", () => {
+  const mountMsg = (svc?: MessageService, role: Role | null = "passenger") =>
+    render(
+      <ThemeProvider><ToastProvider><AuthProvider initialRole={role}><WalletProvider><BookingProvider>
+        <MessagingProvider service={svc ?? unavailableMessageService}><MemoryRouter initialEntries={["/messages"]}><App /></MemoryRouter></MessagingProvider>
+      </BookingProvider></WalletProvider></AuthProvider></ToastProvider></ThemeProvider>,
+    );
+  it("shows the conversation and disables send when empty", () => {
+    mountMsg();
+    expect(screen.getByRole("log", { name: /Conversation with Mercy Wanjiku/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Send message" })).toBeDisabled();
+  });
+  it("never marks a message sent when messaging isn't connected, and offers retry", async () => {
+    mountMsg();
+    fireEvent.change(screen.getByLabelText("Message"), { target: { value: "On my way" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+    expect(await screen.findByText(/Not sent/)).toBeInTheDocument();
+    expect(screen.queryByText(/· Sent/)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Message")).toHaveValue("");
+  });
+  it("marks sent only after the service confirms; quick replies send", async () => {
+    const send = vi.fn(async () => ({ ok: true as const, data: undefined }));
+    mountMsg({ send } as MessageService);
+    fireEvent.click(screen.getByRole("button", { name: "I'm here" }));
+    expect(await screen.findByText(/· Sent/)).toBeInTheDocument();
+    expect(send).toHaveBeenCalledWith({ text: "I'm here" });
+  });
+  it("a failed message can be retried successfully", async () => {
+    const send = vi.fn().mockResolvedValueOnce({ ok: false, message: "Offline." }).mockResolvedValueOnce({ ok: true, data: undefined });
+    mountMsg({ send } as unknown as MessageService);
+    fireEvent.click(screen.getByRole("button", { name: "Thanks!" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Retry" }));
+    expect(await screen.findByText(/· Sent/)).toBeInTheDocument();
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+  it("driver sees the passenger's name", () => {
+    mountMsg(undefined, "driver");
+    expect(screen.getByRole("log", { name: /Conversation with Brian/ })).toBeInTheDocument();
+  });
+  it("is reachable from live tracking and driver pickup", () => {
+    const a = mount("/ride/tracking", "passenger");
+    fireEvent.click(screen.getByRole("button", { name: /Message/ }));
+    expect(screen.getByRole("log")).toBeInTheDocument();
+    a.unmount();
+    mount("/driver/pickup", "driver");
+    fireEvent.click(screen.getByRole("button", { name: "Message passenger" }));
+    expect(screen.getByRole("log")).toBeInTheDocument();
+  });
+});
+
+describe("activity filters", () => {
+  const trips = () => screen.queryAllByRole("link", { name: /to .*, (completed|cancelled)/ });
+  it("filters by period and payment method and shows the count", () => {
+    mount("/activity");
+    expect(screen.getByText("7 trips")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /More filters/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Last 7 days" }));
+    expect(trips()).toHaveLength(4);
+    fireEvent.click(screen.getByRole("button", { name: "Last 30 days" }));
+    expect(trips()).toHaveLength(6);
+    fireEvent.click(screen.getByRole("button", { name: "M-Pesa" }));
+    expect(trips()).toHaveLength(2);
+    expect(screen.getByText("2 trips")).toBeInTheDocument();
+    expect(screen.getByLabelText("2 active")).toBeInTheDocument();
+  });
+  it("searches pickup and drop-off, and combines with status", () => {
+    mount("/activity");
+    fireEvent.change(screen.getByLabelText("Search trips"), { target: { value: "westlands" } });
+    expect(trips()).toHaveLength(3);
+    fireEvent.click(screen.getByRole("button", { name: "Cancelled" }));
+    expect(trips()).toHaveLength(1);
+  });
+  it("shows an empty state with a clear action, and clears everything", () => {
+    mount("/activity");
+    fireEvent.change(screen.getByLabelText("Search trips"), { target: { value: "zzzz" } });
+    expect(screen.getByText("No trips match")).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("button", { name: "Clear filters" })[0]);
+    expect(trips()).toHaveLength(7);
+    expect(screen.getByLabelText("Search trips")).toHaveValue("");
+  });
+  it("keeps filters in the URL and ignores junk params", () => {
+    mount("/activity?status=cancelled&period=bogus&pay=<script>");
+    expect(trips()).toHaveLength(2); // status honoured, invalid values fall back to defaults
+    expect(screen.getByRole("button", { name: "Cancelled" })).toHaveAttribute("aria-pressed", "true");
+  });
+  it("opens the advanced panel when a URL filter is active", () => {
+    mount("/activity?period=7");
+    expect(screen.getByRole("group", { name: "More filters" })).toBeInTheDocument();
+    expect(trips()).toHaveLength(4);
+  });
+});

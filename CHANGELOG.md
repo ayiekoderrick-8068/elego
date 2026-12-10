@@ -1,0 +1,45 @@
+# Changelog
+
+## Unreleased
+- Foundation: scaffold, tokens, light/dark themes, Liquid Glass material, core components, dock, toast, theme control; Welcome, Login, Account.
+- Passenger flow: Home, Destination search, Confirm pickup, Choose ride, Select payment, Schedule, Finding driver, Live tracking, Trip complete, Rate ride (sample data; no backend).
+- Driver experience: dashboard, ride request, pickup, active ride, earnings; role-gated routes (UI only); dock position fix.
+- Wallet & payments: wallet home, deposit, withdrawal, confirmation, success, history; provider boundary that never fakes success.
+- Auth: splash, onboarding, welcome, login, registration, OTP, forgot/reset password; auth-service boundary that never fakes sign-in.
+- QA tooling: responsive capture script and Figma side-by-side comparison script.
+
+## Unreleased — Animated launch splash
+- Added the 5-stage (~2.4 s) animated Elego splash (`src/splash/`): outline reveal, car-in + bolt charge, wordmark + energy trail, glass sweep + emerald glow, tagline "Clean Rides Ahead." Light (cream / green logo) and dark (#092C20 / mint logo) variants.
+- Logo is a vector trace of `ELEGO LOGO.jpeg` (see KNOWN_ISSUES).
+- Cold-launch-only overlay that crossfades (300 ms) over the already-routed destination; routing: new -> /onboarding, signed out -> /login, passenger -> /home, driver -> /driver.
+- `AuthService.restoreSession?()` (optional, server-side) + `ready` flag on the auth context; splash holds (max 4 s) until the session check completes.
+- HTML launch background and `theme-color` match the splash (no flash). Reduced motion: static logo + tagline, ~1.1 s.
+- Removed the old static splash and `/splash` screen content (`/` and `/splash` now redirect by auth state).
+
+## Unreleased — Account & notifications
+- Account: signed-out state (sign-in prompt) vs signed-in profile card, Profile/Preferences/Support menus, theme control, role-aware rows (driver earnings vs wallet), sign out (clears the UI session and returns to login).
+- Notifications: grouped by day, unread state, mark one / mark all read, empty state; header bell now opens it.
+- Edit profile, Security and Help & support are now built (see next entry).
+
+## Unreleased — Edit profile, Security, Help & support
+- Edit profile (`/profile/edit`): name/phone/email validation; saves only via optional `AuthService.updateProfile`; otherwise reports "not connected" and saves nothing.
+- Security (`/security`): change password (current/new/confirm); only via optional `AuthService.changePassword` (server must verify the current password). Two-step verification shown as "not available yet" rather than a fake toggle.
+- Help & support (`/help`): generic FAQ accordions; support email shown only if `VITE_SUPPORT_EMAIL` is set, otherwise "not configured" (no contact details invented).
+- Edit profile and Security require a signed-in role (UI gate; server must enforce).
+
+## Unreleased — Activity & receipt
+- Activity (`/activity`): trip history grouped by day, All/Completed/Cancelled filter, empty state; rows open the receipt.
+- Receipt (`/receipt/:id` for a past trip, `/receipt` from "Trip complete" using the current booking): total, status, route, distance/time, driver, vehicle, payment; Share (Web Share, else copy to clipboard); Report an issue -> Help. Cancelled trips show "No charge"; unknown ids show "Receipt not found".
+
+## Unreleased — Driver payout history
+- `/payout-history` (driver-gated): paid-out/pending summary, All/Paid/Pending/Failed filter, payouts grouped by period with status chips, link to Withdraw. Linked from Driver earnings. Removed the last "not built" placeholder route.
+
+## Unreleased — Messages
+- `/messages`: trip chat with bubbles, quick replies, composer (500-char cap), Retry on failure. Messaging goes through a `MessageService` boundary (`src/messages/service.tsx`, default "unavailable"): a message is shown as Sent only when the service confirms; otherwise "Not sent" + Retry.
+- Entry points: passenger live tracking ("Message") and driver pickup ("Message passenger"; "Call" stays "not connected").
+- Fix: the account-profile `.avatar` rule had overridden the rate-ride avatar size; now scoped to `.profile`.
+
+## Unreleased — Activity filters
+- Activity: search (pickup/drop-off), status pills, collapsible "More filters" (period: any/7/30 days; payment: M-Pesa/Wallet/Card/Cash) with an active-count badge, live result count, empty state, "Clear filters".
+- Filters are stored in the URL (`/activity?status=&period=&pay=&q=`), so Back from a receipt keeps them; unrecognised values are ignored. Pure logic in `src/lib/tripFilters.ts`.
+- Sample trips now carry `daysAgo` (relative) and three older trips were added so period/payment filters are demonstrable.

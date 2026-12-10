@@ -1,0 +1,98 @@
+/**
+ * DEMO DATA ONLY. No Elego backend, map or routing provider is connected yet, so every value here
+ * is sample content taken from the Figma master board. Nothing in this module is real data, and
+ * screens must not present it as live navigation, availability or pricing.
+ * Replace by a real service layer (see docs/KNOWN_ISSUES.md).
+ */
+export interface Place { id: string; name: string; detail: string }
+export interface RideOption { id: string; name: string; eta: string; trip?: string; fare: number; kind: "electric" | "standard" }
+
+export const SAMPLE_PICKUP = "Westlands, Nairobi";
+export const SAMPLE_PLACES: Place[] = [
+  { id: "jkia", name: "JKIA Terminal 1A", detail: "Jomo Kenyatta International Airport" },
+  { id: "sarit", name: "Sarit Centre", detail: "Westlands, Nairobi" },
+  { id: "kencom", name: "Kencom", detail: "Moi Avenue, Nairobi CBD" },
+];
+export const SAMPLE_RECENT: Place = { id: "jkia", name: "JKIA Terminal 1A", detail: "Airport · Nairobi" };
+export const SAMPLE_RIDES: RideOption[] = [
+  { id: "electric", name: "Elego Electric", eta: "4 min away", trip: "26 min trip", fare: 970, kind: "electric" },
+  { id: "standard", name: "Standard", eta: "6 min away", fare: 1050, kind: "standard" },
+];
+export const SAMPLE_DRIVER = { name: "Mercy Wanjiku", vehicle: "Electric · KDM 234A", rating: 4.9 };
+export const SAMPLE_TRIP = { distanceKm: 12.8, minutes: 26, payment: "M-Pesa" };
+export const SAMPLE_WALLET_BALANCE = 24580;
+/** Illustrative route geometry in px of a 350px-wide map frame (measured from the Figma board) — NOT navigation data. */
+export const SAMPLE_ROUTE: [number, number][] = [[72, 176], [115, 176], [115, 130], [175, 130], [175, 92], [260, 92], [260, 44]];
+export const SAMPLE_ROUTE_TALL: [number, number][] = [[71, 255], [114, 255], [114, 186], [172, 186], [172, 130], [260, 130], [260, 64]];
+export const SAMPLE_CARS: [number, number][] = [[19, 36], [70, 57]];
+
+export const kes = (n: number) => `KES ${n.toLocaleString("en-KE")}`;
+
+/* ---- Driver sample data (DEMO ONLY, from the Figma board) ---- */
+export const SAMPLE_DRIVER_TODAY = { earnings: 2450, trips: 5 };
+export const SAMPLE_REQUEST = {
+  fare: 850, rating: 4.8, rides: 32, payment: "M-Pesa", pickup: "Westlands", dropoff: "Nairobi CBD",
+  km: 8.5, minutes: 18, note: "Call rider on arrival.", passenger: "Brian",
+  pickupAddress: "Westgate Mall, Mwanzi Road", destinationAddress: "Kencom, Moi Avenue", pickupEtaMin: 4,
+};
+export const SAMPLE_WEEK = { total: 12450, rides: 23, bars: [["M", 48], ["T", 72], ["W", 45], ["T", 94], ["F", 65], ["S", 89], ["S", 60]] as [string, number][], highlight: 3 };
+
+/* ---- Wallet sample data (DEMO ONLY, from the Figma board) ---- */
+export interface SampleTx { id: string; title: string; sub: string; amount: number; kind: "deposit" | "ride" | "wallet" | "withdraw"; day: "Today" | "Yesterday" }
+export const SAMPLE_TX: SampleTx[] = [
+  { id: "t1", title: "M-Pesa deposit", sub: "Successful · 08:15", amount: 2000, kind: "deposit", day: "Today" },
+  { id: "t2", title: "Ride payment", sub: "Completed · 07:30", amount: -470, kind: "ride", day: "Today" },
+  { id: "t3", title: "Wallet deposit", sub: "Successful · 17:20", amount: 500, kind: "wallet", day: "Yesterday" },
+  { id: "t4", title: "Ride payment", sub: "Completed · 15:03", amount: -850, kind: "ride", day: "Yesterday" },
+];
+export const signed = (n: number) => `${n < 0 ? "−" : "+"} ${Math.abs(n).toLocaleString("en-KE")}`;
+/** Figma "Recent transactions" on the wallet home (subtitle uses the day, unlike the history list). */
+export const SAMPLE_RECENT_TX: SampleTx[] = [
+  { id: "r1", title: "M-Pesa deposit", sub: "Today · Successful", amount: 2000, kind: "deposit", day: "Today" },
+  { id: "r2", title: "Ride payment", sub: "Today · Completed", amount: -470, kind: "ride", day: "Today" },
+  { id: "r3", title: "Ride payment", sub: "Yesterday · Completed", amount: -850, kind: "ride", day: "Yesterday" },
+];
+
+/* ---- Account / notifications sample data (DEMO ONLY — no Figma frame for these screens was available) ---- */
+export const SAMPLE_PROFILE = { name: "Demo Rider", phone: "+254 7•• ••• •••" };
+export interface SampleNotification { id: string; title: string; body: string; time: string; day: "Today" | "Yesterday"; kind: "ride" | "payment" | "promo" | "system"; read: boolean }
+export const SAMPLE_NOTIFICATIONS: SampleNotification[] = [
+  { id: "n1", title: "Your driver is arriving", body: "Mercy is 2 minutes from Westlands.", time: "08:12", day: "Today", kind: "ride", read: false },
+  { id: "n2", title: "Deposit received", body: "KES 2,000 was added to your wallet.", time: "08:15", day: "Today", kind: "payment", read: false },
+  { id: "n3", title: "Trip completed", body: "Westlands → Nairobi CBD · KES 470", time: "07:48", day: "Today", kind: "ride", read: true },
+  { id: "n4", title: "Go electric this week", body: "Sample promotion text for the layout.", time: "18:30", day: "Yesterday", kind: "promo", read: true },
+  { id: "n5", title: "Security tip", body: "Elego will never ask for your PIN or OTP.", time: "09:00", day: "Yesterday", kind: "system", read: true },
+];
+
+/* ---- Trip history sample data (DEMO ONLY — no trip records service exists) ---- */
+export interface SampleTrip {
+  id: string; /** Age in days relative to "now" (sample data is relative so filters stay meaningful). */ daysAgo: number; day: "Today" | "Yesterday" | "Earlier"; when: string; pickup: string; dropoff: string;
+  status: "completed" | "cancelled"; fare: number; payment: string; km: number; minutes: number; driver: string; vehicle: string;
+}
+export const SAMPLE_TRIPS: SampleTrip[] = [
+  { id: "trip-1", daysAgo: 0, day: "Today", when: "Today · 07:30", pickup: "Westlands", dropoff: "Nairobi CBD", status: "completed", fare: 470, payment: "Wallet", km: 8.5, minutes: 18, driver: "Mercy Wanjiku", vehicle: "Electric · KDM 234A" },
+  { id: "trip-2", daysAgo: 1, day: "Yesterday", when: "Yesterday · 15:03", pickup: "Sarit Centre", dropoff: "JKIA Terminal 1A", status: "completed", fare: 850, payment: "M-Pesa", km: 12.8, minutes: 26, driver: "Mercy Wanjiku", vehicle: "Electric · KDM 234A" },
+  { id: "trip-3", daysAgo: 1, day: "Yesterday", when: "Yesterday · 09:12", pickup: "Kencom", dropoff: "Westlands", status: "cancelled", fare: 0, payment: "—", km: 0, minutes: 0, driver: "—", vehicle: "—" },
+  { id: "trip-4", daysAgo: 3, day: "Earlier", when: "Mon · 18:45", pickup: "Westgate Mall", dropoff: "Kencom", status: "completed", fare: 620, payment: "M-Pesa", km: 9.1, minutes: 21, driver: "Mercy Wanjiku", vehicle: "Electric · KDM 234A" },
+  { id: "trip-5", daysAgo: 12, day: "Earlier", when: "12 days ago · 12:20", pickup: "Yaya Centre", dropoff: "Karen", status: "completed", fare: 780, payment: "Card", km: 11.2, minutes: 24, driver: "Peter Kamau", vehicle: "Standard · KCB 118T" },
+  { id: "trip-6", daysAgo: 25, day: "Earlier", when: "25 days ago · 20:05", pickup: "Two Rivers", dropoff: "Westlands", status: "completed", fare: 540, payment: "Cash", km: 7.9, minutes: 19, driver: "Peter Kamau", vehicle: "Standard · KCB 118T" },
+  { id: "trip-7", daysAgo: 45, day: "Earlier", when: "45 days ago · 08:40", pickup: "Upper Hill", dropoff: "JKIA Terminal 1A", status: "cancelled", fare: 0, payment: "—", km: 0, minutes: 0, driver: "—", vehicle: "—" },
+];
+
+/* ---- Driver payout sample data (DEMO ONLY — no payouts service exists) ---- */
+export interface SamplePayout { id: string; day: "This week" | "Earlier"; when: string; method: string; amount: number; status: "paid" | "pending" | "failed" }
+export const SAMPLE_PAYOUTS: SamplePayout[] = [
+  { id: "p1", day: "This week", when: "Today · 10:05", method: "M-Pesa •••• 678", amount: 5000, status: "pending" },
+  { id: "p2", day: "This week", when: "Mon · 16:40", method: "M-Pesa •••• 678", amount: 3200, status: "paid" },
+  { id: "p3", day: "Earlier", when: "12 Jan · 09:12", method: "Bank •••• 4421", amount: 8000, status: "paid" },
+  { id: "p4", day: "Earlier", when: "05 Jan · 18:30", method: "M-Pesa •••• 678", amount: 1500, status: "failed" },
+];
+
+/* ---- Messages sample data (DEMO ONLY — no messaging service) ---- */
+export interface SampleMessage { id: string; from: "me" | "them"; text: string; time: string }
+export const SAMPLE_MESSAGES: SampleMessage[] = [
+  { id: "m1", from: "them", text: "Hi, I'm on my way to your pickup point.", time: "08:10" },
+  { id: "m2", from: "me", text: "Great, I'll be at the main entrance.", time: "08:11" },
+  { id: "m3", from: "them", text: "I'm 2 minutes away.", time: "08:12" },
+];
+export const QUICK_REPLIES = ["I'm here", "Running 2 min late", "Thanks!", "Please call me"];
