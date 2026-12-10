@@ -3,6 +3,7 @@ import { ForgotPassword, Login, Onboarding, Register, ResetPassword, VerifyOtp, 
 import { Account } from "./screens/Account";
 import { Activity, Receipt } from "./screens/Activity";
 import { PayoutHistory } from "./screens/Payouts";
+import { Messages } from "./screens/Messages";
 import { Notifications } from "./screens/Notifications";
 import { EditProfile, Help, Security } from "./screens/Profile";
 import {
@@ -42,6 +43,7 @@ export default function App() {
         <Route path="/activity" element={<Activity />} />
         <Route path="/receipt" element={<Receipt />} />
         <Route path="/receipt/:id" element={<Receipt />} />
+        <Route path="/messages" element={<Messages />} />
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/profile/edit" element={<EditProfile />} />
         <Route path="/security" element={<Security />} />

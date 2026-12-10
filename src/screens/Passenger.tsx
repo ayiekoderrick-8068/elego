@@ -216,6 +216,7 @@ export function FindingDriver() {
 
 /* 05 Live tracking — sample data preview until a dispatch/tracking service exists. */
 export function LiveTracking() {
+  const nav = useNavigate();
   const { booking } = useBooking();
   return (
     <>
@@ -235,7 +236,7 @@ export function LiveTracking() {
           <p className="sheet__meta">{SAMPLE_TRIP.minutes} min · {SAMPLE_TRIP.distanceKm} km · {kes(booking.ride.fare)}</p>
           <div className="sheet__actions">
             <Button variant="secondary"><Icon name="shield" size={20} /> Safety</Button>
-            <Button><Icon name="phone" size={20} /> Contact</Button>
+            <Button onClick={() => nav("/messages")}><Icon name="chat" size={20} /> Message</Button>
           </div>
         </BottomSheet>
       </main>

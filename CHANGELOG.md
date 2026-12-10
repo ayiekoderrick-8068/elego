@@ -33,3 +33,8 @@
 
 ## Unreleased — Driver payout history
 - `/payout-history` (driver-gated): paid-out/pending summary, All/Paid/Pending/Failed filter, payouts grouped by period with status chips, link to Withdraw. Linked from Driver earnings. Removed the last "not built" placeholder route.
+
+## Unreleased — Messages
+- `/messages`: trip chat with bubbles, quick replies, composer (500-char cap), Retry on failure. Messaging goes through a `MessageService` boundary (`src/messages/service.tsx`, default "unavailable"): a message is shown as Sent only when the service confirms; otherwise "Not sent" + Retry.
+- Entry points: passenger live tracking ("Message") and driver pickup ("Message passenger"; "Call" stays "not connected").
+- Fix: the account-profile `.avatar` rule had overridden the rate-ride avatar size; now scoped to `.profile`.

@@ -44,3 +44,6 @@ Not tested: real devices, low-end Android performance, screen readers, keyboard/
 
 ## Payout history milestone
 - tsc clean, build OK, Vitest 62/62 (3 new: role gate, list + filters, link from earnings). Sweep: 12 captures, 0 overflow, 0 targets under 44 px. Light/dark reviewed by eye.
+
+## Messages milestone
+- tsc clean, build OK, Vitest 68/68 (6 new: empty-send disabled, never "Sent" without confirmation + retry, confirmed send/quick reply, retry success, driver view, entry points). Sweep incl. /messages, /ride/tracking, /driver/pickup: 36 captures, 0 overflow, 0 targets under 44 px. Light/dark reviewed by eye.

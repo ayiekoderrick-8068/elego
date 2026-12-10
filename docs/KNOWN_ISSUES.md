@@ -44,3 +44,8 @@
 - No Figma frame for this screen: layout follows the design system, not a visual comparison.
 - Payouts are DEMO data (`SAMPLE_PAYOUTS`); statuses must come from a server payouts service. Masked account numbers are placeholders. The driver gate is UI-only; the payouts API must enforce driver authorisation.
 - No payout detail view, failure reasons or reference numbers (not invented).
+
+## Messages
+- No Figma frame for screen 35: layout follows the design system, not a visual comparison.
+- Conversation history is DEMO; there is no messaging service, so nothing can be sent. No realtime updates, read receipts, attachments or push. A real service must restrict chat to the two parties of an active trip and sanitise/rate-limit content.
+- Single thread only (no conversation list). Calling is still not connected.

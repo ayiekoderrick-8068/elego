@@ -84,3 +84,12 @@ export const SAMPLE_PAYOUTS: SamplePayout[] = [
   { id: "p3", day: "Earlier", when: "12 Jan · 09:12", method: "Bank •••• 4421", amount: 8000, status: "paid" },
   { id: "p4", day: "Earlier", when: "05 Jan · 18:30", method: "M-Pesa •••• 678", amount: 1500, status: "failed" },
 ];
+
+/* ---- Messages sample data (DEMO ONLY — no messaging service) ---- */
+export interface SampleMessage { id: string; from: "me" | "them"; text: string; time: string }
+export const SAMPLE_MESSAGES: SampleMessage[] = [
+  { id: "m1", from: "them", text: "Hi, I'm on my way to your pickup point.", time: "08:10" },
+  { id: "m2", from: "me", text: "Great, I'll be at the main entrance.", time: "08:11" },
+  { id: "m3", from: "them", text: "I'm 2 minutes away.", time: "08:12" },
+];
+export const QUICK_REPLIES = ["I'm here", "Running 2 min late", "Thanks!", "Please call me"];

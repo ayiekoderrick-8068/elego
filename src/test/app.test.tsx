@@ -10,6 +10,7 @@ import { unavailableAuthService, type AuthService } from "../auth/service";
 import { launchDestination, resetSplashForTests } from "../splash/launch";
 import { ThemeProvider, resolve } from "../theme/ThemeProvider";
 import { ToastProvider } from "../ui/Toast";
+import { MessagingProvider, unavailableMessageService, type MessageService } from "../messages/service";
 
 const mount = (path: string, role: Role | null = null, service?: PaymentService, auth?: AuthService) =>
   render(
@@ -500,5 +501,56 @@ describe("driver payout history", () => {
     mount("/driver/earnings", "driver");
     fireEvent.click(screen.getByRole("link", { name: /Payout history/ }));
     expect(screen.getByRole("heading", { name: "Payout history" })).toBeInTheDocument();
+  });
+});
+
+describe("messages", () => {
+  const mountMsg = (svc?: MessageService, role: Role | null = "passenger") =>
+    render(
+      <ThemeProvider><ToastProvider><AuthProvider initialRole={role}><WalletProvider><BookingProvider>
+        <MessagingProvider service={svc ?? unavailableMessageService}><MemoryRouter initialEntries={["/messages"]}><App /></MemoryRouter></MessagingProvider>
+      </BookingProvider></WalletProvider></AuthProvider></ToastProvider></ThemeProvider>,
+    );
+  it("shows the conversation and disables send when empty", () => {
+    mountMsg();
+    expect(screen.getByRole("log", { name: /Conversation with Mercy Wanjiku/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Send message" })).toBeDisabled();
+  });
+  it("never marks a message sent when messaging isn't connected, and offers retry", async () => {
+    mountMsg();
+    fireEvent.change(screen.getByLabelText("Message"), { target: { value: "On my way" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send message" }));
+    expect(await screen.findByText(/Not sent/)).toBeInTheDocument();
+    expect(screen.queryByText(/· Sent/)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Message")).toHaveValue("");
+  });
+  it("marks sent only after the service confirms; quick replies send", async () => {
+    const send = vi.fn(async () => ({ ok: true as const, data: undefined }));
+    mountMsg({ send } as MessageService);
+    fireEvent.click(screen.getByRole("button", { name: "I'm here" }));
+    expect(await screen.findByText(/· Sent/)).toBeInTheDocument();
+    expect(send).toHaveBeenCalledWith({ text: "I'm here" });
+  });
+  it("a failed message can be retried successfully", async () => {
+    const send = vi.fn().mockResolvedValueOnce({ ok: false, message: "Offline." }).mockResolvedValueOnce({ ok: true, data: undefined });
+    mountMsg({ send } as unknown as MessageService);
+    fireEvent.click(screen.getByRole("button", { name: "Thanks!" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Retry" }));
+    expect(await screen.findByText(/· Sent/)).toBeInTheDocument();
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+  it("driver sees the passenger's name", () => {
+    mountMsg(undefined, "driver");
+    expect(screen.getByRole("log", { name: /Conversation with Brian/ })).toBeInTheDocument();
+  });
+  it("is reachable from live tracking and driver pickup", () => {
+    const a = mount("/ride/tracking", "passenger");
+    fireEvent.click(screen.getByRole("button", { name: /Message/ }));
+    expect(screen.getByRole("log")).toBeInTheDocument();
+    a.unmount();
+    mount("/driver/pickup", "driver");
+    fireEvent.click(screen.getByRole("button", { name: "Message passenger" }));
+    expect(screen.getByRole("log")).toBeInTheDocument();
   });
 });

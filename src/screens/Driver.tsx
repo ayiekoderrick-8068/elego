@@ -88,7 +88,10 @@ export function DriverPickup() {
         <p style={{ fontSize: 15, fontWeight: 700, margin: "18px 0 8px" }}>{R.pickupAddress}</p>
         <p className="sheet__sub" style={{ marginTop: 0, fontSize: 12 }}>Call rider on arrival</p>
         <hr />
-        <button className="linkish" onClick={() => toast("Calling isn't connected yet.", "error")}>Contact passenger</button>
+        <div className="row" style={{ gap: 20 }}>
+          <button className="linkish" onClick={() => nav("/messages")}>Message passenger</button>
+          <button className="linkish" onClick={() => toast("Calling isn't connected yet.", "error")}>Call</button>
+        </div>
       </BottomSheet>
       <div className="grow" />
       <div className="cta"><Button onClick={() => nav("/driver/active")}>I've arrived</Button></div>
