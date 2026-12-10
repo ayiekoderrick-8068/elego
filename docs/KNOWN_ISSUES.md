@@ -28,3 +28,9 @@
 - No Figma frame/reference crop for Account (10/34) or Notifications (11) was available, so layout follows the design system and existing screens, NOT a visual comparison. Verify against Figma once the MCP is authorised.
 - Profile name/phone and notification items are DEMO placeholders (`src/demo/sample.ts`); no profile or notification service exists. Read state is session-local.
 - Sign out only clears UI state; with a real backend it must also revoke the server session.
+
+## Edit profile / Security / Help
+- No Figma frames for screens 36-38 were available: layout follows the design system, not a visual comparison.
+- Profile fields are empty/sample (no profile read API). Saving and password change are wired to optional service methods that don't exist yet, so both report "not connected".
+- FAQ copy is generic placeholder guidance — product/support should review. Support contact needs `VITE_SUPPORT_EMAIL` (and likely phone/chat) from the business.
+- No 2FA, session list or account deletion yet (need backend).

@@ -390,3 +390,56 @@ describe("account & notifications", () => {
     expect(screen.queryByRole("button", { name: "Mark all read" })).not.toBeInTheDocument();
   });
 });
+
+describe("edit profile, security, help", () => {
+  const ok = async () => ({ ok: true as const, data: undefined });
+  it("require sign-in", () => {
+    mount("/security");
+    expect(screen.getByText("Sign in required")).toBeInTheDocument();
+  });
+  it("edit profile validates, and never claims 'saved' when the service is not connected", async () => {
+    mount("/profile/edit", "passenger");
+    fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "A" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(screen.getByText("Enter your full name")).toBeInTheDocument();
+    expect(screen.getByText("Enter a valid Kenyan mobile number")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Jane Doe" } });
+    fireEvent.change(screen.getByLabelText("Phone number"), { target: { value: "0712345678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(await screen.findByText(/Nothing was sent or changed/)).toBeInTheDocument();
+    expect(screen.queryByText("Profile updated.")).not.toBeInTheDocument();
+  });
+  it("edit profile confirms only when the service succeeds", async () => {
+    const updateProfile = vi.fn(ok);
+    mount("/profile/edit", "passenger", undefined, { ...unavailableAuthService, updateProfile } as AuthService);
+    fireEvent.change(screen.getByLabelText("Phone number"), { target: { value: "+254712345678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(await screen.findByText("Profile updated.")).toBeInTheDocument();
+    expect(updateProfile).toHaveBeenCalledWith({ name: "Demo Rider", phone: "+254712345678", email: undefined });
+  });
+  it("security validates the password change and reports service failure", async () => {
+    mount("/security", "passenger");
+    fireEvent.click(screen.getByRole("button", { name: "Change password" }));
+    expect(screen.getByText("Enter your current password")).toBeInTheDocument();
+    expect(screen.getByText("Password must be at least 8 characters")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Current password"), { target: { value: "oldpassword1" } });
+    fireEvent.change(screen.getByLabelText("New password"), { target: { value: "newpassword1" } });
+    fireEvent.change(screen.getByLabelText("Confirm new password"), { target: { value: "different1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Change password" }));
+    expect(screen.getByText("Passwords don't match")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Confirm new password"), { target: { value: "newpassword1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Change password" }));
+    expect(await screen.findByText(/Nothing was sent or changed/)).toBeInTheDocument();
+    expect(screen.getByText(/Not available yet/)).toBeInTheDocument(); // 2-step verification not faked
+  });
+  it("help lists FAQs and does not invent contact details", () => {
+    mount("/help");
+    expect(screen.getByText("How do I add money to my wallet?")).toBeInTheDocument();
+    expect(screen.getByText("Support contact not configured")).toBeInTheDocument();
+  });
+  it("account menu reaches the new screens", () => {
+    mount("/account", "passenger");
+    fireEvent.click(screen.getByRole("button", { name: /Security/ }));
+    expect(screen.getByRole("heading", { name: "Password" })).toBeInTheDocument();
+  });
+});

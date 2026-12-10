@@ -345,3 +345,10 @@
 .notif__time { font-size: 12px; color: var(--text-2); flex: none; }
 .notif__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c-signature, #06C755); margin-top: 6px; flex: none; }
 .btn--text { min-height: 44px; }
+.faq { border-top: 1px solid var(--border); }
+.faq:first-child { border-top: 0; }
+.faq__q { display: flex; align-items: center; min-height: 56px; padding: 8px 16px; font-size: 15px; font-weight: 600; cursor: pointer; list-style: none; }
+.faq__q::-webkit-details-marker { display: none; }
+.faq__q::after { content: "+"; margin-left: auto; color: var(--accent-strong); font-size: 20px; }
+.faq[open] .faq__q::after { content: "−"; }
+.faq__a { padding: 0 16px 16px; font-size: 14px; line-height: 21px; color: var(--text-2); }

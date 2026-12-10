@@ -19,4 +19,10 @@
 ## Unreleased — Account & notifications
 - Account: signed-out state (sign-in prompt) vs signed-in profile card, Profile/Preferences/Support menus, theme control, role-aware rows (driver earnings vs wallet), sign out (clears the UI session and returns to login).
 - Notifications: grouped by day, unread state, mark one / mark all read, empty state; header bell now opens it.
-- Edit profile, Security, Help & support remain "not built" placeholders (`/profile/edit`, `/security`, `/help`).
+- Edit profile, Security and Help & support are now built (see next entry).
+
+## Unreleased — Edit profile, Security, Help & support
+- Edit profile (`/profile/edit`): name/phone/email validation; saves only via optional `AuthService.updateProfile`; otherwise reports "not connected" and saves nothing.
+- Security (`/security`): change password (current/new/confirm); only via optional `AuthService.changePassword` (server must verify the current password). Two-step verification shown as "not available yet" rather than a fake toggle.
+- Help & support (`/help`): generic FAQ accordions; support email shown only if `VITE_SUPPORT_EMAIL` is set, otherwise "not configured" (no contact details invented).
+- Edit profile and Security require a signed-in role (UI gate; server must enforce).

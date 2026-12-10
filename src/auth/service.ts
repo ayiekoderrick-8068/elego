@@ -19,9 +19,14 @@ export interface AuthService {
    * Resolve `{ok:true,data:null}` for "no session". The role MUST come from the server.
    */
   restoreSession?(): Promise<Result<{ role: Role } | null>>;
+  /** Optional. Persist profile changes SERVER-side. Absent => the UI reports "not connected" and saves nothing. */
+  updateProfile?(req: { name: string; phone: string; email?: string }): Promise<Result>;
+  /** Optional. Must verify `current` server-side before changing the password and should revoke other sessions. */
+  changePassword?(req: { current: string; next: string }): Promise<Result>;
 }
 
-const off = async (): Promise<{ ok: false; message: string }> => ({ ok: false, message: "Account services aren't connected yet. Nothing was sent or changed." });
+export const NOT_CONNECTED = "Account services aren't connected yet. Nothing was sent or changed.";
+const off = async (): Promise<{ ok: false; message: string }> => ({ ok: false, message: NOT_CONNECTED });
 export const unavailableAuthService: AuthService = {
   signIn: off, register: off, requestOtp: off, verifyOtp: off, requestPasswordReset: off, resetPassword: off,
 };

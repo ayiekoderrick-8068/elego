@@ -46,3 +46,6 @@ Driver routes are wrapped in `RequireRole role="driver"` (`src/auth/AuthContext.
 Auth flow: splash → (first run) onboarding → welcome → register → verify OTP → (service decides) home/driver; login → home/driver by the role the **server** returns; forgot password → verify OTP → reset password → login. `src/auth/service.ts` is the boundary; the default implementation reports "unavailable" for every call, so nothing signs in, sends a code or resets a password until a real backend is wired.
 
 | 11 | Notifications | see CSV | `/notifications` | ✔ built (no Figma frame to compare) |
+| 36 | Edit profile | see CSV | `/profile/edit` | ✔ built (no Figma frame to compare) |
+| 37 | Security | see CSV | `/security` | ✔ built (no Figma frame to compare) |
+| 38 | Help & support | see CSV | `/help` | ✔ built (no Figma frame to compare) |

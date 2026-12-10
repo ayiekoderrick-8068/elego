@@ -33,3 +33,7 @@ Not tested: real devices, low-end Android performance, screen readers, keyboard/
 ## Account & notifications milestone
 - tsc clean, build OK, Vitest 47/47 (5 new: signed-out/in account, sign out, driver row, bell/link to notifications, mark read/all).
 - Sweep on /account and /notifications: 24 captures (6 widths x 2 themes), 0 overflow, 0 targets under 44 px. Light/dark screenshots reviewed by eye.
+
+## Edit profile / Security / Help milestone
+- tsc clean, build OK, Vitest 53/53 (6 new: sign-in gate, validation, no false "saved", confirmation only on service success, password rules, FAQ without invented contacts, menu navigation).
+- Sweep on the 3 routes: 36 captures, 0 overflow, 0 targets under 44 px. Light/dark reviewed by eye.

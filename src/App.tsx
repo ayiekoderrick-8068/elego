@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { ForgotPassword, Login, Onboarding, Register, ResetPassword, VerifyOtp, Welcome } from "./screens/Auth";
 import { Account } from "./screens/Account";
 import { Notifications } from "./screens/Notifications";
+import { EditProfile, Help, Security } from "./screens/Profile";
 import {
   ChooseRide, ConfirmPickup, DestinationSearch, FindingDriver, LiveTracking, PassengerHome,
   RateRide, ScheduleRide, SelectPayment, TripComplete,
@@ -43,6 +44,9 @@ export default function App() {
         <Route path="/ride/rate" element={<RateRide />} />
         <Route path="/account" element={<Account />} />
         <Route path="/notifications" element={<Notifications />} />
+        <Route path="/profile/edit" element={<EditProfile />} />
+        <Route path="/security" element={<Security />} />
+        <Route path="/help" element={<Help />} />
         <Route path="/wallet" element={<WalletHome />} />
         <Route path="/wallet/deposit" element={<Deposit />} />
         <Route path="/wallet/withdraw" element={<Withdraw />} />
@@ -54,7 +58,7 @@ export default function App() {
         <Route path="/driver/pickup" element={<RequireRole role="driver"><DriverPickup /></RequireRole>} />
         <Route path="/driver/active" element={<RequireRole role="driver"><DriverActiveRide /></RequireRole>} />
         <Route path="/driver/earnings" element={<RequireRole role="driver"><DriverEarnings /></RequireRole>} />
-        {["activity", "receipt", "payout-history", "profile/edit", "security", "help"].map((p) => (
+        {["activity", "receipt", "payout-history"].map((p) => (
           <Route key={p} path={`/${p}`} element={<NotBuilt name={p} />} />
         ))}
         <Route path="*" element={<Navigate to="/" replace />} />
