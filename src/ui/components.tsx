@@ -1,5 +1,5 @@
 import { useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Icon, type IconName } from "./Icon";
 import { tap } from "./haptics";
 import { useTheme, type ThemePreference } from "../theme/ThemeProvider";
@@ -74,28 +74,64 @@ export function BottomSheet({ children, label }: { children: ReactNode; label: s
   );
 }
 
-/* ---------- Liquid Glass dock (4 passenger tabs; driver tabs supplied via prop) ---------- */
-export interface DockTab { to: string; label: string; icon: IconName }
+/* ---------- Liquid Glass dock (tabs supplied per role) ---------- */
+export interface DockTab { to: string; label: string; icon: IconName; match?: string[] }
 export const PASSENGER_TABS: DockTab[] = [
-  { to: "/home", label: "Home", icon: "home" },
+  { to: "/home", label: "Home", icon: "home", match: ["/ride"] },
   { to: "/activity", label: "Activity", icon: "activity" },
   { to: "/wallet", label: "Wallet", icon: "wallet" },
   { to: "/account", label: "Account", icon: "account" },
 ];
+export const DRIVER_TABS: DockTab[] = [
+  { to: "/driver", label: "Home", icon: "home" },
+  { to: "/activity", label: "Activity", icon: "activity" },
+  { to: "/driver/earnings", label: "Wallet", icon: "wallet" },
+  { to: "/account", label: "Account", icon: "account" },
+];
+/** Index of the tab whose path (or match prefix) is the longest prefix of the current path. */
+export function activeTab(tabs: DockTab[], pathname: string) {
+  let best = -1, len = -1;
+  tabs.forEach((t, i) => {
+    for (const p of [t.to, ...(t.match ?? [])]) {
+      if ((pathname === p || pathname.startsWith(p + "/")) && p.length > len) { best = i; len = p.length; }
+    }
+  });
+  return best;
+}
 export function Dock({ tabs = PASSENGER_TABS }: { tabs?: DockTab[] }) {
   const { pathname } = useLocation();
-  const active = Math.max(0, tabs.findIndex((t) => pathname.startsWith(t.to)));
+  const active = activeTab(tabs, pathname);
   return (
     <div className="dock-wrap">
       <nav className="dock glass" aria-label="Primary">
-        <span className="dock__indicator" style={{ transform: `translateX(${active * 100}%)` }} aria-hidden="true" />
-        {tabs.map((t) => (
-          <NavLink key={t.to} to={t.to} className="dock__item" onClick={() => tap(6)}>
+        {active >= 0 && <span className="dock__indicator" style={{ transform: `translateX(${active * 100}%)` }} aria-hidden="true" />}
+        {tabs.map((t, i) => (
+          <Link key={t.to} to={t.to} className="dock__item" aria-current={i === active ? "page" : undefined} onClick={() => tap(6)}>
             <Icon name={t.icon} size={22} />
             <span>{t.label}</span>
-          </NavLink>
+          </Link>
         ))}
       </nav>
+    </div>
+  );
+}
+
+/* ---------- Switch ---------- */
+export function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <button role="switch" aria-checked={checked} aria-label={label} className="switch" onClick={() => { tap(); onChange(!checked); }}>
+      <span className="switch__knob" />
+    </button>
+  );
+}
+
+/* ---------- Hero (earnings) card ---------- */
+export function HeroCard({ label, amount, sub, flat }: { label: string; amount: string; sub: string; flat?: boolean }) {
+  return (
+    <div className={`hero ${flat ? "hero--flat" : ""}`}>
+      <span className="hero__label">{label}</span>
+      <strong className="hero__amount">{amount}</strong>
+      <span className="hero__sub">{sub}</span>
     </div>
   );
 }

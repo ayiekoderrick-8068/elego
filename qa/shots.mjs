@@ -3,7 +3,7 @@
 import { chromium } from "playwright-core";
 import fs from "node:fs";
 
-const routes = ["/", "/login", "/home", "/destination", "/pickup", "/choose-ride", "/payment-method", "/schedule", "/finding-driver", "/ride/tracking", "/ride/complete", "/ride/rate", "/account"];
+const routes = ["/", "/login", "/home", "/destination", "/pickup", "/choose-ride", "/payment-method", "/schedule", "/finding-driver", "/ride/tracking", "/ride/complete", "/ride/rate", "/account", "/driver", "/driver/request", "/driver/pickup", "/driver/active", "/driver/earnings"];
 const widths = [320, 360, 375, 390, 414, 430];
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 fs.mkdirSync("qa/out", { recursive: true });
@@ -13,7 +13,7 @@ for (const theme of ["light", "dark"]) {
     const ctx = await b.newContext({ viewport: { width: w, height: 844 }, deviceScaleFactor: 2, colorScheme: theme });
     const p = await ctx.newPage();
     for (const r of routes) {
-      await p.goto("http://localhost:4173" + r);
+      await p.goto((process.env.BASE_URL || "http://localhost:4173") + r);
       await p.waitForLoadState("networkidle");
       const overflow = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       const under44 = await p.evaluate(() =>

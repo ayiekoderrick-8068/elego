@@ -27,3 +27,12 @@ export const SAMPLE_ROUTE_TALL: [number, number][] = [[71, 255], [114, 255], [11
 export const SAMPLE_CARS: [number, number][] = [[19, 36], [70, 57]];
 
 export const kes = (n: number) => `KES ${n.toLocaleString("en-KE")}`;
+
+/* ---- Driver sample data (DEMO ONLY, from the Figma board) ---- */
+export const SAMPLE_DRIVER_TODAY = { earnings: 2450, trips: 5 };
+export const SAMPLE_REQUEST = {
+  fare: 850, rating: 4.8, rides: 32, payment: "M-Pesa", pickup: "Westlands", dropoff: "Nairobi CBD",
+  km: 8.5, minutes: 18, note: "Call rider on arrival.", passenger: "Brian",
+  pickupAddress: "Westgate Mall, Mwanzi Road", destinationAddress: "Kencom, Moi Avenue", pickupEtaMin: 4,
+};
+export const SAMPLE_WEEK = { total: 12450, rides: 23, bars: [["M", 48], ["T", 72], ["W", 45], ["T", 94], ["F", 65], ["S", 89], ["S", 60]] as [string, number][], highlight: 3 };

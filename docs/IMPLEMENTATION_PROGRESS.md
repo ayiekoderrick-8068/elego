@@ -9,3 +9,7 @@ Built from the Figma master-board crops: Home, Destination search, Confirm picku
 Data is **sample data** in `src/demo/sample.ts` (places, rides, fares, driver, routes) because no backend, map or routing provider is connected. Finding driver ends in an explicit "no drivers connected" state. Schedule and Review submit show "not connected" messages. Nothing simulates a successful booking, payment or sign-in.
 
 Not done: real maps/routing, dispatch, fares, dark-theme comparison, Figma SVG icons, exact Figma text/spacing values (MCP not authorised), driver/wallet/account screens.
+
+## 2026-12-10 — Driver experience (screens 6, 26-29)
+Dashboard (online switch), Ride request, Pickup, Active ride, Earnings; driver dock (Wallet tab = earnings); `RequireRole` UI gate; Switch and HeroCard components; longest-prefix dock matching. Also fixed the dock offset on all screens.
+Sample data only. Accept/Decline/Complete do not call any backend; Complete shows a "not recorded" notice. Withdraw and Payout history are not built (wallet phase).

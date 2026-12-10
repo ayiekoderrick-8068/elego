@@ -20,3 +20,14 @@ Method (`npm run build`, `npm run preview -- --port 4173`, then `node qa/compare
 Defects found by visual comparison and fixed: bottom sheet not overlapping the map; route drawn in % instead of Figma's fixed-px geometry; map artwork scale; summary-card row height (46 -> 48px); CTA position; driver-row text collision; default-blue link; 36px touch targets.
 
 Known remaining differences: Figma's glass cards are slightly more translucent/greener than ours; icons are a stand-in set (not Figma SVGs); route/marker styling approximates; Home map crop differs; dark theme not compared (no dark frames available); status bar and home indicator are not drawn (device provides them).
+
+## Driver screens (added)
+| Screen | Mean abs diff (first / latest) |
+|---|---|
+| 06 Driver dashboard | 19.9 / 14.9 |
+| 26 Driver request | 15.0 / 9.3 |
+| 27 Driver pickup | 13.3 / 13.3 |
+| 28 Driver active ride | 12.7 / 12.7 |
+| 29 Driver earnings | 27.0 / 10.9 |
+
+Found by comparison and fixed: the dock sat ~33px too high on every screen (Figma's dock bottom edge is 22px from the frame edge, overlapping the home-indicator area; the safe-area inset was being added on top). Also fixed: hero card spacing/gradient, title size, fare-card height, CTA position, switch touch target (32 -> 44px). Pickup/Active ride were not tuned after the first pass; their sheet text spacing is likely a few px off.

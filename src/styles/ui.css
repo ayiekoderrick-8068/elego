@@ -210,3 +210,57 @@
 .route-card__s { margin: 2px 0 12px; }
 .route-card > div:last-of-type .route-card__s { margin-bottom: 0; }
 .item--ride { min-height: 72px; }
+
+/* ---------- Switch ---------- */
+.switch { position: relative; width: 52px; height: 32px; border-radius: 16px; border: 0; background: var(--border); transition: background var(--dur) var(--ease); flex: none; padding: 0; }
+.switch[aria-checked="true"] { background: var(--accent-strong); }
+.switch__knob { position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); transition: transform var(--dur) var(--ease); }
+.switch[aria-checked="true"] .switch__knob { transform: translateX(20px); }
+.switch::before { content: ""; position: absolute; inset: -6px -2px; } /* 44px touch target */
+
+/* ---------- Hero earnings card ---------- */
+.hero { display: flex; flex-direction: column; padding: 18px 16px; border-radius: 24px; color: #fff; background: var(--hero-card); min-height: 124px; }
+.hero--flat { background: #0a2f23; min-height: 146px; }
+.hero__label { font-size: 13px; opacity: 0.85; }
+.hero__amount { font-size: 34px; line-height: 40px; font-weight: 800; letter-spacing: -0.6px; margin: 6px 0 4px; }
+.hero__sub { font-size: 13px; opacity: 0.8; }
+.hero--flat .hero__sub { margin-top: auto; }
+
+/* ---------- Driver ---------- */
+.status-card { display: flex; align-items: center; gap: 12px; padding: 0 16px; min-height: 62px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); font-weight: 600; font-size: 15px; }
+.status-card .dot { background: var(--c-signature); }
+.status-card[data-online="false"] .dot { background: var(--text-2); }
+.req { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 16px; }
+.req__eyebrow { font-size: 12px; font-weight: 700; color: var(--accent-strong); }
+.req__fare { display: block; font-size: 34px; line-height: 40px; font-weight: 800; letter-spacing: -0.6px; margin: 4px 0; }
+.req__meta { font-size: 13px; color: var(--text-2); }
+.req hr { border: 0; border-top: 1px solid var(--border); margin: 14px 0; }
+.req__route { font-size: 17px; font-weight: 700; }
+.fare-card { padding: 16px; border-radius: 22px; }
+.fare-card .req__fare { font-size: 40px; line-height: 46px; }
+.linkish { background: none; border: 0; padding: 0; min-height: 44px; display: inline-flex; align-items: center; color: var(--accent-strong); font-weight: 700; font-size: 15px; text-align: left; }
+.bars { display: flex; align-items: flex-end; justify-content: space-between; height: 140px; padding: 14px 18px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 22px; }
+.bars__col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 8px; font-size: 11px; color: var(--text-2); width: 26px; }
+.bars__bar { width: 26px; border-radius: 6px; background: #a9dbc0; }
+.bars__col[data-hi="true"] .bars__bar { background: var(--accent-strong); }
+:root[data-theme="dark"] .bars__bar { background: #2d6a4d; }
+.bars__col[data-hi="true"] { color: var(--accent-strong); font-weight: 700; }
+
+/* Fixes from Figma comparison, round 3 (dock + driver) */
+.dock-wrap { bottom: max(22px, calc(var(--safe-bottom) - 12px)); }
+.hero { padding-top: 16px; }
+.hero__amount { margin-bottom: 7px; }
+.hero--flat { padding-bottom: 24px; }
+.hero--flat .hero__amount { margin-top: 11px; }
+.req__fare { margin: 2px 0 0; }
+.req hr { margin: 12px 0; }
+.item--compact { min-height: 67px; }
+.fare-card { padding: 12px 16px; }
+.fare-card .req__fare { line-height: 42px; }
+.cta--low { padding-bottom: calc(var(--safe-bottom) + 54px); }
+
+/* Switch: 44px-tall button, 32px visual track */
+.switch { height: 44px; background: none !important; }
+.switch::before { inset: auto; left: 0; right: 0; top: 6px; height: 32px; border-radius: 16px; background: var(--border); transition: background var(--dur) var(--ease); }
+.switch[aria-checked="true"]::before { background: var(--accent-strong); }
+.switch__knob { top: 9px; }

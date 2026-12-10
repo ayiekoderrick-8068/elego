@@ -16,6 +16,11 @@ const screens = [
   ["05-live-tracking", "/ride/tracking"],
   ["24-trip-complete", "/ride/complete"],
   ["25-rate-ride", "/ride/rate"],
+  ["06-driver-dashboard", "/driver"],
+  ["26-driver-request", "/driver/request"],
+  ["27-driver-pickup", "/driver/pickup"],
+  ["28-driver-active-ride", "/driver/active"],
+  ["29-driver-earnings", "/driver/earnings"],
 ];
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 fs.mkdirSync("qa/out/compare", { recursive: true });
@@ -24,7 +29,7 @@ for (const [name, route] of screens) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, colorScheme: "light" });
   const p = await ctx.newPage();
   // Seed booking state the way the flow would (destination chosen) so screens show the same content as the frames.
-  await p.goto("http://localhost:4173/destination");
+  await p.goto((process.env.BASE_URL || "http://localhost:4173") + "/destination");
   await p.waitForLoadState("networkidle");
   await p.getByRole("button", { name: /JKIA Terminal 1A/ }).click();
   await p.getByRole("button", { name: "Continue" }).click();

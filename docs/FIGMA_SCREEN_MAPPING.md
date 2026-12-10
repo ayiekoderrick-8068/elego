@@ -19,7 +19,14 @@ Status: ✅ built and compared against the board crop · ◐ partial · ⬜ not 
 | 23 | Finding driver | see CSV | `/finding-driver` | ✅ never fabricates a match |
 | 24 | Trip complete | see CSV | `/ride/complete` | ✅ sample data |
 | 25 | Rate ride | see CSV | `/ride/rate` | ✅ (submit not saved) |
+| 6 | Driver dashboard | 2:… (see CSV) | `/driver` | ✅ online toggle is local only |
+| 26 | Driver request | see CSV | `/driver/request` | ✅ sample request |
+| 27 | Driver pickup | see CSV | `/driver/pickup` | ✅ |
+| 28 | Driver active ride | see CSV | `/driver/active` | ✅ completion not recorded |
+| 29 | Driver earnings | see CSV | `/driver/earnings` | ✅ sample data |
 | 34 | Account | see CSV | `/account` | ◐ theme control only |
-| others | 6-13, 15-18, 26-33, 35-38 | | | ⬜ |
+| others | 7-13, 15-18, 30-33, 35-38 | | | ⬜ |
 
 Flow: home → destination → pickup → choose ride → (payment) → finding driver. Tracking, complete and rate are reachable by URL only until a dispatch backend exists. The clock icon in the home search bar opens Schedule (inferred; not specified in the board).
+
+Driver routes are wrapped in `RequireRole role="driver"` (`src/auth/AuthContext.tsx`). This is a UI gate only: with no auth backend nobody is signed in, so driver screens are denied by default. For local previews set `VITE_PREVIEW_ROLE=driver` in `.env.development.local` (dev builds only). Server-side authorization is still required for every driver API.
