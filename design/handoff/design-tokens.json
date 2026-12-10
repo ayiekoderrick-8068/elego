@@ -1,0 +1,61 @@
+{
+  "source": "Elego Figma master, first design set and extensions",
+  "frame": {
+    "width": 390,
+    "height": 844
+  },
+  "font": {
+    "family": "Inter",
+    "weights": [
+      "Regular",
+      "Medium",
+      "Semi Bold",
+      "Bold"
+    ]
+  },
+  "color": {
+    "signature": "#06C755",
+    "emerald": "#008A43",
+    "forest": "#092C20",
+    "mint": "#E7F5EB",
+    "paper": "#F5F8F5",
+    "ink": "#102C23",
+    "muted": "#60736A",
+    "white": "#FFFFFF",
+    "border": "#DFE8E0"
+  },
+  "common_dimensions": {
+    "page_horizontal_padding": 20,
+    "primary_button_width": 350,
+    "primary_button_height": 52,
+    "primary_button_radius": 26,
+    "input_height": 56,
+    "input_radius": 16,
+    "dock_width": 350,
+    "dock_height": 64,
+    "dock_radius": 32,
+    "dock_y": 758,
+    "screen_radius": 34
+  },
+  "glass": {
+    "light_fill": "#FFFFFF",
+    "light_opacity": 0.73,
+    "dark_fill": "#184D38",
+    "dark_opacity": 0.78,
+    "background_blur_px": 24,
+    "stroke_width_px": 1.2,
+    "stroke_opacity": 0.8,
+    "shadow": {
+      "color": "#143C2B",
+      "opacity": 0.13,
+      "offset_x": 0,
+      "offset_y": 8,
+      "blur_px": 24
+    }
+  },
+  "prototype_transition": {
+    "type": "Dissolve",
+    "duration_ms": 220
+  },
+  "note": "Common values, not a replacement for inspecting exact node-level styles in Figma. No production implementation is included."
+}
