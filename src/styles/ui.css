@@ -264,3 +264,30 @@
 .switch::before { inset: auto; left: 0; right: 0; top: 6px; height: 32px; border-radius: 16px; background: var(--border); transition: background var(--dur) var(--ease); }
 .switch[aria-checked="true"]::before { background: var(--accent-strong); }
 .switch__knob { top: 9px; }
+
+/* ---------- Wallet ---------- */
+.wallet-card { color: #fff; background: var(--hero-card); border-radius: 24px; padding: 14px 16px 16px; min-height: 225px; display: flex; flex-direction: column; }
+.wallet-card__strip { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 14px; border-radius: 16px; background: rgb(255 255 255 / 0.16); font-size: 14px; }
+.wallet-card__amount { font-size: 40px; line-height: 46px; font-weight: 800; letter-spacing: -0.8px; margin: 20px 0 0 6px; }
+.wallet-card__meta { font-size: 14px; margin: 24px 0 0 6px; opacity: 0.9; }
+.wallet-card__note { font-size: 12px; margin: 14px 0 0 6px; opacity: 0.8; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.tile { min-height: 80px; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text); border: 0; }
+.tile svg { color: var(--accent-strong); }
+.txrow { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 0 16px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); }
+.txrow__amt { font-size: 15px; font-weight: 700; }
+.txrow__amt--green { color: var(--accent-strong); }
+.pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.pill { min-height: 44px; border-radius: 22px; border: 1px solid var(--border); background: var(--surface); font-size: 12px; font-weight: 600; color: var(--text); }
+.pill[aria-pressed="true"] { background: var(--surface-2); color: var(--accent-strong); border-color: transparent; font-weight: 700; }
+.day { font-size: 17px; font-weight: 700; margin: 24px 0 12px; }
+.hint { font-size: 12px; color: var(--text-2); text-align: center; margin-top: 12px; }
+.note-text { font-size: 13px; line-height: 20px; color: var(--text-2); }
+.big-amount { font-size: 40px; line-height: 46px; font-weight: 800; letter-spacing: -0.8px; text-align: center; }
+
+/* Wallet fixes from Figma comparison */
+.wallet-card { background: linear-gradient(180deg, #1b7a4c, #0c3827); }
+.item--lean { min-height: 63px; }
+.screen--dock-tight { padding-bottom: calc(var(--dock-h) + max(22px, calc(var(--safe-bottom) - 12px)) + var(--gap, 4px)); }
+.cta--mid { padding-bottom: calc(var(--safe-bottom) + 72px); }
+.cta--high { padding-bottom: calc(var(--safe-bottom) + 88px); }

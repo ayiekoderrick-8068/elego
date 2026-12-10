@@ -146,7 +146,7 @@ export function DriverEarnings() {
           <span className="row__main"><span className="row__title">Payout history</span><span className="row__sub">Review settlements</span></span>
           <Icon name="chevron" size={18} />
         </Link>
-        <div style={{ marginTop: 34 }}><Button onClick={() => nav("/withdraw")}>Withdraw earnings</Button></div>
+        <div style={{ marginTop: 34 }}><Button onClick={() => nav("/wallet/withdraw")}>Withdraw earnings</Button></div>
       </main>
       <Dock tabs={DRIVER_TABS} />
     </>

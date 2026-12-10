@@ -25,7 +25,13 @@ Status: ✅ built and compared against the board crop · ◐ partial · ⬜ not 
 | 28 | Driver active ride | see CSV | `/driver/active` | ✅ completion not recorded |
 | 29 | Driver earnings | see CSV | `/driver/earnings` | ✅ sample data |
 | 34 | Account | see CSV | `/account` | ◐ theme control only |
-| others | 7-13, 15-18, 30-33, 35-38 | | | ⬜ |
+| 24 | Digital wallet | 2:… see CSV | `/wallet` | ✅ sample balance + transactions |
+| 25 | Deposit | see CSV | `/wallet/deposit` | ✅ validation real; submit goes to payment service |
+| 26 | Withdrawal | see CSV | `/wallet/withdraw` | ✅ cannot exceed balance |
+| 27 | Payment confirmation | see CSV | `/wallet/confirm` | ✅ never navigates to success without provider confirmation |
+| 28 | Payment success | see CSV | `/wallet/success` | ✅ only for a confirmed payment; `?demo=1` sample in dev builds |
+| 29 | Payment history | see CSV | `/wallet/history` | ✅ sample data, filters work |
+| others | 7, 10-13, 15-18, 30-33, 35-38 (Figma numbering) | | | ⬜ |
 
 Flow: home → destination → pickup → choose ride → (payment) → finding driver. Tracking, complete and rate are reachable by URL only until a dispatch backend exists. The clock icon in the home search bar opens Schedule (inferred; not specified in the board).
 

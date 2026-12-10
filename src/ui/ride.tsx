@@ -47,12 +47,12 @@ export function RideOptionCard({ name, meta, fare, selected, onClick }: { name: 
   );
 }
 
-export function PaymentOption({ icon, title, sub, selected, onClick }: { icon: IconName; title: string; sub: string; selected: boolean; onClick: () => void }) {
+export function PaymentOption({ icon, title, sub, selected, onClick, label = true, lean }: { icon: IconName; title: string; sub: string; selected: boolean; onClick: () => void; label?: boolean; lean?: boolean }) {
   return (
-    <button className={`item ${selected ? "item--selected" : ""}`} aria-pressed={selected} onClick={onClick}>
+    <button className={`item ${lean ? "item--lean" : ""} ${selected ? "item--selected" : ""}`} aria-pressed={selected} onClick={onClick}>
       <span className="item__icon item__icon--plain"><Icon name={icon} size={20} /></span>
       <span className="row__main"><span className="row__title">{title}</span><span className="row__sub">{sub}</span></span>
-      {selected ? <span className="item__selected">Selected</span> : <Icon name="chevron" size={18} />}
+      {selected && label ? <span className="item__selected">Selected</span> : <Icon name="chevron" size={18} />}
     </button>
   );
 }

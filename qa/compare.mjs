@@ -21,11 +21,17 @@ const screens = [
   ["27-driver-pickup", "/driver/pickup"],
   ["28-driver-active-ride", "/driver/active"],
   ["29-driver-earnings", "/driver/earnings"],
+  ["08-wallet", "/wallet"],
+  ["09-deposit", "/wallet/deposit"],
+  ["31-withdraw", "/wallet/withdraw"],
+  ["32-payment-confirmation", "/wallet/confirm", "confirm"],
+  ["33-payment-success", "/wallet/success?demo=1"],
+  ["34-payment-history", "/wallet/history"],
 ];
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 fs.mkdirSync("qa/out/compare", { recursive: true });
 const results = [];
-for (const [name, route] of screens) {
+for (const [name, route, setup] of screens) {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, colorScheme: "light" });
   const p = await ctx.newPage();
   // Seed booking state the way the flow would (destination chosen) so screens show the same content as the frames.
@@ -34,7 +40,7 @@ for (const [name, route] of screens) {
   await p.getByRole("button", { name: /JKIA Terminal 1A/ }).click();
   await p.getByRole("button", { name: "Continue" }).click();
   await p.addStyleTag({ content: ":root{--safe-top:36px;--safe-bottom:34px}" });
-  await p.evaluate((r) => { history.pushState({}, "", r); dispatchEvent(new PopStateEvent("popstate")); }, route);
+  if (setup === "confirm") { await p.evaluate(() => { history.pushState({}, "", "/wallet/deposit"); dispatchEvent(new PopStateEvent("popstate")); }); await p.getByRole("button", { name: /Continue/ }).click(); } else await p.evaluate((r) => { history.pushState({}, "", r); dispatchEvent(new PopStateEvent("popstate")); }, route);
   await p.waitForTimeout(400);
   const impl = await p.screenshot({ clip: { x: 0, y: 0, width: 390, height: 844 } });
   await ctx.close();

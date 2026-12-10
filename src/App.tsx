@@ -7,6 +7,7 @@ import {
 } from "./screens/Passenger";
 import { EmptyState } from "./ui/components";
 import { RequireRole } from "./auth/AuthContext";
+import { ConfirmTransaction, Deposit, PaymentHistory, PaymentSuccess, WalletHome, Withdraw } from "./screens/Wallet";
 import { DriverActiveRide, DriverDashboard, DriverEarnings, DriverPickup, DriverRequest } from "./screens/Driver";
 
 // Screens not yet built render an explicit "not built" state rather than fake content.
@@ -31,12 +32,18 @@ export default function App() {
         <Route path="/ride/complete" element={<TripComplete />} />
         <Route path="/ride/rate" element={<RateRide />} />
         <Route path="/account" element={<Account />} />
+        <Route path="/wallet" element={<WalletHome />} />
+        <Route path="/wallet/deposit" element={<Deposit />} />
+        <Route path="/wallet/withdraw" element={<Withdraw />} />
+        <Route path="/wallet/confirm" element={<ConfirmTransaction />} />
+        <Route path="/wallet/success" element={<PaymentSuccess />} />
+        <Route path="/wallet/history" element={<PaymentHistory />} />
         <Route path="/driver" element={<RequireRole role="driver"><DriverDashboard /></RequireRole>} />
         <Route path="/driver/request" element={<RequireRole role="driver"><DriverRequest /></RequireRole>} />
         <Route path="/driver/pickup" element={<RequireRole role="driver"><DriverPickup /></RequireRole>} />
         <Route path="/driver/active" element={<RequireRole role="driver"><DriverActiveRide /></RequireRole>} />
         <Route path="/driver/earnings" element={<RequireRole role="driver"><DriverEarnings /></RequireRole>} />
-        {["register", "forgot-password", "activity", "wallet", "notifications", "receipt", "withdraw", "payout-history"].map((p) => (
+        {["register", "forgot-password", "activity", "notifications", "receipt", "payout-history"].map((p) => (
           <Route key={p} path={`/${p}`} element={<NotBuilt name={p} />} />
         ))}
         <Route path="*" element={<Navigate to="/" replace />} />

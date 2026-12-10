@@ -9,6 +9,7 @@ import { ThemeProvider } from "./theme/ThemeProvider";
 import { ToastProvider } from "./ui/Toast";
 import { BookingProvider } from "./booking/BookingContext";
 import { AuthProvider, type Role } from "./auth/AuthContext";
+import { WalletProvider } from "./payments/WalletContext";
 
 const previewRole = (import.meta.env.DEV ? import.meta.env.VITE_PREVIEW_ROLE : undefined) as Role | undefined;
 
@@ -16,11 +17,11 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ThemeProvider>
       <ToastProvider>
-        <AuthProvider initialRole={previewRole ?? null}><BookingProvider>
+        <AuthProvider initialRole={previewRole ?? null}><WalletProvider><BookingProvider>
           <BrowserRouter>
             <App />
           </BrowserRouter>
-        </BookingProvider></AuthProvider>
+        </BookingProvider></WalletProvider></AuthProvider>
       </ToastProvider>
     </ThemeProvider>
   </StrictMode>,

@@ -10,3 +10,5 @@
 8. No GitHub remote (by request).
 9. **Driver role gate is UI-only.** There is no auth/session backend; `RequireRole` denies by default and `VITE_PREVIEW_ROLE` (dev only) enables previews. Real RBAC must be enforced server-side.
 10. Driver pickup/active-ride sheets were not tuned beyond the first pass (diff ~13).
+11. **No payment provider.** M-Pesa, bank transfer and card are UI only. `PaymentService` must be implemented against a real backend (STK push + callback, idempotency keys, server-side validation) and tested in the provider sandbox before any real use. Fee ("KES 0"), limits (max deposit 150,000) and balance are placeholders.
+12. Bank transfer / card choices proceed to the same confirm screen without collecting bank or card details; do not collect card data in the client — use a hosted/tokenised provider.

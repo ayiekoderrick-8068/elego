@@ -18,6 +18,7 @@ const P = {
   check: "M5 12.5l4.5 4.5L19 7.5",
   card: "M3 6h18v12H3zM3 10h18",
   dots: "M6 12h.01M12 12h.01M18 12h.01",
+  plus: "M12 5v14M5 12h14",
 } as const;
 export type IconName = keyof typeof P;
 

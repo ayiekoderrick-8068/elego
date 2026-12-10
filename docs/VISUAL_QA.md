@@ -31,3 +31,16 @@ Known remaining differences: Figma's glass cards are slightly more translucent/g
 | 29 Driver earnings | 27.0 / 10.9 |
 
 Found by comparison and fixed: the dock sat ~33px too high on every screen (Figma's dock bottom edge is 22px from the frame edge, overlapping the home-indicator area; the safe-area inset was being added on top). Also fixed: hero card spacing/gradient, title size, fare-card height, CTA position, switch touch target (32 -> 44px). Pickup/Active ride were not tuned after the first pass; their sheet text spacing is likely a few px off.
+
+## Wallet & payments (added)
+| Screen | Mean abs diff (first / latest) |
+|---|---|
+| 08 Wallet | 13.4 / 12.9 |
+| 09 Deposit | 21.5 / 9.5 |
+| 31 Withdraw | 23.1 / 13.9 |
+| 32 Payment confirmation | 16.7 / 7.6 |
+| 33 Payment success | 23.4 / 7.6 |
+| 34 Payment history | 10.3 / 10.3 |
+
+Found by comparison and fixed: wallet-card gradient (lighter top); wallet-home transaction sample/subtitles differ from the history list; deposit/withdraw CTA sits ~30px lower because content runs to the dock (tight dock padding); success/confirm vertical offsets and CTA gaps.
+Deliberate deviations: filter/amount chips are 44px tall (Figma ~32px) to meet touch-target size; history's first row gets a phone icon (Figma omits it, apparently an error). Wallet and Withdraw were not tuned after the first pass (diff 13-14).

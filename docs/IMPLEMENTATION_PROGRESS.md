@@ -13,3 +13,8 @@ Not done: real maps/routing, dispatch, fares, dark-theme comparison, Figma SVG i
 ## 2026-12-10 — Driver experience (screens 6, 26-29)
 Dashboard (online switch), Ride request, Pickup, Active ride, Earnings; driver dock (Wallet tab = earnings); `RequireRole` UI gate; Switch and HeroCard components; longest-prefix dock matching. Also fixed the dock offset on all screens.
 Sample data only. Accept/Decline/Complete do not call any backend; Complete shows a "not recorded" notice. Withdraw and Payout history are not built (wallet phase).
+
+## 2026-12-10 — Wallet & payments (Figma 08, 09, 31-34)
+Wallet home, Deposit, Withdrawal, Payment confirmation, Payment success, Payment history. `src/payments/service.ts` defines the provider boundary (`PaymentService`); the default implementation returns "unavailable", so Confirm shows "No money was moved" and **never** navigates to Success. Success renders only for a provider-confirmed payment. Input validation: amount (1..150,000 deposit; <= balance withdrawal), Safaricom number format.
+Sample data: balance, transactions, "KES 0" fee. Driver "Withdraw earnings" now opens `/wallet/withdraw`.
+Not done: real M-Pesa (Daraja STK push), bank, card integrations; webhooks; server-side validation; receipts (screen 31 in spec numbering); bank-transfer/card detail flows.

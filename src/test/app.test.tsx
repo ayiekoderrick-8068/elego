@@ -4,12 +4,14 @@ import { beforeEach, describe, expect, it } from "vitest";
 import App from "../App";
 import { BookingProvider } from "../booking/BookingContext";
 import { AuthProvider, type Role } from "../auth/AuthContext";
+import { WalletProvider } from "../payments/WalletContext";
+import type { PaymentService } from "../payments/service";
 import { ThemeProvider, resolve } from "../theme/ThemeProvider";
 import { ToastProvider } from "../ui/Toast";
 
-const mount = (path: string, role: Role | null = null) =>
+const mount = (path: string, role: Role | null = null, service?: PaymentService) =>
   render(
-    <ThemeProvider><ToastProvider><AuthProvider initialRole={role}><BookingProvider><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></BookingProvider></AuthProvider></ToastProvider></ThemeProvider>,
+    <ThemeProvider><ToastProvider><AuthProvider initialRole={role}><WalletProvider service={service}><BookingProvider><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></BookingProvider></WalletProvider></AuthProvider></ToastProvider></ThemeProvider>,
   );
 
 beforeEach(() => { localStorage.clear(); delete document.documentElement.dataset.theme; });
@@ -109,5 +111,64 @@ describe("driver", () => {
     mount("/driver/earnings", "driver");
     expect(screen.getByRole("link", { name: /Wallet/ })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: /Home/ })).not.toHaveAttribute("aria-current");
+  });
+});
+
+describe("wallet & payments", () => {
+  const toConfirm = (service?: PaymentService) => {
+    mount("/wallet/deposit", null, service);
+    fireEvent.click(screen.getByRole("button", { name: /Continue/ }));
+  };
+  it("wallet home shows balance and links", () => {
+    mount("/wallet");
+    expect(screen.getByText("KES 24,580")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Deposit" })).toHaveAttribute("href", "/wallet/deposit");
+    expect(screen.getByRole("link", { name: /Wallet/ })).toHaveAttribute("aria-current", "page");
+  });
+  it("deposit validates the amount", () => {
+    mount("/wallet/deposit");
+    fireEvent.change(screen.getByLabelText("Amount (KES)"), { target: { value: "0" } });
+    fireEvent.click(screen.getByRole("button", { name: /Continue/ }));
+    expect(screen.getByText("Enter an amount of at least KES 1")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Amount (KES)"), { target: { value: "999999" } });
+    fireEvent.click(screen.getByRole("button", { name: /Continue/ }));
+    expect(screen.getByText(/Maximum deposit/)).toBeInTheDocument();
+  });
+  it("withdrawal cannot exceed the balance", () => {
+    mount("/wallet/withdraw");
+    fireEvent.change(screen.getByLabelText("Withdrawal amount (KES)"), { target: { value: "30000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Review withdrawal" }));
+    expect(screen.getByText("Amount is more than your available balance")).toBeInTheDocument();
+  });
+  it("validates the M-Pesa number before submitting", () => {
+    toConfirm();
+    fireEvent.change(screen.getByLabelText("Mobile number"), { target: { value: "12345" } });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm transaction" }));
+    expect(screen.getByText(/valid Safaricom number/)).toBeInTheDocument();
+  });
+  it("never shows success when no payment provider is connected", async () => {
+    toConfirm();
+    fireEvent.change(screen.getByLabelText("Mobile number"), { target: { value: "0712345678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm transaction" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("No money was moved");
+    expect(screen.queryByText("Transaction successful")).not.toBeInTheDocument();
+  });
+  it("shows success only when the provider confirms", async () => {
+    const svc: PaymentService = { submit: async (r) => ({ status: "confirmed", payment: { reference: "REF123", kind: r.kind, method: r.method, amount: r.amount } }) };
+    toConfirm(svc);
+    fireEvent.change(screen.getByLabelText("Mobile number"), { target: { value: "0712345678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm transaction" }));
+    expect(await screen.findByText("Transaction successful")).toBeInTheDocument();
+    expect(screen.getByText("REF123")).toBeInTheDocument();
+  });
+  it("success route is empty without a confirmed payment", () => {
+    mount("/wallet/success");
+    expect(screen.getByText("No confirmed payment")).toBeInTheDocument();
+  });
+  it("history filter works", () => {
+    mount("/wallet/history");
+    expect(screen.getAllByText("Ride payment")).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "Deposits" }));
+    expect(screen.queryByText("Ride payment")).not.toBeInTheDocument();
   });
 });

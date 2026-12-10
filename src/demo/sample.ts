@@ -36,3 +36,19 @@ export const SAMPLE_REQUEST = {
   pickupAddress: "Westgate Mall, Mwanzi Road", destinationAddress: "Kencom, Moi Avenue", pickupEtaMin: 4,
 };
 export const SAMPLE_WEEK = { total: 12450, rides: 23, bars: [["M", 48], ["T", 72], ["W", 45], ["T", 94], ["F", 65], ["S", 89], ["S", 60]] as [string, number][], highlight: 3 };
+
+/* ---- Wallet sample data (DEMO ONLY, from the Figma board) ---- */
+export interface SampleTx { id: string; title: string; sub: string; amount: number; kind: "deposit" | "ride" | "wallet" | "withdraw"; day: "Today" | "Yesterday" }
+export const SAMPLE_TX: SampleTx[] = [
+  { id: "t1", title: "M-Pesa deposit", sub: "Successful · 08:15", amount: 2000, kind: "deposit", day: "Today" },
+  { id: "t2", title: "Ride payment", sub: "Completed · 07:30", amount: -470, kind: "ride", day: "Today" },
+  { id: "t3", title: "Wallet deposit", sub: "Successful · 17:20", amount: 500, kind: "wallet", day: "Yesterday" },
+  { id: "t4", title: "Ride payment", sub: "Completed · 15:03", amount: -850, kind: "ride", day: "Yesterday" },
+];
+export const signed = (n: number) => `${n < 0 ? "−" : "+"} ${Math.abs(n).toLocaleString("en-KE")}`;
+/** Figma "Recent transactions" on the wallet home (subtitle uses the day, unlike the history list). */
+export const SAMPLE_RECENT_TX: SampleTx[] = [
+  { id: "r1", title: "M-Pesa deposit", sub: "Today · Successful", amount: 2000, kind: "deposit", day: "Today" },
+  { id: "r2", title: "Ride payment", sub: "Today · Completed", amount: -470, kind: "ride", day: "Today" },
+  { id: "r3", title: "Ride payment", sub: "Yesterday · Completed", amount: -850, kind: "ride", day: "Yesterday" },
+];

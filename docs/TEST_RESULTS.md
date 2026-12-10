@@ -15,3 +15,8 @@ Not tested: real devices, low-end Android performance, screen readers, keyboard/
 - `npm test`: **13/13** pass (adds: driver routes denied with no role and for a passenger; online toggle hides requests offline; request→pickup→active; earnings marks the Wallet tab, not Home).
 - `qa/shots.mjs` against the dev server (driver role preview): 18 routes x 6 widths x 2 themes = **216 captures, 0 overflow, 0 targets < 44px** (after fixing the 32px online switch).
 - Role gating is verified in the UI only. No server exists to test authorization.
+
+## Update — wallet & payments
+- `npm test`: **21/21** pass. New (8): wallet balance/links/active tab; deposit amount validation (min, max); withdrawal cannot exceed balance; M-Pesa number validation; **no success shown when no provider is connected** (error "No money was moved"); success shown only when an injected service returns `confirmed`; success route empty without a confirmed payment; history filter.
+- `qa/shots.mjs`: 23 routes x 6 widths x 2 themes = **276 captures, 0 overflow, 0 targets < 44px**.
+- Not tested: any real M-Pesa/bank/card provider, sandbox or otherwise (none integrated); server-side validation, idempotency, receipts, webhooks, rate limiting.

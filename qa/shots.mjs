@@ -3,7 +3,7 @@
 import { chromium } from "playwright-core";
 import fs from "node:fs";
 
-const routes = ["/", "/login", "/home", "/destination", "/pickup", "/choose-ride", "/payment-method", "/schedule", "/finding-driver", "/ride/tracking", "/ride/complete", "/ride/rate", "/account", "/driver", "/driver/request", "/driver/pickup", "/driver/active", "/driver/earnings"];
+const routes = ["/", "/login", "/home", "/destination", "/pickup", "/choose-ride", "/payment-method", "/schedule", "/finding-driver", "/ride/tracking", "/ride/complete", "/ride/rate", "/account", "/driver", "/driver/request", "/driver/pickup", "/driver/active", "/driver/earnings", "/wallet", "/wallet/deposit", "/wallet/withdraw", "/wallet/history", "/wallet/success"];
 const widths = [320, 360, 375, 390, 414, 430];
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 fs.mkdirSync("qa/out", { recursive: true });
