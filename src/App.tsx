@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { ForgotPassword, Login, Onboarding, Register, ResetPassword, VerifyOtp, Welcome } from "./screens/Auth";
 import { Account } from "./screens/Account";
 import { Activity, Receipt } from "./screens/Activity";
+import { PayoutHistory } from "./screens/Payouts";
 import { Notifications } from "./screens/Notifications";
 import { EditProfile, Help, Security } from "./screens/Profile";
 import {
@@ -9,15 +10,9 @@ import {
   RateRide, ScheduleRide, SelectPayment, TripComplete,
 } from "./screens/Passenger";
 import { LaunchOverlay, LaunchRedirect } from "./splash/Launch";
-import { EmptyState } from "./ui/components";
 import { RequireRole } from "./auth/AuthContext";
 import { ConfirmTransaction, Deposit, PaymentHistory, PaymentSuccess, WalletHome, Withdraw } from "./screens/Wallet";
 import { DriverActiveRide, DriverDashboard, DriverEarnings, DriverPickup, DriverRequest } from "./screens/Driver";
-
-// Screens not yet built render an explicit "not built" state rather than fake content.
-const NotBuilt = ({ name }: { name: string }) => (
-  <main className="screen"><EmptyState title={name} body="This screen has not been implemented yet." /></main>
-);
 
 export default function App() {
   return (
@@ -62,9 +57,7 @@ export default function App() {
         <Route path="/driver/pickup" element={<RequireRole role="driver"><DriverPickup /></RequireRole>} />
         <Route path="/driver/active" element={<RequireRole role="driver"><DriverActiveRide /></RequireRole>} />
         <Route path="/driver/earnings" element={<RequireRole role="driver"><DriverEarnings /></RequireRole>} />
-        {["payout-history"].map((p) => (
-          <Route key={p} path={`/${p}`} element={<NotBuilt name={p} />} />
-        ))}
+        <Route path="/payout-history" element={<RequireRole role="driver"><PayoutHistory /></RequireRole>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>

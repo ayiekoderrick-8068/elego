@@ -354,3 +354,7 @@
 .faq__a { padding: 0 16px 16px; font-size: 14px; line-height: 21px; color: var(--text-2); }
 .chip--muted { background: var(--surface-2); color: var(--text-2); }
 .trip { color: var(--text); text-decoration: none; }
+.pills--4 { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.chip--pending { background: color-mix(in srgb, #C8892B 18%, transparent); color: #9A6414; }
+.chip--failed { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
+:root[data-theme="dark"] .chip--pending { color: #E8B65C; }

@@ -41,3 +41,6 @@ Not tested: real devices, low-end Android performance, screen readers, keyboard/
 ## Activity & receipt milestone
 - tsc clean, build OK, Vitest 59/59 (6 new: grouping/filter, row -> receipt, cancelled = no charge/no share, unknown id, trip-complete link, dock active tab).
 - Sweep on 3 routes: 36 captures, 0 overflow, 0 targets under 44 px. Light/dark reviewed by eye.
+
+## Payout history milestone
+- tsc clean, build OK, Vitest 62/62 (3 new: role gate, list + filters, link from earnings). Sweep: 12 captures, 0 overflow, 0 targets under 44 px. Light/dark reviewed by eye.

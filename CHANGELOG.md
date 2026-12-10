@@ -30,3 +30,6 @@
 ## Unreleased — Activity & receipt
 - Activity (`/activity`): trip history grouped by day, All/Completed/Cancelled filter, empty state; rows open the receipt.
 - Receipt (`/receipt/:id` for a past trip, `/receipt` from "Trip complete" using the current booking): total, status, route, distance/time, driver, vehicle, payment; Share (Web Share, else copy to clipboard); Report an issue -> Help. Cancelled trips show "No charge"; unknown ids show "Receipt not found".
+
+## Unreleased — Driver payout history
+- `/payout-history` (driver-gated): paid-out/pending summary, All/Paid/Pending/Failed filter, payouts grouped by period with status chips, link to Withdraw. Linked from Driver earnings. Removed the last "not built" placeholder route.

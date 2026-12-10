@@ -75,3 +75,12 @@ export const SAMPLE_TRIPS: SampleTrip[] = [
   { id: "trip-3", day: "Yesterday", when: "Yesterday · 09:12", pickup: "Kencom", dropoff: "Westlands", status: "cancelled", fare: 0, payment: "—", km: 0, minutes: 0, driver: "—", vehicle: "—" },
   { id: "trip-4", day: "Earlier", when: "Mon · 18:45", pickup: "Westgate Mall", dropoff: "Kencom", status: "completed", fare: 620, payment: "M-Pesa", km: 9.1, minutes: 21, driver: "Mercy Wanjiku", vehicle: "Electric · KDM 234A" },
 ];
+
+/* ---- Driver payout sample data (DEMO ONLY — no payouts service exists) ---- */
+export interface SamplePayout { id: string; day: "This week" | "Earlier"; when: string; method: string; amount: number; status: "paid" | "pending" | "failed" }
+export const SAMPLE_PAYOUTS: SamplePayout[] = [
+  { id: "p1", day: "This week", when: "Today · 10:05", method: "M-Pesa •••• 678", amount: 5000, status: "pending" },
+  { id: "p2", day: "This week", when: "Mon · 16:40", method: "M-Pesa •••• 678", amount: 3200, status: "paid" },
+  { id: "p3", day: "Earlier", when: "12 Jan · 09:12", method: "Bank •••• 4421", amount: 8000, status: "paid" },
+  { id: "p4", day: "Earlier", when: "05 Jan · 18:30", method: "M-Pesa •••• 678", amount: 1500, status: "failed" },
+];

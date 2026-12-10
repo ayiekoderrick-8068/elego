@@ -39,3 +39,8 @@
 - No Figma frames for screens 7/8 were available: layout follows the design system, not a visual comparison.
 - Trips are DEMO data (`SAMPLE_TRIPS`); no trip-records service. The receipt is an on-screen summary only: no receipt/invoice number, tax details or PDF download (not faked). The `/receipt` variant uses the live booking plus sample driver/trip stats.
 - Driver Activity shows the same passenger-style trip list; driver payout history (`/payout-history`) is still unbuilt.
+
+## Payout history
+- No Figma frame for this screen: layout follows the design system, not a visual comparison.
+- Payouts are DEMO data (`SAMPLE_PAYOUTS`); statuses must come from a server payouts service. Masked account numbers are placeholders. The driver gate is UI-only; the payouts API must enforce driver authorisation.
+- No payout detail view, failure reasons or reference numbers (not invented).

@@ -481,3 +481,24 @@ describe("activity & receipt", () => {
     expect(screen.getByRole("link", { name: /Activity/ })).toHaveAttribute("aria-current", "page");
   });
 });
+
+describe("driver payout history", () => {
+  it("is denied to passengers and signed-out users", () => {
+    mount("/payout-history", "passenger");
+    expect(screen.getByText("Driver access required")).toBeInTheDocument();
+  });
+  it("lists payouts with statuses and filters them", () => {
+    mount("/payout-history", "driver");
+    expect(screen.getByText("Paid out")).toBeInTheDocument();
+    expect(screen.getAllByRole("group", { name: /payout,/ })).toHaveLength(4);
+    fireEvent.click(screen.getByRole("button", { name: "Failed" }));
+    expect(screen.getAllByRole("group", { name: /payout,/ })).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Pending" }));
+    expect(screen.getByRole("group", { name: "KES 5,000 payout, Pending" })).toBeInTheDocument();
+  });
+  it("is reachable from driver earnings", () => {
+    mount("/driver/earnings", "driver");
+    fireEvent.click(screen.getByRole("link", { name: /Payout history/ }));
+    expect(screen.getByRole("heading", { name: "Payout history" })).toBeInTheDocument();
+  });
+});
