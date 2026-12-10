@@ -38,3 +38,8 @@
 - `/messages`: trip chat with bubbles, quick replies, composer (500-char cap), Retry on failure. Messaging goes through a `MessageService` boundary (`src/messages/service.tsx`, default "unavailable"): a message is shown as Sent only when the service confirms; otherwise "Not sent" + Retry.
 - Entry points: passenger live tracking ("Message") and driver pickup ("Message passenger"; "Call" stays "not connected").
 - Fix: the account-profile `.avatar` rule had overridden the rate-ride avatar size; now scoped to `.profile`.
+
+## Unreleased — Activity filters
+- Activity: search (pickup/drop-off), status pills, collapsible "More filters" (period: any/7/30 days; payment: M-Pesa/Wallet/Card/Cash) with an active-count badge, live result count, empty state, "Clear filters".
+- Filters are stored in the URL (`/activity?status=&period=&pay=&q=`), so Back from a receipt keeps them; unrecognised values are ignored. Pure logic in `src/lib/tripFilters.ts`.
+- Sample trips now carry `daysAgo` (relative) and three older trips were added so period/payment filters are demonstrable.

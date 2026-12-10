@@ -47,3 +47,6 @@ Not tested: real devices, low-end Android performance, screen readers, keyboard/
 
 ## Messages milestone
 - tsc clean, build OK, Vitest 68/68 (6 new: empty-send disabled, never "Sent" without confirmation + retry, confirmed send/quick reply, retry success, driver view, entry points). Sweep incl. /messages, /ride/tracking, /driver/pickup: 36 captures, 0 overflow, 0 targets under 44 px. Light/dark reviewed by eye.
+
+## Activity filters milestone
+- tsc clean, Vitest 73/73 (5 new: period+payment+count, search+status, empty/clear, URL params incl. junk values, panel opens from URL). Sweep on /activity (+ filtered URL): 0 overflow, 0 targets under 44 px. Light/dark reviewed by eye.

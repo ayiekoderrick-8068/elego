@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useMemo, useState } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { useBooking } from "../booking/BookingContext";
 import { SAMPLE_TRIPS, SAMPLE_TRIP, kes, type SampleTrip } from "../demo/sample";
@@ -7,26 +7,56 @@ import { Button, Chip, Dock, DRIVER_TABS, EmptyState, GlassCard, Header } from "
 import { Icon } from "../ui/Icon";
 import { KeyValueCard } from "../ui/ride";
 import { useToast } from "../ui/Toast";
+import { advancedCount, applyFilters, isFiltered, parseFilters, serializeFilters, PAYMENTS, type PeriodFilter, type TripFilters } from "../lib/tripFilters";
 
-type Filter = "all" | "completed" | "cancelled";
 const DAYS = ["Today", "Yesterday", "Earlier"] as const;
+const PERIODS: [PeriodFilter, string][] = [["any", "Any time"], ["7", "Last 7 days"], ["30", "Last 30 days"]];
 
-/* 7 Activity — trip history. Sample trips (DEMO); no trip-records service is connected. */
+/* 7 Activity — trip history. Sample trips (DEMO); no trip-records service is connected. Filters live in the URL so Back from a receipt keeps them. */
 export function Activity() {
   const { role } = useAuth();
-  const [filter, setFilter] = useState<Filter>("all");
-  const list = SAMPLE_TRIPS.filter((t) => filter === "all" || t.status === filter);
+  const [params, setParams] = useSearchParams();
+  const filters = useMemo(() => parseFilters(params), [params]);
+  const [open, setOpen] = useState(() => advancedCount(filters) > 0);
+  const set = (patch: Partial<TripFilters>) => setParams(serializeFilters({ ...filters, ...patch }), { replace: true });
+  const list = applyFilters(SAMPLE_TRIPS, filters);
   const days = DAYS.filter((d) => list.some((t) => t.day === d));
+  const n = advancedCount(filters);
   return (
     <>
       <main className="screen screen--with-dock">
         <Header title="Activity" back={false} />
         <h1 className="screen__title" style={{ marginTop: 20 }}>Your trips</h1>
         <p className="screen__sub">Past rides and receipts. <span>Sample data — trip history isn't connected yet.</span></p>
-        <div className="pills" style={{ marginTop: 24 }} role="group" aria-label="Filter trips">
+        <div className="search" style={{ marginTop: 20 }}>
+          <Icon name="search" size={20} />
+          <input className="search__input" type="search" aria-label="Search trips" placeholder="Search pickup or drop-off" maxLength={60} value={filters.q} onChange={(e) => set({ q: e.target.value })} />
+        </div>
+        <div className="pills" style={{ marginTop: 14 }} role="group" aria-label="Filter by status">
           {(["all", "completed", "cancelled"] as const).map((f) => (
-            <button key={f} className="pill" aria-pressed={filter === f} onClick={() => setFilter(f)}>{f[0].toUpperCase() + f.slice(1)}</button>
+            <button key={f} className="pill" aria-pressed={filters.status === f} onClick={() => set({ status: f })}>{f[0].toUpperCase() + f.slice(1)}</button>
           ))}
+        </div>
+        <button className="filter-toggle" aria-expanded={open} aria-controls="more-filters" onClick={() => setOpen((o) => !o)}>
+          <Icon name="filter" size={18} /> More filters{n > 0 && <span className="filter-toggle__count" aria-label={`${n} active`}>{n}</span>}
+          <span className="menu__chev" style={{ marginLeft: "auto", transform: open ? "rotate(90deg)" : undefined }}><Icon name="chevron" size={16} /></span>
+        </button>
+        {open && (
+          <div id="more-filters" className="filter-panel" role="group" aria-label="More filters">
+            <p className="filter-panel__label">Period</p>
+            <div className="pills" role="group" aria-label="Period">
+              {PERIODS.map(([v, l]) => <button key={v} className="pill" aria-pressed={filters.period === v} onClick={() => set({ period: v })}>{l}</button>)}
+            </div>
+            <p className="filter-panel__label">Payment method</p>
+            <div className="pills pills--5" role="group" aria-label="Payment method">
+              {(["any", ...PAYMENTS] as const).map((v) => <button key={v} className="pill pill--sm" aria-pressed={filters.pay === v} onClick={() => set({ pay: v })}>{v === "any" ? "Any" : v}</button>)}
+            </div>
+          </div>
+        )}
+        <div className="row" style={{ marginTop: 18, minHeight: 28 }}>
+          <p className="row__sub" role="status" aria-live="polite" style={{ margin: 0 }}>{list.length} {list.length === 1 ? "trip" : "trips"}</p>
+          <span className="grow" />
+          {isFiltered(filters) && <button className="linkish linkish--sm" onClick={() => setParams({}, { replace: true })}>Clear filters</button>}
         </div>
         {days.map((d) => (
           <section key={d} aria-label={d}>
@@ -42,7 +72,12 @@ export function Activity() {
             </div>
           </section>
         ))}
-        {!days.length && <EmptyState title="No trips" body="Nothing matches this filter yet." />}
+        {!days.length && (
+          <>
+            <EmptyState title="No trips match" body="Try changing or clearing your filters." />
+            {isFiltered(filters) && <Button variant="secondary" style={{ marginTop: 12 }} onClick={() => setParams({}, { replace: true })}>Clear filters</Button>}
+          </>
+        )}
       </main>
       <Dock tabs={role === "driver" ? DRIVER_TABS : undefined} />
     </>
@@ -70,7 +105,7 @@ export function Receipt() {
   }
   const PAY: Record<string, string> = { mpesa: "M-Pesa", wallet: "Wallet", card: "Card", cash: "Cash" };
   const trip: SampleTrip = past ?? {
-    id: "current", day: "Today", when: "Today", pickup: booking.pickup, dropoff: booking.destination || "Your destination",
+    id: "current", daysAgo: 0, day: "Today", when: "Today", pickup: booking.pickup, dropoff: booking.destination || "Your destination",
     status: "completed", fare: booking.ride.fare, payment: PAY[booking.payment] ?? booking.payment,
     km: SAMPLE_TRIP.distanceKm, minutes: SAMPLE_TRIP.minutes, driver: "Mercy Wanjiku", vehicle: "Electric · KDM 234A",
   };

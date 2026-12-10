@@ -449,9 +449,9 @@ describe("activity & receipt", () => {
   it("lists trips grouped by day and filters by status", () => {
     mount("/activity");
     expect(screen.getByRole("heading", { name: "Your trips" })).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: /to .*, (completed|cancelled)/ })).toHaveLength(4);
+    expect(screen.getAllByRole("link", { name: /to .*, (completed|cancelled)/ })).toHaveLength(7);
     fireEvent.click(screen.getByRole("button", { name: "Cancelled" }));
-    expect(screen.getAllByRole("link", { name: /cancelled/ })).toHaveLength(1);
+    expect(screen.getAllByRole("link", { name: /cancelled/ })).toHaveLength(2);
     fireEvent.click(screen.getByRole("button", { name: "Completed" }));
     expect(screen.queryByRole("link", { name: /cancelled/ })).not.toBeInTheDocument();
   });
@@ -552,5 +552,47 @@ describe("messages", () => {
     mount("/driver/pickup", "driver");
     fireEvent.click(screen.getByRole("button", { name: "Message passenger" }));
     expect(screen.getByRole("log")).toBeInTheDocument();
+  });
+});
+
+describe("activity filters", () => {
+  const trips = () => screen.queryAllByRole("link", { name: /to .*, (completed|cancelled)/ });
+  it("filters by period and payment method and shows the count", () => {
+    mount("/activity");
+    expect(screen.getByText("7 trips")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /More filters/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Last 7 days" }));
+    expect(trips()).toHaveLength(4);
+    fireEvent.click(screen.getByRole("button", { name: "Last 30 days" }));
+    expect(trips()).toHaveLength(6);
+    fireEvent.click(screen.getByRole("button", { name: "M-Pesa" }));
+    expect(trips()).toHaveLength(2);
+    expect(screen.getByText("2 trips")).toBeInTheDocument();
+    expect(screen.getByLabelText("2 active")).toBeInTheDocument();
+  });
+  it("searches pickup and drop-off, and combines with status", () => {
+    mount("/activity");
+    fireEvent.change(screen.getByLabelText("Search trips"), { target: { value: "westlands" } });
+    expect(trips()).toHaveLength(3);
+    fireEvent.click(screen.getByRole("button", { name: "Cancelled" }));
+    expect(trips()).toHaveLength(1);
+  });
+  it("shows an empty state with a clear action, and clears everything", () => {
+    mount("/activity");
+    fireEvent.change(screen.getByLabelText("Search trips"), { target: { value: "zzzz" } });
+    expect(screen.getByText("No trips match")).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("button", { name: "Clear filters" })[0]);
+    expect(trips()).toHaveLength(7);
+    expect(screen.getByLabelText("Search trips")).toHaveValue("");
+  });
+  it("keeps filters in the URL and ignores junk params", () => {
+    mount("/activity?status=cancelled&period=bogus&pay=<script>");
+    expect(trips()).toHaveLength(2); // status honoured, invalid values fall back to defaults
+    expect(screen.getByRole("button", { name: "Cancelled" })).toHaveAttribute("aria-pressed", "true");
+  });
+  it("opens the advanced panel when a URL filter is active", () => {
+    mount("/activity?period=7");
+    expect(screen.getByRole("group", { name: "More filters" })).toBeInTheDocument();
+    expect(trips()).toHaveLength(4);
   });
 });

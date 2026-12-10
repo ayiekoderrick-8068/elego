@@ -66,14 +66,17 @@ export const SAMPLE_NOTIFICATIONS: SampleNotification[] = [
 
 /* ---- Trip history sample data (DEMO ONLY — no trip records service exists) ---- */
 export interface SampleTrip {
-  id: string; day: "Today" | "Yesterday" | "Earlier"; when: string; pickup: string; dropoff: string;
+  id: string; /** Age in days relative to "now" (sample data is relative so filters stay meaningful). */ daysAgo: number; day: "Today" | "Yesterday" | "Earlier"; when: string; pickup: string; dropoff: string;
   status: "completed" | "cancelled"; fare: number; payment: string; km: number; minutes: number; driver: string; vehicle: string;
 }
 export const SAMPLE_TRIPS: SampleTrip[] = [
-  { id: "trip-1", day: "Today", when: "Today · 07:30", pickup: "Westlands", dropoff: "Nairobi CBD", status: "completed", fare: 470, payment: "Wallet", km: 8.5, minutes: 18, driver: "Mercy Wanjiku", vehicle: "Electric · KDM 234A" },
-  { id: "trip-2", day: "Yesterday", when: "Yesterday · 15:03", pickup: "Sarit Centre", dropoff: "JKIA Terminal 1A", status: "completed", fare: 850, payment: "M-Pesa", km: 12.8, minutes: 26, driver: "Mercy Wanjiku", vehicle: "Electric · KDM 234A" },
-  { id: "trip-3", day: "Yesterday", when: "Yesterday · 09:12", pickup: "Kencom", dropoff: "Westlands", status: "cancelled", fare: 0, payment: "—", km: 0, minutes: 0, driver: "—", vehicle: "—" },
-  { id: "trip-4", day: "Earlier", when: "Mon · 18:45", pickup: "Westgate Mall", dropoff: "Kencom", status: "completed", fare: 620, payment: "M-Pesa", km: 9.1, minutes: 21, driver: "Mercy Wanjiku", vehicle: "Electric · KDM 234A" },
+  { id: "trip-1", daysAgo: 0, day: "Today", when: "Today · 07:30", pickup: "Westlands", dropoff: "Nairobi CBD", status: "completed", fare: 470, payment: "Wallet", km: 8.5, minutes: 18, driver: "Mercy Wanjiku", vehicle: "Electric · KDM 234A" },
+  { id: "trip-2", daysAgo: 1, day: "Yesterday", when: "Yesterday · 15:03", pickup: "Sarit Centre", dropoff: "JKIA Terminal 1A", status: "completed", fare: 850, payment: "M-Pesa", km: 12.8, minutes: 26, driver: "Mercy Wanjiku", vehicle: "Electric · KDM 234A" },
+  { id: "trip-3", daysAgo: 1, day: "Yesterday", when: "Yesterday · 09:12", pickup: "Kencom", dropoff: "Westlands", status: "cancelled", fare: 0, payment: "—", km: 0, minutes: 0, driver: "—", vehicle: "—" },
+  { id: "trip-4", daysAgo: 3, day: "Earlier", when: "Mon · 18:45", pickup: "Westgate Mall", dropoff: "Kencom", status: "completed", fare: 620, payment: "M-Pesa", km: 9.1, minutes: 21, driver: "Mercy Wanjiku", vehicle: "Electric · KDM 234A" },
+  { id: "trip-5", daysAgo: 12, day: "Earlier", when: "12 days ago · 12:20", pickup: "Yaya Centre", dropoff: "Karen", status: "completed", fare: 780, payment: "Card", km: 11.2, minutes: 24, driver: "Peter Kamau", vehicle: "Standard · KCB 118T" },
+  { id: "trip-6", daysAgo: 25, day: "Earlier", when: "25 days ago · 20:05", pickup: "Two Rivers", dropoff: "Westlands", status: "completed", fare: 540, payment: "Cash", km: 7.9, minutes: 19, driver: "Peter Kamau", vehicle: "Standard · KCB 118T" },
+  { id: "trip-7", daysAgo: 45, day: "Earlier", when: "45 days ago · 08:40", pickup: "Upper Hill", dropoff: "JKIA Terminal 1A", status: "cancelled", fare: 0, payment: "—", km: 0, minutes: 0, driver: "—", vehicle: "—" },
 ];
 
 /* ---- Driver payout sample data (DEMO ONLY — no payouts service exists) ---- */

@@ -20,6 +20,7 @@ const P = {
   dots: "M6 12h.01M12 12h.01M18 12h.01",
   plus: "M12 5v14M5 12h14",
   chat: "M4 5h16v11H9l-5 4V5Z",
+  filter: "M4 6h16M7 12h10M10 18h4",
   send: "M4 12 20 4l-4 16-4-6-8-2ZM12 14l8-10",
   edit: "M4 20h4L19 9l-4-4L4 16v4ZM13 7l4 4",
   lock: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3",

@@ -49,3 +49,7 @@
 - No Figma frame for screen 35: layout follows the design system, not a visual comparison.
 - Conversation history is DEMO; there is no messaging service, so nothing can be sent. No realtime updates, read receipts, attachments or push. A real service must restrict chat to the two parties of an active trip and sanitise/rate-limit content.
 - Single thread only (no conversation list). Calling is still not connected.
+
+## Activity filters
+- No Figma frame for the filter UI (design-system layout only). Filtering is client-side over DEMO data; with a real trip service, filter + pagination must be server-side. No date-range picker or sort order yet.
+- Cancelled trips have no payment method, so any specific payment filter hides them (intended).
