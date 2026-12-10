@@ -37,3 +37,7 @@ Not tested: real devices, low-end Android performance, screen readers, keyboard/
 ## Edit profile / Security / Help milestone
 - tsc clean, build OK, Vitest 53/53 (6 new: sign-in gate, validation, no false "saved", confirmation only on service success, password rules, FAQ without invented contacts, menu navigation).
 - Sweep on the 3 routes: 36 captures, 0 overflow, 0 targets under 44 px. Light/dark reviewed by eye.
+
+## Activity & receipt milestone
+- tsc clean, build OK, Vitest 59/59 (6 new: grouping/filter, row -> receipt, cancelled = no charge/no share, unknown id, trip-complete link, dock active tab).
+- Sweep on 3 routes: 36 captures, 0 overflow, 0 targets under 44 px. Light/dark reviewed by eye.

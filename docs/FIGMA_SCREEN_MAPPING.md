@@ -49,3 +49,5 @@ Auth flow: splash → (first run) onboarding → welcome → register → verify
 | 36 | Edit profile | see CSV | `/profile/edit` | ✔ built (no Figma frame to compare) |
 | 37 | Security | see CSV | `/security` | ✔ built (no Figma frame to compare) |
 | 38 | Help & support | see CSV | `/help` | ✔ built (no Figma frame to compare) |
+| 7 | Activity | see CSV | `/activity` | ✔ built (no Figma frame to compare) |
+| 8 | Receipt | see CSV | `/receipt`, `/receipt/:id` | ✔ built (no Figma frame to compare) |

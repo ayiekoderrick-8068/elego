@@ -26,3 +26,7 @@
 - Security (`/security`): change password (current/new/confirm); only via optional `AuthService.changePassword` (server must verify the current password). Two-step verification shown as "not available yet" rather than a fake toggle.
 - Help & support (`/help`): generic FAQ accordions; support email shown only if `VITE_SUPPORT_EMAIL` is set, otherwise "not configured" (no contact details invented).
 - Edit profile and Security require a signed-in role (UI gate; server must enforce).
+
+## Unreleased — Activity & receipt
+- Activity (`/activity`): trip history grouped by day, All/Completed/Cancelled filter, empty state; rows open the receipt.
+- Receipt (`/receipt/:id` for a past trip, `/receipt` from "Trip complete" using the current booking): total, status, route, distance/time, driver, vehicle, payment; Share (Web Share, else copy to clipboard); Report an issue -> Help. Cancelled trips show "No charge"; unknown ids show "Receipt not found".

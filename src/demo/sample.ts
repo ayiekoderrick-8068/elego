@@ -63,3 +63,15 @@ export const SAMPLE_NOTIFICATIONS: SampleNotification[] = [
   { id: "n4", title: "Go electric this week", body: "Sample promotion text for the layout.", time: "18:30", day: "Yesterday", kind: "promo", read: true },
   { id: "n5", title: "Security tip", body: "Elego will never ask for your PIN or OTP.", time: "09:00", day: "Yesterday", kind: "system", read: true },
 ];
+
+/* ---- Trip history sample data (DEMO ONLY — no trip records service exists) ---- */
+export interface SampleTrip {
+  id: string; day: "Today" | "Yesterday" | "Earlier"; when: string; pickup: string; dropoff: string;
+  status: "completed" | "cancelled"; fare: number; payment: string; km: number; minutes: number; driver: string; vehicle: string;
+}
+export const SAMPLE_TRIPS: SampleTrip[] = [
+  { id: "trip-1", day: "Today", when: "Today · 07:30", pickup: "Westlands", dropoff: "Nairobi CBD", status: "completed", fare: 470, payment: "Wallet", km: 8.5, minutes: 18, driver: "Mercy Wanjiku", vehicle: "Electric · KDM 234A" },
+  { id: "trip-2", day: "Yesterday", when: "Yesterday · 15:03", pickup: "Sarit Centre", dropoff: "JKIA Terminal 1A", status: "completed", fare: 850, payment: "M-Pesa", km: 12.8, minutes: 26, driver: "Mercy Wanjiku", vehicle: "Electric · KDM 234A" },
+  { id: "trip-3", day: "Yesterday", when: "Yesterday · 09:12", pickup: "Kencom", dropoff: "Westlands", status: "cancelled", fare: 0, payment: "—", km: 0, minutes: 0, driver: "—", vehicle: "—" },
+  { id: "trip-4", day: "Earlier", when: "Mon · 18:45", pickup: "Westgate Mall", dropoff: "Kencom", status: "completed", fare: 620, payment: "M-Pesa", km: 9.1, minutes: 21, driver: "Mercy Wanjiku", vehicle: "Electric · KDM 234A" },
+];

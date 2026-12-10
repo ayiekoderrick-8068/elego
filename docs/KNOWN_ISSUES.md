@@ -34,3 +34,8 @@
 - Profile fields are empty/sample (no profile read API). Saving and password change are wired to optional service methods that don't exist yet, so both report "not connected".
 - FAQ copy is generic placeholder guidance — product/support should review. Support contact needs `VITE_SUPPORT_EMAIL` (and likely phone/chat) from the business.
 - No 2FA, session list or account deletion yet (need backend).
+
+## Activity & receipt
+- No Figma frames for screens 7/8 were available: layout follows the design system, not a visual comparison.
+- Trips are DEMO data (`SAMPLE_TRIPS`); no trip-records service. The receipt is an on-screen summary only: no receipt/invoice number, tax details or PDF download (not faked). The `/receipt` variant uses the live booking plus sample driver/trip stats.
+- Driver Activity shows the same passenger-style trip list; driver payout history (`/payout-history`) is still unbuilt.

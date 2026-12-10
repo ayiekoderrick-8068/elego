@@ -352,3 +352,5 @@
 .faq__q::after { content: "+"; margin-left: auto; color: var(--accent-strong); font-size: 20px; }
 .faq[open] .faq__q::after { content: "−"; }
 .faq__a { padding: 0 16px 16px; font-size: 14px; line-height: 21px; color: var(--text-2); }
+.chip--muted { background: var(--surface-2); color: var(--text-2); }
+.trip { color: var(--text); text-decoration: none; }

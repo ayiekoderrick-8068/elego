@@ -443,3 +443,41 @@ describe("edit profile, security, help", () => {
     expect(screen.getByRole("heading", { name: "Password" })).toBeInTheDocument();
   });
 });
+
+describe("activity & receipt", () => {
+  it("lists trips grouped by day and filters by status", () => {
+    mount("/activity");
+    expect(screen.getByRole("heading", { name: "Your trips" })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /to .*, (completed|cancelled)/ })).toHaveLength(4);
+    fireEvent.click(screen.getByRole("button", { name: "Cancelled" }));
+    expect(screen.getAllByRole("link", { name: /cancelled/ })).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Completed" }));
+    expect(screen.queryByRole("link", { name: /cancelled/ })).not.toBeInTheDocument();
+  });
+  it("opens a receipt from a trip row", () => {
+    mount("/activity");
+    fireEvent.click(screen.getByRole("link", { name: /Sarit Centre to JKIA Terminal 1A/ }));
+    expect(screen.getByText("KES 850")).toBeInTheDocument();
+    expect(screen.getByText(/Sample trip/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Share receipt" })).toBeInTheDocument();
+  });
+  it("cancelled trips show no charge and no share", () => {
+    mount("/receipt/trip-3");
+    expect(screen.getByText("No charge")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Share receipt" })).not.toBeInTheDocument();
+  });
+  it("unknown receipt id shows not-found, not fake data", () => {
+    mount("/receipt/nope");
+    expect(screen.getByText("Receipt not found")).toBeInTheDocument();
+  });
+  it("trip-complete 'View receipt' opens the current-trip receipt", () => {
+    mount("/ride/complete");
+    fireEvent.click(screen.getByRole("button", { name: "View receipt" }));
+    expect(screen.getByText("Total fare")).toBeInTheDocument();
+    expect(screen.getByText(/official invoice isn't available/)).toBeInTheDocument();
+  });
+  it("dock Activity tab is active on /activity", () => {
+    mount("/activity");
+    expect(screen.getByRole("link", { name: /Activity/ })).toHaveAttribute("aria-current", "page");
+  });
+});
