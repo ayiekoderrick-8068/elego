@@ -309,12 +309,6 @@
 .otp input:focus { border-color: var(--accent); }
 .otp input::placeholder { color: var(--text-2); }
 .otp[data-invalid="true"] input { border-color: var(--danger); }
-.splash { align-items: center; justify-content: center; text-align: center; }
-.splash__logo { font-size: 56px; line-height: 56px; font-weight: 800; letter-spacing: -2px; color: var(--accent-strong); }
-.splash__logo::after { content: "."; color: var(--c-signature); }
-.splash__tag { font-size: 12px; font-weight: 600; letter-spacing: 0.6px; color: var(--text-2); margin-top: 6px; text-transform: uppercase; }
-.splash__bar { width: 172px; height: 4px; border-radius: 2px; background: var(--border); margin-top: 38px; overflow: hidden; }
-.splash__bar > span { display: block; height: 100%; width: 60%; border-radius: 2px; background: #00d15a; animation: load 1.4s var(--ease) forwards; }
 @keyframes load { from { width: 6%; } to { width: 100%; } }
 .onb { margin-top: 28px; border-radius: 28px; min-height: 290px; display: grid; place-items: center; background: var(--surface); }
 .onb img { width: 262px; height: auto; max-width: 90%; }

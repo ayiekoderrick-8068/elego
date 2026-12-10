@@ -1,0 +1,56 @@
+/* Elego launch splash. Timeline (ms): outline 0-400 | car in + bolt charge 400-900 | wordmark + trail 900-1400 |
+   glow + sheen 1400-1900 | tagline 1900-2400. Keep in sync with SPLASH_TIMING in launch.ts. */
+.sp {
+  --sp-bg: #FDF6E5; --sp-ink: #1C7830; --sp-bolt: #06C755; --sp-glow: #1FD071; --sp-tag: #1C7830;
+  position: fixed; inset: 0; z-index: 9999;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--sp-bg);
+  opacity: 1; transition: opacity var(--sp-fade, 300ms) cubic-bezier(0.4, 0, 0.2, 1);
+}
+:root[data-theme="dark"] .sp { --sp-bg: #092C20; --sp-ink: #6FE3A1; --sp-bolt: #C9FFE0; --sp-glow: #2EEB87; --sp-tag: #9FDFBB; }
+.sp--leaving { opacity: 0; pointer-events: none; }
+
+.sp__stage { width: min(80vw, 340px); aspect-ratio: 650 / 410; }
+.sp-logo { width: 100%; height: 100%; overflow: visible; display: block; }
+.sp-logo * { transform-box: fill-box; }
+.sp__tag {
+  margin-top: 18px; font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase;
+  color: var(--sp-tag); opacity: 0;
+}
+
+/* initial states (animations use fill-mode: both) */
+.sp-car, .sp-word, .sp-halo, .sp-trail, .sp-sheen { will-change: transform, opacity; }
+
+.sp-car__outline { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; animation: sp-draw 400ms cubic-bezier(0.3, 0, 0.2, 1) both, sp-outline-out 300ms 400ms linear both; }
+.sp-car__fill { opacity: 0; animation: sp-fill 450ms 400ms ease-out both; }
+.sp-car { animation: sp-car-in 500ms 400ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.sp-bolt { opacity: 0; animation: sp-bolt 500ms 400ms ease-in-out both; }
+.sp-word { opacity: 0; animation: sp-word 500ms 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.sp-trail { transform-origin: left center; animation: sp-trail-in 500ms 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both, sp-trail-out 500ms 1400ms ease-in both; }
+.sp-trail path { fill: none; stroke-linecap: round; }
+.sp-trail__line { stroke-width: 5; }
+.sp-trail__glow { stroke-width: 16; opacity: 0.45; filter: blur(5px); }
+.sp-halo { opacity: 0; filter: blur(14px); animation: sp-halo 500ms 1400ms ease-in-out both; }
+.sp-sheen { transform: translateX(-120px) skewX(-18deg); opacity: 0; animation: sp-sheen 500ms 1400ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+.sp__tag { animation: sp-tag 400ms 1900ms ease-out both; }
+
+@keyframes sp-draw { from { stroke-dashoffset: 1; opacity: 0.9; } to { stroke-dashoffset: 0; opacity: 0.9; } }
+@keyframes sp-outline-out { to { opacity: 0; } }
+@keyframes sp-fill { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sp-car-in { from { transform: translateX(-9%); } to { transform: translateX(0); } }
+@keyframes sp-bolt { 0% { opacity: 0; } 55% { opacity: 1; } 100% { opacity: 0.55; } }
+@keyframes sp-word { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes sp-trail-in { from { transform: scaleX(0); opacity: 0.9; } to { transform: scaleX(1); opacity: 1; } }
+@keyframes sp-trail-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes sp-halo { 0% { opacity: 0; } 50% { opacity: 0.4; } 100% { opacity: 0.18; } }
+@keyframes sp-sheen { 0% { transform: translateX(-120px) skewX(-18deg); opacity: 0; } 15% { opacity: 0.8; } 85% { opacity: 0.8; } 100% { transform: translateX(760px) skewX(-18deg); opacity: 0; } }
+@keyframes sp-tag { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Reduced motion: no movement — a still logo and tagline fading in. Beats the global reduce rule (!important, higher specificity). */
+.sp--reduced .sp-car__outline, .sp--reduced .sp-trail, .sp--reduced .sp-halo, .sp--reduced .sp-sheen, .sp--reduced .sp-bolt { display: none; }
+.sp--reduced .sp-logo .sp-car, .sp--reduced .sp-logo .sp-word, .sp--reduced .sp-logo .sp-car__fill, .sp--reduced .sp__tag {
+  animation: sp-fill 250ms ease-out both !important; animation-delay: 0s !important; animation-duration: 250ms !important; transform: none !important;
+}
+.sp--reduced .sp__tag { animation-delay: 150ms !important; }
+.sp--reduced .sp-car__fill { animation: none !important; opacity: 1; }
+.sp--reduced.sp { transition-duration: 200ms !important; }

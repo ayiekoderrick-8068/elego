@@ -1,12 +1,13 @@
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import { BookingProvider } from "../booking/BookingContext";
 import { AuthProvider, type Role } from "../auth/AuthContext";
 import { WalletProvider } from "../payments/WalletContext";
 import type { PaymentService } from "../payments/service";
-import type { AuthService } from "../auth/service";
+import { unavailableAuthService, type AuthService } from "../auth/service";
+import { launchDestination, resetSplashForTests } from "../splash/launch";
 import { ThemeProvider, resolve } from "../theme/ThemeProvider";
 import { ToastProvider } from "../ui/Toast";
 
@@ -15,7 +16,7 @@ const mount = (path: string, role: Role | null = null, service?: PaymentService,
     <ThemeProvider><ToastProvider><AuthProvider initialRole={role} service={auth}><WalletProvider service={service}><BookingProvider><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></BookingProvider></WalletProvider></AuthProvider></ToastProvider></ThemeProvider>,
   );
 
-beforeEach(() => { localStorage.clear(); delete document.documentElement.dataset.theme; });
+beforeEach(() => { localStorage.clear(); delete document.documentElement.dataset.theme; delete document.documentElement.dataset.launched; resetSplashForTests(true); });
 
 describe("theme", () => {
   it("resolves system preference", () => {
@@ -258,19 +259,98 @@ describe("auth", () => {
     type("New password", "longenough1"); type("Confirm password", "longenough1");
     fireEvent.click(screen.getByRole("button", { name: "Reset password" }));
     expect(await screen.findByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
-  });
-  it("splash goes to onboarding on first run, welcome afterwards", () => {
-    vi.useFakeTimers();
-    const { unmount } = mount("/");
-    act(() => { vi.advanceTimersByTime(1700); });
-    expect(screen.getByRole("heading", { name: "Go electric." })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Skip" }));
-    expect(localStorage.getItem("elego.onboarded")).toBe("1");
-    expect(screen.getByRole("button", { name: "Get started" })).toBeInTheDocument();
-    unmount();
+    });
+});
+
+describe("launch splash", () => {
+  const setReduced = (on: boolean) => {
+    window.matchMedia = ((q: string) => ({
+      matches: on && q.includes("reduce"), media: q, onchange: null,
+      addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false,
+    })) as unknown as typeof window.matchMedia;
+  };
+  beforeEach(() => { resetSplashForTests(false); vi.useFakeTimers(); setReduced(false); });
+  afterEach(() => { vi.useRealTimers(); setReduced(false); resetSplashForTests(true); });
+  const step = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
+  const finish = (ms = 2800) => { step(Math.min(ms, 2400)); if (ms > 2400) { step(100); step(ms - 2500 > 0 ? ms - 2500 : 0); } };
+
+  it("plays on cold launch with the tagline and removes itself after the crossfade", () => {
     mount("/");
-    act(() => { vi.advanceTimersByTime(1700); });
-    expect(screen.getByRole("button", { name: "Get started" })).toBeInTheDocument();
-    vi.useRealTimers();
+    expect(screen.getByTestId("splash")).toBeInTheDocument();
+    expect(screen.getByText("Clean Rides Ahead.")).toBeInTheDocument();
+    finish(2300); expect(screen.getByTestId("splash")).not.toHaveClass("sp--leaving");
+    finish(200); expect(screen.getByTestId("splash")).toHaveClass("sp--leaving");
+    finish(400); expect(screen.queryByTestId("splash")).not.toBeInTheDocument();
+    expect(document.documentElement.dataset.launched).toBe("1");
+  });
+  it("new user lands on onboarding", () => {
+    mount("/"); finish();
+    expect(screen.getByRole("heading", { name: "Go electric." })).toBeInTheDocument();
+  });
+  it("returning signed-out user lands on login", () => {
+    localStorage.setItem("elego.onboarded", "1");
+    mount("/"); finish();
+    expect(screen.getByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
+  });
+  it("authenticated passenger lands on the passenger home, driver on the driver dashboard", () => {
+    localStorage.setItem("elego.onboarded", "1");
+    const a = mount("/", "passenger"); finish();
+    expect(screen.getByRole("link", { name: /Wallet/ })).toBeInTheDocument();
+    expect(screen.queryByText("Driver access required")).not.toBeInTheDocument();
+    a.unmount();
+    resetSplashForTests(false);
+    mount("/", "driver"); finish();
+    expect(screen.queryByRole("heading", { name: "Welcome back" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Driver access required")).not.toBeInTheDocument();
+  });
+  it("a passenger is never routed into driver screens", () => {
+    mount("/driver", "passenger"); finish();
+    expect(screen.getByText("Driver access required")).toBeInTheDocument();
+  });
+  it("does not replay on in-app navigation or after the first run", () => {
+    mount("/"); finish();
+    expect(screen.queryByTestId("splash")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+    expect(screen.queryByTestId("splash")).not.toBeInTheDocument();
+  });
+  it("waits for a slow session restore, then follows the server-assigned role", async () => {
+    localStorage.setItem("elego.onboarded", "1");
+    let resolve!: (v: { ok: true; data: { role: "driver" } }) => void;
+    const auth = { ...unavailableAuthService, restoreSession: () => new Promise<{ ok: true; data: { role: "driver" } }>((r) => { resolve = r; }) } as AuthService;
+    mount("/", null, undefined, auth);
+    finish(3000);
+    expect(screen.getByTestId("splash")).toBeInTheDocument(); // still holding: session not confirmed yet
+    await act(async () => { resolve({ ok: true, data: { role: "driver" } }); });
+    finish(600);
+    expect(screen.queryByTestId("splash")).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Welcome back" })).not.toBeInTheDocument();
+  });
+  it("gives up on a hung session check after the cap and falls back to login", () => {
+    localStorage.setItem("elego.onboarded", "1");
+    const auth = { ...unavailableAuthService, restoreSession: () => new Promise(() => {}) } as unknown as AuthService;
+    mount("/", null, undefined, auth);
+    finish(4500);
+    expect(screen.getByTestId("splash")).toBeInTheDocument();
+    finish(500);
+    expect(screen.queryByTestId("splash")).not.toBeInTheDocument();
+  });
+  it("uses a static, shorter fallback with reduced motion", () => {
+    setReduced(true);
+    mount("/");
+    expect(screen.getByTestId("splash")).toHaveClass("sp--reduced");
+    finish(1000); finish(300);
+    expect(screen.queryByTestId("splash")).not.toBeInTheDocument();
+  });
+  it("renders the splash in dark theme without changing structure", () => {
+    localStorage.setItem("elego.theme", "dark");
+    mount("/");
+    expect(screen.getByTestId("splash")).toBeInTheDocument();
+    expect(document.documentElement.dataset.theme).toBe("dark");
+  });
+  it("launchDestination maps every state", () => {
+    expect(launchDestination(null, false)).toBe("/onboarding");
+    expect(launchDestination(null, true)).toBe("/login");
+    expect(launchDestination("passenger", true)).toBe("/home");
+    expect(launchDestination("driver", true)).toBe("/driver");
   });
 });

@@ -14,6 +14,11 @@ export interface AuthService {
   verifyOtp(req: { purpose: OtpPurpose; code: string }): Promise<Result<{ role?: Role }>>;
   requestPasswordReset(req: { id: string }): Promise<Result>;
   resetPassword(req: { password: string }): Promise<Result>;
+  /**
+   * Optional. Restore a previous session at cold launch (e.g. validate a refresh token SERVER-side).
+   * Resolve `{ok:true,data:null}` for "no session". The role MUST come from the server.
+   */
+  restoreSession?(): Promise<Result<{ role: Role } | null>>;
 }
 
 const off = async (): Promise<{ ok: false; message: string }> => ({ ok: false, message: "Account services aren't connected yet. Nothing was sent or changed." });

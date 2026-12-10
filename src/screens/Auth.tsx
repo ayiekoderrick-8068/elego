@@ -5,32 +5,13 @@ import type { OtpPurpose, Role } from "../auth/service";
 import { isEmail, isEmailOrPhone, isKenyanMobile, passwordError } from "../lib/validate";
 import { Button, Field, Header } from "../ui/components";
 import { MapView } from "../ui/ride";
+import { markOnboarded } from "../splash/launch";
 import { useToast } from "../ui/Toast";
 
-const ONBOARDED = "elego.onboarded";
-const seenOnboarding = () => { try { return localStorage.getItem(ONBOARDED) === "1"; } catch { return false; } };
-const markOnboarded = () => { try { localStorage.setItem(ONBOARDED, "1"); } catch { /* session only */ } };
 
 /** Small inline error banner for service failures. */
 const Banner = ({ text }: { text: string | null }) => (text ? <p className="field__error" role="alert" style={{ fontSize: 13 }}>{text}</p> : null);
 
-/* 16 Splash — then onboarding (first run) or welcome. */
-export function Splash() {
-  const nav = useNavigate();
-  useEffect(() => {
-    const t = setTimeout(() => nav(seenOnboarding() ? "/welcome" : "/onboarding", { replace: true }), 1600);
-    return () => clearTimeout(t);
-  }, [nav]);
-  return (
-    <main className="screen splash" aria-label="Elego">
-      <div className="splash__logo">elego</div>
-      <div className="splash__tag">Clean rides ahead</div>
-      <div className="splash__bar" role="progressbar" aria-label="Loading"><span /></div>
-      <div className="grow" />
-      <p className="eyebrow" style={{ paddingBottom: "calc(var(--safe-bottom) + 44px)" }}>Move with purpose.</p>
-    </main>
-  );
-}
 
 /* 17 Electric mobility onboarding. Only slide 1 exists in the master board; slides 2-3 are not designed yet. */
 export function Onboarding() {

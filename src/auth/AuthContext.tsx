@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { EmptyState } from "../ui/components";
 import { unavailableAuthService, type AuthService, type Role } from "./service";
 
@@ -8,14 +8,26 @@ export type { Role };
  * driver routes are denied. Real authorization MUST be enforced server-side on every API.
  * `initialRole` pre-sets a role for local previews (VITE_PREVIEW_ROLE, dev builds only) and tests.
  */
-interface Ctx { role: Role | null; service: AuthService; signIn: (role: Role) => void; signOut: () => void }
-const C = createContext<Ctx>({ role: null, service: unavailableAuthService, signIn: () => {}, signOut: () => {} });
+interface Ctx { role: Role | null; ready: boolean; service: AuthService; signIn: (role: Role) => void; signOut: () => void }
+const C = createContext<Ctx>({ role: null, ready: true, service: unavailableAuthService, signIn: () => {}, signOut: () => {} });
 
 export function AuthProvider({ children, initialRole = null, service = unavailableAuthService }: { children: ReactNode; initialRole?: Role | null; service?: AuthService }) {
   const [role, setRole] = useState<Role | null>(initialRole);
+  // `ready` = the cold-launch session check has finished (immediately true when the service can't restore).
+  const [ready, setReady] = useState(() => initialRole !== null || !service.restoreSession);
+  useEffect(() => {
+    if (ready || !service.restoreSession) return;
+    let live = true;
+    service.restoreSession().then((r) => {
+      if (!live) return;
+      if (r.ok && r.data) setRole(r.data.role);
+      setReady(true);
+    }).catch(() => { if (live) setReady(true); });
+    return () => { live = false; };
+  }, [ready, service]);
   const signIn = useCallback((r: Role) => setRole(r), []);
   const signOut = useCallback(() => setRole(null), []);
-  const value = useMemo(() => ({ role, service, signIn, signOut }), [role, service, signIn, signOut]);
+  const value = useMemo(() => ({ role, ready, service, signIn, signOut }), [role, ready, service, signIn, signOut]);
   return <C.Provider value={value}>{children}</C.Provider>;
 }
 export const useAuth = () => useContext(C);

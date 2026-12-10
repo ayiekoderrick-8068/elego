@@ -25,3 +25,7 @@ Not tested: real devices, low-end Android performance, screen readers, keyboard/
 - `npm test`: **32/32** pass. New (11): welcome navigation; login never signs in without an auth service; login follows the role the *server* returns (driver → dashboard); register validates every field; register proceeds to OTP only when the service accepts; register stays put with no service; OTP needs 6 digits, accepts paste, advances to reset; OTP resend countdown; forgot-password validation + service call; reset-password length/match validation → login; splash → onboarding (first run) → welcome (afterwards).
 - `qa/shots.mjs`: 29 routes x 6 widths x 2 themes = **348 captures, 0 overflow**; 0 targets < 44px (checkbox inputs inside a ≥44px label row are treated as covered by the label).
 - Not tested: any real authentication, session security, OTP delivery, rate limiting/lockout, 2FA, biometrics, Google sign-in (none exist).
+
+## Splash milestone
+- `tsc -b` clean, production build OK, Vitest 42/42 (10 new splash tests: cold launch + self-removal, new/returning/passenger/driver routing, passenger blocked from driver screens, no replay on navigation, slow session restore wait, hung-check cap at 4 s, reduced motion, dark theme, destination mapping).
+- Visual: `qa/splash.mjs` seeks Web Animations to 200/450/700/1000/1250/1500/1700/2000/2400 ms in light and dark at 390x844 (frames in git-ignored `qa/out/splash/`). Reviewed by eye. Small-screen (320 px) and real-device checks not yet run.

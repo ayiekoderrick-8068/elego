@@ -59,3 +59,6 @@ Deliberate deviations: filter/amount chips are 44px tall (Figma ~32px) to meet t
 
 Found by comparison and fixed: field spacing on Reset/Forgot (≈9-18px tight), onboarding title/dots/CTA offsets, OTP offsets, Welcome wordmark size and glass-card overlap (26px vs Figma 13px), footer position.
 Notes: Verify-code button renders disabled (pale) until 6 digits are entered, so it differs from the static frame by design. Onboarding: only slide 1 exists; the scooter is a 1x crop with a baked-in light background (rounded plate in dark mode) — replace with the Figma SVG. Terms checkbox is 20px but its 44px label row is the tap target. Login/Register/Splash were not tuned further.
+
+## Splash
+Frame sheets reviewed for both themes against the GIF's stage order (outline -> car -> wordmark/trail -> glow/sheen -> tagline). Matches in sequence; exact easing/pixel match not verified.

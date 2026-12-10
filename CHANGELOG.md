@@ -7,3 +7,11 @@
 - Wallet & payments: wallet home, deposit, withdrawal, confirmation, success, history; provider boundary that never fakes success.
 - Auth: splash, onboarding, welcome, login, registration, OTP, forgot/reset password; auth-service boundary that never fakes sign-in.
 - QA tooling: responsive capture script and Figma side-by-side comparison script.
+
+## Unreleased — Animated launch splash
+- Added the 5-stage (~2.4 s) animated Elego splash (`src/splash/`): outline reveal, car-in + bolt charge, wordmark + energy trail, glass sweep + emerald glow, tagline "Clean Rides Ahead." Light (cream / green logo) and dark (#092C20 / mint logo) variants.
+- Logo is a vector trace of `ELEGO LOGO.jpeg` (see KNOWN_ISSUES).
+- Cold-launch-only overlay that crossfades (300 ms) over the already-routed destination; routing: new -> /onboarding, signed out -> /login, passenger -> /home, driver -> /driver.
+- `AuthService.restoreSession?()` (optional, server-side) + `ready` flag on the auth context; splash holds (max 4 s) until the session check completes.
+- HTML launch background and `theme-color` match the splash (no flash). Reduced motion: static logo + tagline, ~1.1 s.
+- Removed the old static splash and `/splash` screen content (`/` and `/splash` now redirect by auth state).

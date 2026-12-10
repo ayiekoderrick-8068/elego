@@ -15,3 +15,11 @@
 13. **No auth backend.** Sign-in, registration, OTP send/verify, forgot/reset password all go through `AuthService`, whose default reports "unavailable". Still to build/verify against a real service: secure session handling (httpOnly cookies/short-lived tokens), rate limiting and lockout, two-factor authentication, biometric unlock, Google sign-in. Client validation is a convenience only.
 14. **Onboarding slides 2-3 are not in the master board.** Only slide 1 is designed, so Next and Skip both finish onboarding; the 3-dot indicator is decorative. The scooter image is a ~1x crop of the board (Figma SVG/illustration export unavailable), is not theme-aware and looks soft on high-DPI screens. Replace with the Figma export.
 15. Welcome glass card, Verify-code button (shown disabled until 6 digits) and the splash progress animation differ intentionally or slightly from the static frames.
+
+## Splash
+- No vector master of the logo was supplied. `src/splash/logoPath.ts` is an auto-trace (potrace) of the 1024x1024 JPEG; edges are close but not designer-exact. Swap in the official SVG when available.
+- The logo is one merged shape (wheel rings touch the "e"/"o"), so car and wordmark are split with clip regions. During 400-900 ms the lower wheel-ring edges and tops of "e"/"o" appear slightly late/early (visible as small notches). Fixable only with a layered vector master.
+- Wheels are concentric rings, so "wheel rotation" has no visible effect on the unmodified artwork (not redesigned); the cue is carried by the car slide and bolt charge.
+- Timing/easing was matched by eye to the supplied GIF's frames, not measured; no pixel-perfect claim.
+- Session restore has no backend: with the default service the app always lands on onboarding/login. Dev preview role (`VITE_PREVIEW_ROLE`) exercises the role routes.
+- Not measured on real devices: 60 fps is by design (transform/opacity, will-change) but unprofiled.

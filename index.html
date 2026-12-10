@@ -3,7 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#F5F8F5" />
+    <meta name="theme-color" content="#FDF6E5" />
+    <!-- Launch background = splash background, so there is no white/black flash before the splash paints. -->
+    <style>
+      html:not([data-launched]), html:not([data-launched]) body { background: #FDF6E5; }
+      html[data-theme="dark"]:not([data-launched]), html[data-theme="dark"]:not([data-launched]) body { background: #092C20; }
+    </style>
     <title>Elego — Liquid Mobility</title>
     <script>
       // Apply stored theme before first paint to avoid a flash of the wrong theme.
@@ -12,6 +17,7 @@
           var p = localStorage.getItem("elego.theme") || "system";
           var dark = p === "dark" || (p === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
           document.documentElement.dataset.theme = dark ? "dark" : "light";
+          if (dark) document.querySelector('meta[name="theme-color"]').setAttribute("content", "#092C20");
         } catch (e) {}
       })();
     </script>

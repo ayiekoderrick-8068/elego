@@ -1,10 +1,11 @@
 import { Navigate, Route, Routes } from "react-router-dom";
-import { ForgotPassword, Login, Onboarding, Register, ResetPassword, Splash, VerifyOtp, Welcome } from "./screens/Auth";
+import { ForgotPassword, Login, Onboarding, Register, ResetPassword, VerifyOtp, Welcome } from "./screens/Auth";
 import { Account } from "./screens/Account";
 import {
   ChooseRide, ConfirmPickup, DestinationSearch, FindingDriver, LiveTracking, PassengerHome,
   RateRide, ScheduleRide, SelectPayment, TripComplete,
 } from "./screens/Passenger";
+import { LaunchOverlay, LaunchRedirect } from "./splash/Launch";
 import { EmptyState } from "./ui/components";
 import { RequireRole } from "./auth/AuthContext";
 import { ConfirmTransaction, Deposit, PaymentHistory, PaymentSuccess, WalletHome, Withdraw } from "./screens/Wallet";
@@ -18,9 +19,10 @@ const NotBuilt = ({ name }: { name: string }) => (
 export default function App() {
   return (
     <div className="app-shell">
+      <LaunchOverlay />
       <Routes>
-        <Route path="/" element={<Splash />} />
-        <Route path="/splash" element={<Splash />} />
+        <Route path="/" element={<LaunchRedirect />} />
+        <Route path="/splash" element={<LaunchRedirect />} />
         <Route path="/welcome" element={<Welcome />} />
         <Route path="/onboarding" element={<Onboarding />} />
         <Route path="/register" element={<Register />} />
