@@ -1,8 +1,6 @@
 # Changelog
 
 ## Unreleased
-- Project scaffold (Vite, React, TypeScript, Vitest).
-- Design tokens, light/dark themes, Liquid Glass material with reduced-transparency fallbacks.
-- Core components, glass dock, toast, theme control.
-- Welcome, Login, Account screens.
-- Docs and visual QA capture script.
+- Foundation: scaffold, tokens, light/dark themes, Liquid Glass material, core components, dock, toast, theme control; Welcome, Login, Account.
+- Passenger flow: Home, Destination search, Confirm pickup, Choose ride, Select payment, Schedule, Finding driver, Live tracking, Trip complete, Rate ride (sample data; no backend).
+- QA tooling: responsive capture script and Figma side-by-side comparison script.

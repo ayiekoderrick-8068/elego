@@ -1,8 +1,10 @@
 # Known issues / blockers
 
-1. **Figma access:** `figma` MCP (https://mcp.figma.com/mcp) is configured in the user config but needs OAuth (`/mcp` in an interactive session). Until then: no exact typography/spacing/shadow values, no 2x/3x frame exports, no SVG icon/illustration extraction, no dark-frame reference. The inline icon set is a stand-in.
-2. **No backend:** no API, auth, OTP, payments, maps or routing exist. Login validates input and then reports the service is not connected.
-3. **PROVISIONAL tokens:** dark-theme surfaces/text/border, danger colour, hero gradient (see `tokens.css`).
-4. **Welcome hero** (map + scooter art) not rendered; artwork must come from Figma exports.
-5. **Not built:** 35 of 38 screens, Capacitor wrapper, biometrics, visual-regression tests.
-6. GitHub: no remote configured yet (by request).
+1. **Figma access:** the `figma` MCP is configured only in the WSL Claude config and needs OAuth; it is not available in the VS Code session. Reference images are 1x crops of the overview board. No exact typography/spacing/shadow values, no 2x/3x frames, no SVG icons/illustrations, no dark frames.
+2. **No backend:** no API, auth, OTP, payments, maps, routing, dispatch or fare service. Passenger screens show sample data from `src/demo/sample.ts` (labelled DEMO in code). Real data must replace it before release.
+3. **Illustrative map:** the map is a static artwork image; routes/markers are drawn from fixed sample geometry and are not navigation data.
+4. **PROVISIONAL tokens:** dark-theme surfaces/text/border, danger colour, hero gradient; dark map treatment is a CSS filter and looks washed-out.
+5. **Glass fidelity:** translucency/tint approximates the Figma material; icons are a stand-in set.
+6. **Not built:** screens 6-13, 15-18, 26-33, 35-38 (driver, wallet, most auth/account), Capacitor wrapper, biometrics, visual-regression CI.
+7. Flow screens 05/24/25 are reachable only by URL until a dispatch backend exists.
+8. No GitHub remote (by request).

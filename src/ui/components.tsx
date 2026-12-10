@@ -20,13 +20,13 @@ export function Button({ variant = "primary", onClick, className = "", ...rest }
 }
 
 /* ---------- Form field (with password visibility control) ---------- */
-type FieldProps = InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string };
-export function Field({ label, error, type = "text", ...rest }: FieldProps) {
+type FieldProps = InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string; large?: boolean };
+export function Field({ label, error, large, type = "text", ...rest }: FieldProps) {
   const id = useId();
   const [shown, setShown] = useState(false);
   const isPw = type === "password";
   return (
-    <div className="field">
+    <div className={`field ${large ? "field--lg" : ""}`}>
       <label className="field__label" htmlFor={id}>{label}</label>
       <div className="field__box" data-invalid={error ? "true" : undefined}>
         <input
@@ -53,13 +53,10 @@ export function Header({ title, back = true, bell = true }: { title?: string; ba
   const nav = useNavigate();
   return (
     <header className="header">
-      {back ? (
-        <button className="icon-btn" aria-label="Back" onClick={() => nav(-1)}><Icon name="back" /></button>
-      ) : <span style={{ width: 44 }} />}
-      {title && <strong style={{ fontSize: 17 }}>{title}</strong>}
-      {bell ? (
-        <button className="icon-btn" aria-label="Notifications"><Icon name="bell" /></button>
-      ) : <span style={{ width: 44 }} />}
+      {back && <button className="icon-btn glass" aria-label="Back" onClick={() => nav(-1)}><Icon name="back" size={20} /></button>}
+      {title && <h2 className="header__title">{title}</h2>}
+      <span className="grow" />
+      {bell && <button className="icon-btn glass" aria-label="Notifications"><Icon name="bell" size={20} /></button>}
     </header>
   );
 }
@@ -70,7 +67,7 @@ export function GlassCard({ children, className = "" }: { children: ReactNode; c
 }
 export function BottomSheet({ children, label }: { children: ReactNode; label: string }) {
   return (
-    <section className="sheet glass" aria-label={label}>
+    <section className="sheet sheet--inline glass" aria-label={label}>
       <div className="sheet__grab" />
       {children}
     </section>

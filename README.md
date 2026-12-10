@@ -4,7 +4,7 @@ Mobile-first ride-hailing app (passenger + driver + wallet), Vite + React + Type
 Design source of truth: the Elego Figma file (see `docs/FIGMA_SCREEN_MAPPING.md`).
 
 ## Status
-Foundation only. See `docs/IMPLEMENTATION_PROGRESS.md` for exactly what is built and `docs/KNOWN_ISSUES.md` for what is blocked.
+Foundation and the passenger booking flow (sample data). See `docs/IMPLEMENTATION_PROGRESS.md` for exactly what is built and `docs/KNOWN_ISSUES.md` for what is blocked.
 There is **no backend, auth, maps or payments integration yet**; nothing in the UI simulates a successful sign-in or payment.
 
 ## Commands (Node 24)

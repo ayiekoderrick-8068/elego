@@ -2,12 +2,13 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it } from "vitest";
 import App from "../App";
+import { BookingProvider } from "../booking/BookingContext";
 import { ThemeProvider, resolve } from "../theme/ThemeProvider";
 import { ToastProvider } from "../ui/Toast";
 
 const mount = (path: string) =>
   render(
-    <ThemeProvider><ToastProvider><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></ToastProvider></ThemeProvider>,
+    <ThemeProvider><ToastProvider><BookingProvider><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></BookingProvider></ToastProvider></ThemeProvider>,
   );
 
 beforeEach(() => { localStorage.clear(); delete document.documentElement.dataset.theme; });
@@ -46,5 +47,34 @@ describe("dock", () => {
   it("marks the current tab", () => {
     mount("/account");
     expect(screen.getByRole("link", { name: /Account/ })).toHaveAttribute("aria-current", "page");
+  });
+});
+
+describe("passenger flow", () => {
+  it("home -> destination -> pickup -> choose ride -> payment", () => {
+    mount("/destination");
+    const cont = screen.getByRole("button", { name: "Continue" });
+    expect(cont).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: /JKIA Terminal 1A/ }));
+    expect(screen.getByLabelText("Destination")).toHaveValue("JKIA Terminal 1A");
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(screen.getByRole("heading", { name: "Confirm pickup" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Confirm pickup" }));
+    expect(screen.getByText("Choose your ride")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Standard/ }));
+    expect(screen.getByRole("button", { name: /Confirm ride · KES 1,050/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Change payment/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Elego wallet/ }));
+    expect(screen.getByRole("button", { name: /Elego wallet/ })).toHaveAttribute("aria-pressed", "true");
+  });
+  it("finding driver never claims a match", () => {
+    mount("/finding-driver");
+    expect(screen.getByText("Finding your driver")).toBeInTheDocument();
+    expect(screen.queryByText(/Mercy/)).not.toBeInTheDocument();
+  });
+  it("rating can be changed", () => {
+    mount("/ride/rate");
+    fireEvent.click(screen.getByRole("radio", { name: "3 stars" }));
+    expect(screen.getByRole("radio", { name: "3 stars" })).toHaveAttribute("aria-checked", "true");
   });
 });

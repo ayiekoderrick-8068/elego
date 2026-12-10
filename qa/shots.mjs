@@ -3,7 +3,7 @@
 import { chromium } from "playwright-core";
 import fs from "node:fs";
 
-const routes = ["/", "/login", "/account"];
+const routes = ["/", "/login", "/home", "/destination", "/pickup", "/choose-ride", "/payment-method", "/schedule", "/finding-driver", "/ride/tracking", "/ride/complete", "/ride/rate", "/account"];
 const widths = [320, 360, 375, 390, 414, 430];
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 fs.mkdirSync("qa/out", { recursive: true });
@@ -23,7 +23,7 @@ for (const theme of ["light", "dark"]) {
           .map(({ e, r }) => `${e.tagName}:${e.getAttribute("aria-label") || e.textContent?.trim().slice(0, 20)}:${Math.round(r.height)}`),
       );
       rows.push({ theme, w, r, overflow, under44 });
-      await p.screenshot({ path: `qa/out/${theme}-${w}-${r === "/" ? "welcome" : r.slice(1)}.png` });
+      await p.screenshot({ path: `qa/out/${theme}-${w}-${r === "/" ? "welcome" : r.slice(1).replace(/\//g, "-")}.png` });
     }
     await ctx.close();
   }

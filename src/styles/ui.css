@@ -98,3 +98,115 @@
 .segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 4px; border-radius: 14px; background: var(--surface-2); }
 .segmented button { height: 44px; border: 0; border-radius: 12px; background: none; font-size: 13px; font-weight: 600; color: var(--text-2); }
 .segmented button[aria-pressed="true"] { background: var(--accent-strong); color: var(--on-accent); }
+
+/* ---------- Header title (left-aligned next to back, per master board) ---------- */
+.header { gap: 14px; }
+.header__title { font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.3px; }
+.icon-btn.glass { border: var(--glass-stroke-w) solid var(--glass-stroke); box-shadow: var(--glass-shadow); }
+
+/* ---------- Map ---------- */
+.map { position: relative; border-radius: 24px; overflow: hidden; background: #e8eee9 url("/assets/map.png") center / cover no-repeat; }
+.map--bleed { margin: 0 calc(var(--page-pad) * -1); border-radius: 24px 24px 0 0; }
+.map__route { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map__origin { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--c-emerald); border: 3px solid #fff; box-sizing: content-box; transform: translate(-3px, -3px); }
+.map__dest { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 3px; background: var(--c-forest); border: 3px solid #fff; box-sizing: content-box; transform: translate(-3px, -3px); }
+.map__car { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--c-emerald); box-shadow: 0 4px 10px rgb(20 60 43 / 0.18); }
+.map__car::after { content: ""; position: absolute; bottom: -4px; width: 10px; height: 10px; background: #fff; transform: rotate(45deg); z-index: -1; }
+:root[data-theme="dark"] .map { filter: brightness(0.62) saturate(0.8) hue-rotate(-8deg); }
+
+/* ---------- List items / option cards ---------- */
+.item { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 14px 16px; min-height: 64px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); color: var(--text); transition: transform var(--dur) var(--ease); }
+.item:active { transform: scale(0.985); }
+.item__icon { width: 24px; flex: none; display: grid; place-items: center; color: var(--accent-strong); }
+.item__icon--plain { color: var(--text-2); }
+.item--selected { background: var(--surface-2); border-color: var(--accent-strong); }
+.item--selected .item__icon--plain { color: var(--accent-strong); }
+.item__fare { font-size: 15px; font-weight: 700; }
+.item__selected { font-size: 13px; font-weight: 700; color: var(--accent-strong); }
+.item .row__sub { display: block; }
+.item .row__main { display: flex; flex-direction: column; }
+
+/* ---------- Key/value summary card ---------- */
+.kv { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 4px 16px; }
+.kv__row { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+.kv__row:last-child { border-bottom: 0; }
+.kv__k { color: var(--text-2); }
+.kv__v { font-weight: 700; text-align: right; }
+
+/* ---------- Route summary (pickup -> destination) ---------- */
+.route-card { display: grid; grid-template-columns: 12px 1fr; column-gap: 14px; padding: 16px; border-radius: 20px; background: var(--surface-2); position: relative; }
+.route-card__line { position: absolute; left: 21px; top: 30px; bottom: 30px; width: 2px; background: var(--c-forest); opacity: 0.35; }
+.route-card__dot { width: 12px; height: 12px; border-radius: 50%; background: var(--c-emerald); margin-top: 4px; }
+.route-card__sq { width: 12px; height: 12px; border-radius: 2px; background: var(--c-forest); margin-top: 4px; }
+.route-card__t { font-size: 15px; font-weight: 700; }
+.route-card__s { font-size: 12px; color: var(--text-2); margin: 2px 0 14px; }
+.route-card > :nth-last-child(-n+2) { margin-bottom: 0; }
+
+/* ---------- Section label, tags, textarea, stars ---------- */
+.section { font-size: 17px; font-weight: 700; }
+.tags { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tag { height: 44px; border-radius: 22px; border: 1px solid var(--border); background: var(--surface); font-size: 12px; font-weight: 600; color: var(--text-2); }
+.tag--on { background: var(--surface-2); border-color: transparent; color: var(--accent-strong); }
+.textarea { width: 100%; min-height: 96px; padding: 14px 16px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface); font-size: 14px; resize: none; }
+.textarea::placeholder { color: var(--text-2); }
+.stars { display: flex; justify-content: center; gap: 12px; }
+.stars button { background: none; border: 0; padding: 4px; min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+.avatar { width: 80px; height: 80px; border-radius: 50%; background: var(--surface-2); color: var(--accent-strong); display: grid; place-items: center; font-size: 30px; font-weight: 700; margin: 0 auto; }
+.avatar--sm { width: 48px; height: 48px; font-size: 20px; margin: 0; flex: none; }
+
+/* ---------- Inline bottom sheet over a map ---------- */
+.sheet--inline { position: relative; left: auto; right: auto; bottom: auto; margin: -36px 0 0; padding-bottom: 22px; border-radius: 28px; }
+.sheet h2 { font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: -0.3px; }
+.sheet__sub { font-size: 13px; color: var(--text-2); margin-top: 4px; }
+.sheet hr { border: 0; border-top: 1px solid var(--border); margin: 14px 0; }
+.sheet__meta { font-size: 13px; color: var(--text-2); margin-top: 2px; }
+.sheet__actions { display: grid; grid-template-columns: 1fr 1.15fr; gap: 14px; margin-top: 16px; }
+
+/* ---------- Success / status card ---------- */
+.success { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 20px 16px 24px; border-radius: 24px; }
+.success__badge { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--accent-strong); margin-bottom: 4px; }
+.success__title { font-size: 20px; font-weight: 700; }
+.success__sub { font-size: 12px; color: var(--text-2); }
+
+/* ---------- Search bar ---------- */
+.search { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 18px; border-radius: 28px; width: 100%; text-align: left; color: var(--text-2); font-size: 15px; }
+.search > svg:first-child { color: var(--accent-strong); }
+.search span { flex: 1; color: var(--text); }
+.eyebrow { font-size: 14px; color: var(--text-2); }
+.hello { font-size: 34px; line-height: 40px; font-weight: 800; letter-spacing: -0.8px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.saved { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); text-align: left; color: var(--text); min-height: 64px; }
+.saved svg { color: var(--accent-strong); flex: none; }
+.pill-over { position: absolute; left: 12px; right: 12px; bottom: 12px; height: 46px; border-radius: 23px; display: flex; align-items: center; gap: 12px; padding: 0 18px; font-size: 14px; font-weight: 700; }
+.link-row { text-align: center; font-size: 13px; font-weight: 600; color: var(--accent-strong); }
+.link-row button { background: none; border: 0; padding: 8px 4px; font: inherit; color: inherit; min-height: 44px; }
+.field--lg .field__label { font-size: 15px; font-weight: 700; }
+.field--lg { gap: 10px; }
+.field__input[type="date"], .field__input[type="time"] { min-height: 44px; }
+
+/* CTA block: Figma frames end buttons ~100px above the bottom edge (home-indicator area + breathing room). */
+.cta { padding: 20px 0 calc(var(--safe-bottom) + 64px); }
+.item { min-height: 66px; }
+.stack--opts { gap: 12px; }
+
+/* Figma summary cards: 48px rows, 18px extra space below the last row. */
+.kv { padding: 0 16px 18px; }
+.kv__row { min-height: 48px; padding: 0; align-items: center; }
+.kv__row:last-child { border-bottom: 0; }
+.map { background-size: 390px auto; background-position: center top; }
+.map__route { position: absolute; inset: 0; }
+.link-row--end { padding: 8px 0 calc(var(--safe-bottom) + 14px); }
+
+/* Fixes from Figma comparison */
+.row__main { display: flex; flex-direction: column; }
+.sheet--inline { margin-top: -22px; }
+.sheet hr { margin: 17px 0; }
+.success { padding: 17px 16px 18px; }
+.link-row--end { padding: 29px 0 calc(var(--safe-bottom) + 38px); }
+
+/* Fixes from Figma comparison, round 2 */
+.map { background-size: 100% auto; background-position: center top; }
+.route-card { padding: 13px 16px; }
+.route-card__s { margin: 2px 0 12px; }
+.route-card > div:last-of-type .route-card__s { margin-bottom: 0; }
+.item--ride { min-height: 72px; }

@@ -7,14 +7,17 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { ThemeProvider } from "./theme/ThemeProvider";
 import { ToastProvider } from "./ui/Toast";
+import { BookingProvider } from "./booking/BookingContext";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ThemeProvider>
       <ToastProvider>
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
+        <BookingProvider>
+          <BrowserRouter>
+            <App />
+          </BrowserRouter>
+        </BookingProvider>
       </ToastProvider>
     </ThemeProvider>
   </StrictMode>,
