@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import { render, screen, fireEvent, act, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
@@ -10,6 +10,7 @@ import { unavailableAuthService, type AuthService } from "../auth/service";
 import { launchDestination, resetSplashForTests } from "../splash/launch";
 import { ThemeProvider, resolve } from "../theme/ThemeProvider";
 import { ToastProvider } from "../ui/Toast";
+import { places } from "../places/store";
 import { MessagingProvider, unavailableMessageService, type MessageService } from "../messages/service";
 
 const mount = (path: string, role: Role | null = null, service?: PaymentService, auth?: AuthService) =>
@@ -17,7 +18,7 @@ const mount = (path: string, role: Role | null = null, service?: PaymentService,
     <ThemeProvider><ToastProvider><AuthProvider initialRole={role} service={auth}><WalletProvider service={service}><BookingProvider><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></BookingProvider></WalletProvider></AuthProvider></ToastProvider></ThemeProvider>,
   );
 
-beforeEach(() => { localStorage.clear(); delete document.documentElement.dataset.theme; delete document.documentElement.dataset.launched; resetSplashForTests(true); });
+beforeEach(() => { localStorage.clear(); places._reset(); delete document.documentElement.dataset.theme; delete document.documentElement.dataset.launched; resetSplashForTests(true); });
 
 describe("theme", () => {
   it("resolves system preference", () => {
@@ -594,5 +595,103 @@ describe("activity filters", () => {
     mount("/activity?period=7");
     expect(screen.getByRole("group", { name: "More filters" })).toBeInTheDocument();
     expect(trips()).toHaveLength(4);
+  });
+});
+
+describe("saved places", () => {
+  const addPlace = (kindBtn: string, name: string, address: string) => {
+    fireEvent.click(screen.getByRole("button", { name: kindBtn }));
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: name } });
+    fireEvent.change(screen.getByLabelText("Address"), { target: { value: address } });
+    fireEvent.click(screen.getByRole("button", { name: "Save place" }));
+  };
+  it("starts empty with an add action", () => {
+    mount("/places", "passenger");
+    expect(screen.getByText("No saved places yet")).toBeInTheDocument();
+    expect(screen.getByText(/Saved on this device only/)).toBeInTheDocument();
+  });
+  it("validates the form", () => {
+    mount("/places/new", "passenger");
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save place" }));
+    expect(screen.getByText("Enter a name")).toBeInTheDocument();
+    expect(screen.getByText("Enter an address")).toBeInTheDocument();
+  });
+  it("adds a place, persists it on-device, and lists it", () => {
+    mount("/places/new", "passenger");
+    addPlace("Home", "Home", "Lavington, Nairobi");
+    expect(screen.getByText("Lavington, Nairobi")).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem("elego.places.v1")!)).toHaveLength(1);
+  });
+  it("allows only one Home", () => {
+    localStorage.setItem("elego.places.v1", JSON.stringify([{ id: "a", kind: "home", name: "Home", address: "Somewhere" }]));
+    places._reset();
+    mount("/places/new", "passenger");
+    addPlace("Home", "Home", "Other address");
+    expect(screen.getByText("You already have a home place")).toBeInTheDocument();
+  });
+  it("edits a place", () => {
+    localStorage.setItem("elego.places.v1", JSON.stringify([{ id: "a", kind: "work", name: "Work", address: "Old St" }]));
+    places._reset();
+    mount("/places", "passenger");
+    fireEvent.click(screen.getByRole("link", { name: "Edit Work" }));
+    fireEvent.change(screen.getByLabelText("Address"), { target: { value: "New St" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    expect(screen.getByText("New St")).toBeInTheDocument();
+  });
+  it("asks before deleting, and cancel keeps the place", () => {
+    localStorage.setItem("elego.places.v1", JSON.stringify([{ id: "a", kind: "other", name: "Gym", address: "Ngong Rd" }]));
+    places._reset();
+    mount("/places", "passenger");
+    fireEvent.click(screen.getByRole("button", { name: "Delete Gym" }));
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByText("Ngong Rd")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Delete Gym" }));
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete" }));
+    expect(screen.queryByText("Ngong Rd")).not.toBeInTheDocument();
+    expect(screen.getByText("No saved places yet")).toBeInTheDocument();
+  });
+  it("tapping a place starts a ride to it", () => {
+    localStorage.setItem("elego.places.v1", JSON.stringify([{ id: "a", kind: "other", name: "Gym", address: "Ngong Rd" }]));
+    places._reset();
+    mount("/places", "passenger");
+    fireEvent.click(screen.getByRole("button", { name: /Ride to Gym/ }));
+    expect(screen.getByRole("heading", { name: "Confirm pickup" })).toBeInTheDocument();
+  });
+  it("shows saved places in destination search", () => {
+    localStorage.setItem("elego.places.v1", JSON.stringify([{ id: "a", kind: "home", name: "Home", address: "Lavington" }]));
+    places._reset();
+    mount("/destination", "passenger");
+    expect(screen.getByText("Saved places")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Home/ }));
+    expect(screen.getByLabelText("Destination")).toHaveValue("Lavington");
+  });
+  it("ignores corrupt storage", () => {
+    localStorage.setItem("elego.places.v1", "{not json");
+    places._reset();
+    mount("/places", "passenger");
+    expect(screen.getByText("No saved places yet")).toBeInTheDocument();
+    localStorage.setItem("elego.places.v1", JSON.stringify([{ id: "x", kind: "evil", name: "<b>", address: "a" }, { nope: 1 }]));
+    places._reset();
+    expect(places.list()).toHaveLength(0);
+  });
+  it("signing out clears saved places from the device", () => {
+    localStorage.setItem("elego.places.v1", JSON.stringify([{ id: "a", kind: "other", name: "Gym", address: "Ngong Rd" }]));
+    places._reset();
+    mount("/account", "passenger");
+    fireEvent.click(screen.getByRole("button", { name: /Sign out/ }));
+    expect(localStorage.getItem("elego.places.v1")).toBeNull();
+  });
+  it("account links to saved places for passengers but not drivers", () => {
+    const a = mount("/account", "passenger");
+    expect(screen.getByRole("button", { name: /Saved places/ })).toBeInTheDocument();
+    a.unmount();
+    mount("/account", "driver");
+    expect(screen.queryByRole("button", { name: /Saved places/ })).not.toBeInTheDocument();
+  });
+  it("unknown place id shows not-found", () => {
+    mount("/places/zzz/edit", "passenger");
+    expect(screen.getByText("Place not found")).toBeInTheDocument();
   });
 });

@@ -4,6 +4,7 @@ import { Account } from "./screens/Account";
 import { Activity, Receipt } from "./screens/Activity";
 import { PayoutHistory } from "./screens/Payouts";
 import { Messages } from "./screens/Messages";
+import { PlaceForm, SavedPlaces } from "./screens/Places";
 import { Notifications } from "./screens/Notifications";
 import { EditProfile, Help, Security } from "./screens/Profile";
 import {
@@ -44,6 +45,9 @@ export default function App() {
         <Route path="/receipt" element={<Receipt />} />
         <Route path="/receipt/:id" element={<Receipt />} />
         <Route path="/messages" element={<Messages />} />
+        <Route path="/places" element={<SavedPlaces />} />
+        <Route path="/places/new" element={<PlaceForm />} />
+        <Route path="/places/:id/edit" element={<PlaceForm />} />
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/profile/edit" element={<EditProfile />} />
         <Route path="/security" element={<Security />} />

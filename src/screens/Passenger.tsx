@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useBooking, type PaymentMethod } from "../booking/BookingContext";
+import { useSavedPlaces } from "../places/store";
 import {
   SAMPLE_DRIVER, SAMPLE_PLACES, SAMPLE_RECENT, SAMPLE_RIDES, SAMPLE_TRIP, SAMPLE_WALLET_BALANCE, kes,
 } from "../demo/sample";
@@ -54,6 +55,7 @@ export function PassengerHome() {
 /* 19 Destination search */
 export function DestinationSearch() {
   const nav = useNavigate();
+  const saved = useSavedPlaces();
   const { booking, update } = useBooking();
   const q = booking.destination.trim().toLowerCase();
   const places = SAMPLE_PLACES.filter((p) => !q || p.name.toLowerCase().includes(q) || p.detail.toLowerCase().includes(q));
@@ -66,6 +68,14 @@ export function DestinationSearch() {
         <Field large label="Pickup" value={booking.pickup} onChange={(e) => update({ pickup: e.target.value })} />
         <Field large label="Destination" placeholder="Search destination" autoFocus value={booking.destination} onChange={(e) => update({ destination: e.target.value })} />
       </div>
+      {saved.length > 0 && (
+        <>
+          <h2 className="section" style={{ margin: "26px 0 12px" }}>Saved places</h2>
+          <div className="stack" style={{ gap: 10 }}>
+            {saved.map((p) => <PlaceRow key={p.id} icon={p.kind === "home" ? "home" : p.kind === "work" ? "briefcase" : "pin"} title={p.name} sub={p.address} onClick={() => update({ destination: p.address })} />)}
+          </div>
+        </>
+      )}
       <h2 className="section" style={{ margin: "26px 0 12px" }}>Suggested places</h2>
       <div className="stack" style={{ gap: 10 }}>
         {places.map((p) => <PlaceRow key={p.id} title={p.name} sub={p.detail} onClick={() => update({ destination: p.name })} />)}

@@ -43,3 +43,7 @@
 - Activity: search (pickup/drop-off), status pills, collapsible "More filters" (period: any/7/30 days; payment: M-Pesa/Wallet/Card/Cash) with an active-count badge, live result count, empty state, "Clear filters".
 - Filters are stored in the URL (`/activity?status=&period=&pay=&q=`), so Back from a receipt keeps them; unrecognised values are ignored. Pure logic in `src/lib/tripFilters.ts`.
 - Sample trips now carry `daysAgo` (relative) and three older trips were added so period/payment filters are demonstrable.
+
+## Unreleased — Saved places
+- `/places` (list), `/places/new`, `/places/:id/edit`: Home / Work / Other places with name + typed address, one Home and one Work max, 20 places max, edit, delete behind a confirmation dialog. Tapping a place starts a ride to it. Saved places also appear in destination search; Account -> "Saved places" (passengers).
+- Stored on this device only (`src/places/store.ts`, localStorage `elego.places.v1`), validated on load, and cleared on sign-out.

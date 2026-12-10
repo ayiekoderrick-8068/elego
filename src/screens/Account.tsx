@@ -50,6 +50,7 @@ export function Account() {
               <div className="menu">
                 <Row icon="edit" label="Edit profile" to="/profile/edit" />
                 <Row icon="lock" label="Security" to="/security" />
+                {!driver && <Row icon="pin" label="Saved places" to="/places" />}
                 <Row icon="wallet" label={driver ? "Earnings" : "Wallet & payments"} to={driver ? "/driver/earnings" : "/wallet"} />
               </div>
             </>

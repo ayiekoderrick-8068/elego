@@ -53,3 +53,4 @@ Auth flow: splash → (first run) onboarding → welcome → register → verify
 | 8 | Receipt | see CSV | `/receipt`, `/receipt/:id` | ✔ built (no Figma frame to compare) |
 | — | Payout history | see CSV | `/payout-history` | ✔ built (no Figma frame to compare) |
 | 35 | Messages | see CSV | `/messages` | ✔ built (no Figma frame to compare) |
+| — | Saved places (list / add / edit) | not in index | `/places`, `/places/new`, `/places/:id/edit` | ✔ built (no Figma frame to compare) |

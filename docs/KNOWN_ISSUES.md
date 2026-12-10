@@ -53,3 +53,8 @@
 ## Activity filters
 - No Figma frame for the filter UI (design-system layout only). Filtering is client-side over DEMO data; with a real trip service, filter + pagination must be server-side. No date-range picker or sort order yet.
 - Cancelled trips have no payment method, so any specific payment filter hides them (intended).
+
+## Saved places
+- No Figma frames for saved places: layout follows the design system, not a visual comparison.
+- On-device only: places don't sync across devices or survive clearing site data; there is no account-level store. Addresses are free text with no geocoding, map pin or place search (no maps provider). localStorage is readable by anything running on the origin, so these are personal location data: if synced later, store them server-side with access control.
+- The delete confirmation uses the primary button style rather than a destructive (red) one.

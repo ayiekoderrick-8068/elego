@@ -50,3 +50,6 @@ Not tested: real devices, low-end Android performance, screen readers, keyboard/
 
 ## Activity filters milestone
 - tsc clean, Vitest 73/73 (5 new: period+payment+count, search+status, empty/clear, URL params incl. junk values, panel opens from URL). Sweep on /activity (+ filtered URL): 0 overflow, 0 targets under 44 px. Light/dark reviewed by eye.
+
+## Saved places milestone
+- tsc clean, Vitest 85/85 (12 new: empty state, validation, add + persistence, single Home, edit, delete confirm/cancel, ride-to-place, destination search, corrupt/hostile storage, sign-out clears, account link role split, not-found). Sweep on /places, /places/new, /destination: 36 captures, 0 overflow, 0 targets under 44 px. Light/dark reviewed by eye.
