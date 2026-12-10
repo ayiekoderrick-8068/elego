@@ -354,3 +354,39 @@ describe("launch splash", () => {
     expect(launchDestination("driver", true)).toBe("/driver");
   });
 });
+
+describe("account & notifications", () => {
+  it("signed-out account prompts sign in and hides profile rows", () => {
+    mount("/account");
+    expect(screen.getByText("You're not signed in")).toBeInTheDocument();
+    expect(screen.queryByText("Edit profile")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Sign out/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(screen.getByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
+  });
+  it("signed-in account shows profile rows and signs out to login", () => {
+    mount("/account", "passenger");
+    expect(screen.getByText("Edit profile")).toBeInTheDocument();
+    expect(screen.getByText(/Sample profile/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Sign out/ }));
+    expect(screen.getByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
+  });
+  it("driver account shows driver tabs and earnings row", () => {
+    mount("/account", "driver");
+    expect(screen.getByRole("button", { name: /Earnings/ })).toBeInTheDocument();
+  });
+  it("account links to notifications and the header bell opens them", () => {
+    mount("/account");
+    fireEvent.click(screen.getAllByRole("button", { name: /^Notifications$/ })[1]);
+    expect(screen.getByRole("heading", { name: "Notifications", level: 1 })).toBeInTheDocument();
+  });
+  it("marks notifications read individually and all at once", () => {
+    mount("/notifications");
+    expect(screen.getByText("2 unread")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Your driver is arriving/ }));
+    expect(screen.getByText("1 unread")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Mark all read" }));
+    expect(screen.getByText("You're all caught up.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Mark all read" })).not.toBeInTheDocument();
+  });
+});

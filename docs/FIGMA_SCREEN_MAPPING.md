@@ -30,7 +30,7 @@ Status: ✅ built and compared against the board crop · ◐ partial · ⬜ not 
 | 27 | Driver pickup | see CSV | `/driver/pickup` | ✅ |
 | 28 | Driver active ride | see CSV | `/driver/active` | ✅ completion not recorded |
 | 29 | Driver earnings | see CSV | `/driver/earnings` | ✅ sample data |
-| 34 | Account | see CSV | `/account` | ◐ theme control only |
+| 34 | Account | see CSV | `/account` | ✔ built (no Figma frame to compare) |
 | 24 | Digital wallet | 2:… see CSV | `/wallet` | ✅ sample balance + transactions |
 | 25 | Deposit | see CSV | `/wallet/deposit` | ✅ validation real; submit goes to payment service |
 | 26 | Withdrawal | see CSV | `/wallet/withdraw` | ✅ cannot exceed balance |
@@ -44,3 +44,5 @@ Flow: home → destination → pickup → choose ride → (payment) → finding 
 Driver routes are wrapped in `RequireRole role="driver"` (`src/auth/AuthContext.tsx`). This is a UI gate only: with no auth backend nobody is signed in, so driver screens are denied by default. For local previews set `VITE_PREVIEW_ROLE=driver` in `.env.development.local` (dev builds only). Server-side authorization is still required for every driver API.
 
 Auth flow: splash → (first run) onboarding → welcome → register → verify OTP → (service decides) home/driver; login → home/driver by the role the **server** returns; forgot password → verify OTP → reset password → login. `src/auth/service.ts` is the boundary; the default implementation reports "unavailable" for every call, so nothing signs in, sends a code or resets a password until a real backend is wired.
+
+| 11 | Notifications | see CSV | `/notifications` | ✔ built (no Figma frame to compare) |

@@ -52,3 +52,14 @@ export const SAMPLE_RECENT_TX: SampleTx[] = [
   { id: "r2", title: "Ride payment", sub: "Today · Completed", amount: -470, kind: "ride", day: "Today" },
   { id: "r3", title: "Ride payment", sub: "Yesterday · Completed", amount: -850, kind: "ride", day: "Yesterday" },
 ];
+
+/* ---- Account / notifications sample data (DEMO ONLY — no Figma frame for these screens was available) ---- */
+export const SAMPLE_PROFILE = { name: "Demo Rider", phone: "+254 7•• ••• •••" };
+export interface SampleNotification { id: string; title: string; body: string; time: string; day: "Today" | "Yesterday"; kind: "ride" | "payment" | "promo" | "system"; read: boolean }
+export const SAMPLE_NOTIFICATIONS: SampleNotification[] = [
+  { id: "n1", title: "Your driver is arriving", body: "Mercy is 2 minutes from Westlands.", time: "08:12", day: "Today", kind: "ride", read: false },
+  { id: "n2", title: "Deposit received", body: "KES 2,000 was added to your wallet.", time: "08:15", day: "Today", kind: "payment", read: false },
+  { id: "n3", title: "Trip completed", body: "Westlands → Nairobi CBD · KES 470", time: "07:48", day: "Today", kind: "ride", read: true },
+  { id: "n4", title: "Go electric this week", body: "Sample promotion text for the layout.", time: "18:30", day: "Yesterday", kind: "promo", read: true },
+  { id: "n5", title: "Security tip", body: "Elego will never ask for your PIN or OTP.", time: "09:00", day: "Yesterday", kind: "system", read: true },
+];

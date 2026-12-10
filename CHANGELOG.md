@@ -15,3 +15,8 @@
 - `AuthService.restoreSession?()` (optional, server-side) + `ready` flag on the auth context; splash holds (max 4 s) until the session check completes.
 - HTML launch background and `theme-color` match the splash (no flash). Reduced motion: static logo + tagline, ~1.1 s.
 - Removed the old static splash and `/splash` screen content (`/` and `/splash` now redirect by auth state).
+
+## Unreleased — Account & notifications
+- Account: signed-out state (sign-in prompt) vs signed-in profile card, Profile/Preferences/Support menus, theme control, role-aware rows (driver earnings vs wallet), sign out (clears the UI session and returns to login).
+- Notifications: grouped by day, unread state, mark one / mark all read, empty state; header bell now opens it.
+- Edit profile, Security, Help & support remain "not built" placeholders (`/profile/edit`, `/security`, `/help`).

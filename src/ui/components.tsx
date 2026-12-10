@@ -56,7 +56,7 @@ export function Header({ title, back = true, bell = true }: { title?: string; ba
       {back && <button className="icon-btn glass" aria-label="Back" onClick={() => nav(-1)}><Icon name="back" size={20} /></button>}
       {title && <h2 className="header__title">{title}</h2>}
       <span className="grow" />
-      {bell && <button className="icon-btn glass" aria-label="Notifications"><Icon name="bell" size={20} /></button>}
+      {bell && <button className="icon-btn glass" aria-label="Notifications" onClick={() => nav("/notifications")}><Icon name="bell" size={20} /></button>}
     </header>
   );
 }

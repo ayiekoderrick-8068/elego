@@ -23,3 +23,8 @@
 - Timing/easing was matched by eye to the supplied GIF's frames, not measured; no pixel-perfect claim.
 - Session restore has no backend: with the default service the app always lands on onboarding/login. Dev preview role (`VITE_PREVIEW_ROLE`) exercises the role routes.
 - Not measured on real devices: 60 fps is by design (transform/opacity, will-change) but unprofiled.
+
+## Account & notifications
+- No Figma frame/reference crop for Account (10/34) or Notifications (11) was available, so layout follows the design system and existing screens, NOT a visual comparison. Verify against Figma once the MCP is authorised.
+- Profile name/phone and notification items are DEMO placeholders (`src/demo/sample.ts`); no profile or notification service exists. Read state is session-local.
+- Sign out only clears UI state; with a real backend it must also revoke the server session.

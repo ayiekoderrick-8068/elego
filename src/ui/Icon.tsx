@@ -19,6 +19,12 @@ const P = {
   card: "M3 6h18v12H3zM3 10h18",
   dots: "M6 12h.01M12 12h.01M18 12h.01",
   plus: "M12 5v14M5 12h14",
+  edit: "M4 20h4L19 9l-4-4L4 16v4ZM13 7l4 4",
+  lock: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3",
+  help: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.7M12 17h.01",
+  logout: "M9 4H5v16h4M16 8l4 4-4 4M20 12H9",
+  sun: "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4",
+  tag: "M3 12V4h8l10 10-8 8L3 12Zm5-4h.01",
 } as const;
 export type IconName = keyof typeof P;
 

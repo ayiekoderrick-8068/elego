@@ -29,3 +29,7 @@ Not tested: real devices, low-end Android performance, screen readers, keyboard/
 ## Splash milestone
 - `tsc -b` clean, production build OK, Vitest 42/42 (10 new splash tests: cold launch + self-removal, new/returning/passenger/driver routing, passenger blocked from driver screens, no replay on navigation, slow session restore wait, hung-check cap at 4 s, reduced motion, dark theme, destination mapping).
 - Visual: `qa/splash.mjs` seeks Web Animations to 200/450/700/1000/1250/1500/1700/2000/2400 ms in light and dark at 390x844 (frames in git-ignored `qa/out/splash/`). Reviewed by eye. Small-screen (320 px) and real-device checks not yet run.
+
+## Account & notifications milestone
+- tsc clean, build OK, Vitest 47/47 (5 new: signed-out/in account, sign out, driver row, bell/link to notifications, mark read/all).
+- Sweep on /account and /notifications: 24 captures (6 widths x 2 themes), 0 overflow, 0 targets under 44 px. Light/dark screenshots reviewed by eye.
