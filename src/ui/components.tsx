@@ -20,14 +20,14 @@ export function Button({ variant = "primary", onClick, className = "", ...rest }
 }
 
 /* ---------- Form field (with password visibility control) ---------- */
-type FieldProps = InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string; large?: boolean };
-export function Field({ label, error, large, type = "text", ...rest }: FieldProps) {
+type FieldProps = InputHTMLAttributes<HTMLInputElement> & { label: string; error?: string; large?: boolean; hideLabel?: boolean };
+export function Field({ label, error, large, hideLabel, type = "text", ...rest }: FieldProps) {
   const id = useId();
   const [shown, setShown] = useState(false);
   const isPw = type === "password";
   return (
     <div className={`field ${large ? "field--lg" : ""}`}>
-      <label className="field__label" htmlFor={id}>{label}</label>
+      <label className={hideLabel ? "sr-only" : "field__label"} htmlFor={id}>{label}</label>
       <div className="field__box" data-invalid={error ? "true" : undefined}>
         <input
           id={id}

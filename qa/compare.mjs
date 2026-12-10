@@ -27,6 +27,14 @@ const screens = [
   ["32-payment-confirmation", "/wallet/confirm", "confirm"],
   ["33-payment-success", "/wallet/success?demo=1"],
   ["34-payment-history", "/wallet/history"],
+  ["01-welcome", "/welcome"],
+  ["02-login", "/login"],
+  ["12-create-account", "/register"],
+  ["13-verify-otp", "/verify-otp"],
+  ["15-reset-password", "/reset-password"],
+  ["16-splash", "/splash"],
+  ["17-onboarding", "/onboarding"],
+  ["18-forgot-password", "/forgot-password"],
 ];
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 fs.mkdirSync("qa/out/compare", { recursive: true });

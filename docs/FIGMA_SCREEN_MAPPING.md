@@ -6,8 +6,14 @@ Status: ✅ built and compared against the board crop · ◐ partial · ⬜ not 
 
 | # | Screen | Light node | Route | Status |
 |---|---|---|---|---|
-| 1 | Welcome | 2:74 | `/` | ◐ no hero art, not compared |
-| 2 | Login | 2:139 | `/login` | ◐ validation only, not compared |
+| 16 | Splash | see CSV | `/` and `/splash` | ✅ goes to onboarding (first run) then welcome |
+| 17 | Electric onboarding | see CSV | `/onboarding` | ◐ slide 1 only; scooter art is a low-res crop |
+| 1 | Welcome | 2:74 | `/welcome` | ✅ |
+| 2 | Login | 2:139 | `/login` | ✅ validation real; sign-in via auth service (unavailable) |
+| 12 | Registration | see CSV | `/register` | ✅ |
+| 13 | OTP verification | see CSV | `/verify-otp` | ✅ 6 boxes, paste, 30s resend timer |
+| 18 | Forgot password | see CSV | `/forgot-password` | ✅ |
+| 15 | Reset password | see CSV | `/reset-password` | ✅ |
 | 3 | Passenger home | 2:172 | `/home` | ✅ |
 | 4 | Choose ride | 2:281 | `/choose-ride` | ✅ |
 | 5 | Live tracking | 2:366 | `/ride/tracking` | ✅ sample data (no tracking service) |
@@ -31,8 +37,10 @@ Status: ✅ built and compared against the board crop · ◐ partial · ⬜ not 
 | 27 | Payment confirmation | see CSV | `/wallet/confirm` | ✅ never navigates to success without provider confirmation |
 | 28 | Payment success | see CSV | `/wallet/success` | ✅ only for a confirmed payment; `?demo=1` sample in dev builds |
 | 29 | Payment history | see CSV | `/wallet/history` | ✅ sample data, filters work |
-| others | 7, 10-13, 15-18, 30-33, 35-38 (Figma numbering) | | | ⬜ |
+| others | 7, 10, 11, 30-33, 35-38 (Figma numbering) | | | ⬜ |
 
 Flow: home → destination → pickup → choose ride → (payment) → finding driver. Tracking, complete and rate are reachable by URL only until a dispatch backend exists. The clock icon in the home search bar opens Schedule (inferred; not specified in the board).
 
 Driver routes are wrapped in `RequireRole role="driver"` (`src/auth/AuthContext.tsx`). This is a UI gate only: with no auth backend nobody is signed in, so driver screens are denied by default. For local previews set `VITE_PREVIEW_ROLE=driver` in `.env.development.local` (dev builds only). Server-side authorization is still required for every driver API.
+
+Auth flow: splash → (first run) onboarding → welcome → register → verify OTP → (service decides) home/driver; login → home/driver by the role the **server** returns; forgot password → verify OTP → reset password → login. `src/auth/service.ts` is the boundary; the default implementation reports "unavailable" for every call, so nothing signs in, sends a code or resets a password until a real backend is wired.

@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
-import { Welcome, Login } from "./screens/Auth";
+import { ForgotPassword, Login, Onboarding, Register, ResetPassword, Splash, VerifyOtp, Welcome } from "./screens/Auth";
 import { Account } from "./screens/Account";
 import {
   ChooseRide, ConfirmPickup, DestinationSearch, FindingDriver, LiveTracking, PassengerHome,
@@ -19,7 +19,14 @@ export default function App() {
   return (
     <div className="app-shell">
       <Routes>
-        <Route path="/" element={<Welcome />} />
+        <Route path="/" element={<Splash />} />
+        <Route path="/splash" element={<Splash />} />
+        <Route path="/welcome" element={<Welcome />} />
+        <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/verify-otp" element={<VerifyOtp />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/login" element={<Login />} />
         <Route path="/home" element={<PassengerHome />} />
         <Route path="/destination" element={<DestinationSearch />} />
@@ -43,7 +50,7 @@ export default function App() {
         <Route path="/driver/pickup" element={<RequireRole role="driver"><DriverPickup /></RequireRole>} />
         <Route path="/driver/active" element={<RequireRole role="driver"><DriverActiveRide /></RequireRole>} />
         <Route path="/driver/earnings" element={<RequireRole role="driver"><DriverEarnings /></RequireRole>} />
-        {["register", "forgot-password", "activity", "notifications", "receipt", "payout-history"].map((p) => (
+        {["activity", "notifications", "receipt", "payout-history"].map((p) => (
           <Route key={p} path={`/${p}`} element={<NotBuilt name={p} />} />
         ))}
         <Route path="*" element={<Navigate to="/" replace />} />

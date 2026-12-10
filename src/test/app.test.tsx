@@ -1,17 +1,18 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import { BookingProvider } from "../booking/BookingContext";
 import { AuthProvider, type Role } from "../auth/AuthContext";
 import { WalletProvider } from "../payments/WalletContext";
 import type { PaymentService } from "../payments/service";
+import type { AuthService } from "../auth/service";
 import { ThemeProvider, resolve } from "../theme/ThemeProvider";
 import { ToastProvider } from "../ui/Toast";
 
-const mount = (path: string, role: Role | null = null, service?: PaymentService) =>
+const mount = (path: string, role: Role | null = null, service?: PaymentService, auth?: AuthService) =>
   render(
-    <ThemeProvider><ToastProvider><AuthProvider initialRole={role}><WalletProvider service={service}><BookingProvider><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></BookingProvider></WalletProvider></AuthProvider></ToastProvider></ThemeProvider>,
+    <ThemeProvider><ToastProvider><AuthProvider initialRole={role} service={auth}><WalletProvider service={service}><BookingProvider><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></BookingProvider></WalletProvider></AuthProvider></ToastProvider></ThemeProvider>,
   );
 
 beforeEach(() => { localStorage.clear(); delete document.documentElement.dataset.theme; });
@@ -170,5 +171,106 @@ describe("wallet & payments", () => {
     expect(screen.getAllByText("Ride payment")).toHaveLength(2);
     fireEvent.click(screen.getByRole("button", { name: "Deposits" }));
     expect(screen.queryByText("Ride payment")).not.toBeInTheDocument();
+  });
+});
+
+describe("auth", () => {
+  const ok = async () => ({ ok: true as const, data: undefined });
+  const fake = (over: Partial<AuthService> = {}): AuthService => ({
+    signIn: async (r) => ({ ok: true, data: { role: r.role } }), register: ok, requestOtp: ok,
+    verifyOtp: async () => ({ ok: true, data: {} }), requestPasswordReset: ok, resetPassword: ok, ...over,
+  });
+  const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+  it("welcome routes to register and login", () => {
+    mount("/welcome");
+    expect(screen.getByRole("button", { name: "Get started" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "I already have an account" }));
+    expect(screen.getByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
+  });
+  it("login never signs in without an auth service", async () => {
+    mount("/login");
+    type("Email or phone", "user@example.com"); type("Password", "password123");
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Nothing was sent or changed");
+    expect(screen.getByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
+  });
+  it("login success follows the role the SERVER returns", async () => {
+    mount("/login", null, undefined, fake({ signIn: async () => ({ ok: true, data: { role: "driver" } }) }));
+    type("Email or phone", "0712345678"); type("Password", "password123");
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(await screen.findByText("Driver dashboard")).toBeInTheDocument();
+  });
+  it("register validates every field", () => {
+    mount("/register");
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    expect(screen.getByText("Enter your full name")).toBeInTheDocument();
+    expect(screen.getByText(/valid Safaricom number/)).toBeInTheDocument();
+    expect(screen.getByText(/at least 8 characters/)).toBeInTheDocument();
+    expect(screen.getByText(/accept the Terms/)).toBeInTheDocument();
+    type("Password", "password123"); type("Confirm password", "different1");
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    expect(screen.getByText("Passwords don't match")).toBeInTheDocument();
+  });
+  it("register goes to OTP only when the service accepts it", async () => {
+    mount("/register", null, undefined, fake());
+    type("Full name", "Jane Doe"); type("Phone number", "0712345678"); type("Password", "password123"); type("Confirm password", "password123");
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    expect(await screen.findByRole("heading", { name: "Check your phone" })).toBeInTheDocument();
+  });
+  it("register stays put with no service", async () => {
+    mount("/register");
+    type("Full name", "Jane Doe"); type("Phone number", "0712345678"); type("Password", "password123"); type("Confirm password", "password123");
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Nothing was sent or changed");
+    expect(screen.queryByRole("heading", { name: "Check your phone" })).not.toBeInTheDocument();
+  });
+  it("OTP: needs 6 digits, accepts paste, advances", async () => {
+    mount("/verify-otp?purpose=reset", null, undefined, fake());
+    const verify = screen.getByRole("button", { name: "Verify code" });
+    expect(verify).toBeDisabled();
+    fireEvent.paste(screen.getByLabelText("Digit 1"), { clipboardData: { getData: () => "123456" } });
+    expect(verify).toBeEnabled();
+    expect(screen.getByLabelText("Digit 6")).toHaveValue("6");
+    fireEvent.click(verify);
+    expect(await screen.findByRole("heading", { name: "New password" })).toBeInTheDocument();
+  });
+  it("OTP shows the resend countdown", () => {
+    mount("/verify-otp");
+    expect(screen.getByText("Resend code in 00:30")).toBeInTheDocument();
+  });
+  it("forgot password validates then calls the service", async () => {
+    mount("/forgot-password", null, undefined, fake());
+    fireEvent.click(screen.getByRole("button", { name: "Send verification code" }));
+    expect(screen.getByText("Enter a valid email or phone number")).toBeInTheDocument();
+    type("Email or phone number", "a@b.co");
+    fireEvent.click(screen.getByRole("button", { name: "Send verification code" }));
+    expect(await screen.findByRole("heading", { name: "Check your phone" })).toBeInTheDocument();
+  });
+  it("reset password validates match and length", async () => {
+    mount("/reset-password", null, undefined, fake());
+    type("New password", "short"); type("Confirm password", "other");
+    fireEvent.click(screen.getByRole("button", { name: "Reset password" }));
+    expect(screen.getByText("Password must be at least 8 characters")).toBeInTheDocument();
+    expect(screen.getByText("Passwords don't match")).toBeInTheDocument();
+    type("New password", "longenough1"); type("Confirm password", "longenough1");
+    fireEvent.click(screen.getByRole("button", { name: "Reset password" }));
+    expect(await screen.findByRole("heading", { name: "Welcome back" })).toBeInTheDocument();
+  });
+  it("splash goes to onboarding on first run, welcome afterwards", () => {
+    vi.useFakeTimers();
+    const { unmount } = mount("/");
+    act(() => { vi.advanceTimersByTime(1700); });
+    expect(screen.getByRole("heading", { name: "Go electric." })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+    expect(localStorage.getItem("elego.onboarded")).toBe("1");
+    expect(screen.getByRole("button", { name: "Get started" })).toBeInTheDocument();
+    unmount();
+    mount("/");
+    act(() => { vi.advanceTimersByTime(1700); });
+    expect(screen.getByRole("button", { name: "Get started" })).toBeInTheDocument();
+    vi.useRealTimers();
   });
 });

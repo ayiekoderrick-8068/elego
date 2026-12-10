@@ -44,3 +44,18 @@ Found by comparison and fixed: the dock sat ~33px too high on every screen (Figm
 
 Found by comparison and fixed: wallet-card gradient (lighter top); wallet-home transaction sample/subtitles differ from the history list; deposit/withdraw CTA sits ~30px lower because content runs to the dock (tight dock padding); success/confirm vertical offsets and CTA gaps.
 Deliberate deviations: filter/amount chips are 44px tall (Figma ~32px) to meet touch-target size; history's first row gets a phone icon (Figma omits it, apparently an error). Wallet and Withdraw were not tuned after the first pass (diff 13-14).
+
+## Auth screens (added)
+| Screen | Mean abs diff (first / latest) |
+|---|---|
+| 01 Welcome | 12.0 / 9.8 |
+| 02 Login | 8.2 / 8.2 |
+| 12 Create account | 10.7 / 10.7 |
+| 13 Verify OTP | 14.2 / 10.4 |
+| 15 Reset password | 25.4 / 7.4 |
+| 16 Splash | 6.3 / 6.3 |
+| 17 Onboarding | 16.3 / 11.4 |
+| 18 Forgot password | 16.6 / 6.4 |
+
+Found by comparison and fixed: field spacing on Reset/Forgot (≈9-18px tight), onboarding title/dots/CTA offsets, OTP offsets, Welcome wordmark size and glass-card overlap (26px vs Figma 13px), footer position.
+Notes: Verify-code button renders disabled (pale) until 6 digits are entered, so it differs from the static frame by design. Onboarding: only slide 1 exists; the scooter is a 1x crop with a baked-in light background (rounded plate in dark mode) — replace with the Figma SVG. Terms checkbox is 20px but its 44px label row is the tap target. Login/Register/Splash were not tuned further.

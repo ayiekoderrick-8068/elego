@@ -291,3 +291,41 @@
 .screen--dock-tight { padding-bottom: calc(var(--dock-h) + max(22px, calc(var(--safe-bottom) - 12px)) + var(--gap, 4px)); }
 .cta--mid { padding-bottom: calc(var(--safe-bottom) + 72px); }
 .cta--high { padding-bottom: calc(var(--safe-bottom) + 88px); }
+
+/* ---------- Auth ---------- */
+.screen--welcome { background: linear-gradient(180deg, #dcf4e3 0%, var(--c-paper) 62%); }
+:root[data-theme="dark"] .screen--welcome { background: linear-gradient(180deg, #0f4a32 0%, var(--c-forest) 62%); }
+.wordmark--xl { font-size: 44px; line-height: 48px; letter-spacing: -1.6px; }
+.welcome-card { position: relative; margin-top: -13px; padding: 22px 18px 24px; border-radius: 26px; min-height: 194px; }
+.welcome-card h1 { font-size: 34px; line-height: 40px; font-weight: 800; letter-spacing: -0.8px; }
+.fine { font-size: 12px; color: var(--text-2); text-align: center; }
+.divider-or { text-align: center; font-size: 13px; color: var(--text-2); }
+.checkrow { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-2); min-height: 44px; }
+.checkrow input { appearance: none; width: 20px; height: 20px; flex: none; border-radius: 6px; border: 1.5px solid var(--accent-strong); background: transparent; display: grid; place-items: center; margin: 0; }
+.checkrow input:checked { background: var(--accent-strong); }
+.checkrow input:checked::after { content: ""; width: 10px; height: 5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: translateY(-1px) rotate(-45deg); }
+.otp { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+.otp input { width: 100%; min-width: 0; height: 62px; text-align: center; font-size: 22px; font-weight: 700; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); outline: 0; padding: 0; }
+.otp input:focus { border-color: var(--accent); }
+.otp input::placeholder { color: var(--text-2); }
+.otp[data-invalid="true"] input { border-color: var(--danger); }
+.splash { align-items: center; justify-content: center; text-align: center; }
+.splash__logo { font-size: 56px; line-height: 56px; font-weight: 800; letter-spacing: -2px; color: var(--accent-strong); }
+.splash__logo::after { content: "."; color: var(--c-signature); }
+.splash__tag { font-size: 12px; font-weight: 600; letter-spacing: 0.6px; color: var(--text-2); margin-top: 6px; text-transform: uppercase; }
+.splash__bar { width: 172px; height: 4px; border-radius: 2px; background: var(--border); margin-top: 38px; overflow: hidden; }
+.splash__bar > span { display: block; height: 100%; width: 60%; border-radius: 2px; background: #00d15a; animation: load 1.4s var(--ease) forwards; }
+@keyframes load { from { width: 6%; } to { width: 100%; } }
+.onb { margin-top: 28px; border-radius: 28px; min-height: 290px; display: grid; place-items: center; background: var(--surface); }
+.onb img { width: 262px; height: auto; max-width: 90%; }
+.dots { display: flex; justify-content: center; gap: 10px; margin: 28px 0 0; }
+.dots i { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--accent-strong); }
+.dots i[data-on="true"] { background: var(--accent-strong); }
+.hint-left { font-size: 12px; color: var(--text-2); }
+
+/* Auth fixes from Figma comparison */
+.onb { background: color-mix(in srgb, var(--surface) 35%, var(--bg)); }
+.dots { margin-top: 40px; }
+:root[data-theme="light"] .welcome-card { background: rgb(255 255 255 / 0.58); }
+/* Stand-in scooter crop has a baked-in light background: present it as a rounded plate (esp. visible in dark mode). */
+.onb img { border-radius: 22px; }

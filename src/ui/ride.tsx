@@ -4,7 +4,7 @@ import { SAMPLE_CARS, SAMPLE_ROUTE, SAMPLE_ROUTE_TALL } from "../demo/sample";
 
 /* ---------- Map (static artwork backdrop; no live map provider connected yet) ---------- */
 export function MapView({ route = false, cars = false, height = 237, bleed = false, children }: {
-  route?: boolean | "tall"; cars?: boolean; height?: number; bleed?: boolean; children?: ReactNode;
+  route?: boolean | "tall"; cars?: boolean | [number, number][]; height?: number; bleed?: boolean; children?: ReactNode;
 }) {
   const pts = route === "tall" ? SAMPLE_ROUTE_TALL : SAMPLE_ROUTE;
   const first = pts[0], last = pts[pts.length - 1];
@@ -19,7 +19,7 @@ export function MapView({ route = false, cars = false, height = 237, bleed = fal
           <rect x={last[0] - 6} y={last[1] - 6} width="12" height="12" rx="2" fill="var(--c-forest)" stroke="#fff" strokeWidth="2" />
         </svg>
       )}
-      {cars && SAMPLE_CARS.map(([x, y], i) => (
+      {cars && (Array.isArray(cars) ? cars : SAMPLE_CARS).map(([x, y], i) => (
         <span key={i} className="map__car" style={{ left: `${x}%`, top: `${y}%` }}><Icon name="car" size={18} /></span>
       ))}
       {children}

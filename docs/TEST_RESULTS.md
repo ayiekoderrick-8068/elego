@@ -20,3 +20,8 @@ Not tested: real devices, low-end Android performance, screen readers, keyboard/
 - `npm test`: **21/21** pass. New (8): wallet balance/links/active tab; deposit amount validation (min, max); withdrawal cannot exceed balance; M-Pesa number validation; **no success shown when no provider is connected** (error "No money was moved"); success shown only when an injected service returns `confirmed`; success route empty without a confirmed payment; history filter.
 - `qa/shots.mjs`: 23 routes x 6 widths x 2 themes = **276 captures, 0 overflow, 0 targets < 44px**.
 - Not tested: any real M-Pesa/bank/card provider, sandbox or otherwise (none integrated); server-side validation, idempotency, receipts, webhooks, rate limiting.
+
+## Update — auth
+- `npm test`: **32/32** pass. New (11): welcome navigation; login never signs in without an auth service; login follows the role the *server* returns (driver → dashboard); register validates every field; register proceeds to OTP only when the service accepts; register stays put with no service; OTP needs 6 digits, accepts paste, advances to reset; OTP resend countdown; forgot-password validation + service call; reset-password length/match validation → login; splash → onboarding (first run) → welcome (afterwards).
+- `qa/shots.mjs`: 29 routes x 6 widths x 2 themes = **348 captures, 0 overflow**; 0 targets < 44px (checkbox inputs inside a ≥44px label row are treated as covered by the label).
+- Not tested: any real authentication, session security, OTP delivery, rate limiting/lockout, 2FA, biometrics, Google sign-in (none exist).

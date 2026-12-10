@@ -20,8 +20,8 @@ export const unavailablePaymentService: PaymentService = {
   },
 };
 
-/** Safaricom numbers: 07xx / 01xx / +2547xx / +2541xx. */
-export const isKenyanMobile = (s: string) => /^(?:\+?254|0)[17]\d{8}$/.test(s.replace(/[\s-]/g, ""));
+import { isKenyanMobile } from "../lib/validate";
+export { isKenyanMobile };
 export const MAX_DEPOSIT = 150_000;
 export function validateAmount(kind: PayKind, amount: number, balance: number): string | null {
   if (!Number.isInteger(amount) || amount < 1) return "Enter an amount of at least KES 1";
