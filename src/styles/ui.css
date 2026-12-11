@@ -398,3 +398,33 @@
 .place-card__del { color: var(--danger); }
 .scrim { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px; background: rgb(0 0 0 / 0.45); }
 .dialog { width: min(100%, 360px); border-radius: 24px; padding: 20px; }
+
+/* ---- Dedicated dark home (Figma frame 14) ---- */
+.home--dark { background: linear-gradient(180deg, #17513B 0%, #0E3A2B 45%, #0A281D 100%); }
+.home--dark .wordmark { color: #6FE3A1; }
+.home--dark .wordmark::after { color: #6FE3A1; }
+.home--dark .eyebrow { color: #B7D8C6; }
+.home--dark .hello { color: #fff; }
+.icon-btn--ring { background: transparent; box-shadow: none; border: 1.5px solid rgb(255 255 255 / 0.6); color: #fff; }
+.search--ring { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0 8px 0 18px; border-radius: 28px; background: #17503C; border: 1.5px solid #6FA98B; color: #fff; font-size: 16px; text-align: left; }
+.search--ring svg { color: #6FE3A1; }
+.search--ring > span:first-of-type { flex: 1; }
+.search--ring [role="link"] { color: #B7D8C6; }
+.home--dark__map { margin-top: 28px; }
+.home--dark__map .map { border-radius: 28px; filter: none; }
+.dark-saved { margin-top: 24px; padding: 18px 16px 16px; border-radius: 24px; background: transparent; border: 1.5px solid #4E8B6E; box-shadow: none; }
+.dark-saved h2 { font-size: 17px; font-weight: 700; color: #fff; margin: 0 0 12px 4px; }
+.dark-saved__item { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 4px; border: 0; background: none; color: #fff; font-size: 16px; font-weight: 600; }
+.dark-saved__item svg { color: #6FE3A1; flex: none; }
+/* dark-home refinements from frame comparison */
+:root[data-theme="dark"] .home--dark__map .map { filter: none; }
+.home--dark .eyebrow { margin-top: 25px !important; }
+.home--dark .search--ring { margin-top: 20px !important; }
+.home--dark__map { margin-top: 24px; }
+.dark-saved { margin-top: 25px; padding: 20px 16px 18px; background: #164A38; }
+.dark-saved h2 { margin-bottom: 14px; }
+.home--dark + .dock-wrap .dock { background: rgb(10 40 29 / 0.55); border: 1.5px solid #8DBBA3; box-shadow: none; }
+.home--dark + .dock-wrap .dock__indicator { background: #CFE3D6; }
+.home--dark + .dock-wrap .dock__item[aria-current="page"] { color: #0B3B2A; }
+.dark-saved { padding: 16px 16px 14px; }
+.dark-saved h2 { margin-bottom: 8px; }

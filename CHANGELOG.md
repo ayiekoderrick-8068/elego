@@ -47,3 +47,7 @@
 ## Unreleased — Saved places
 - `/places` (list), `/places/new`, `/places/:id/edit`: Home / Work / Other places with name + typed address, one Home and one Work max, 20 places max, edit, delete behind a confirmation dialog. Tapping a place starts a ride to it. Saved places also appear in destination search; Account -> "Saved places" (passengers).
 - Stored on this device only (`src/places/store.ts`, localStorage `elego.places.v1`), validated on load, and cleared on sign-out.
+
+## Unreleased — Dedicated dark home
+- `/home` in dark theme now renders the dark frame's own layout (Figma board frame 14): mint wordmark, outlined bell and search, large bright map, outlined "Saved places" card (Home/Work), light-mint active dock tab and gradient background. Light home is unchanged.
+- Home/Work shortcuts (both themes) now work: a saved address starts a ride to it; unset opens "Add a place".

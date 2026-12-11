@@ -53,3 +53,6 @@ Not tested: real devices, low-end Android performance, screen readers, keyboard/
 
 ## Saved places milestone
 - tsc clean, Vitest 85/85 (12 new: empty state, validation, add + persistence, single Home, edit, delete confirm/cancel, ride-to-place, destination search, corrupt/hostile storage, sign-out clears, account link role split, not-found). Sweep on /places, /places/new, /destination: 36 captures, 0 overflow, 0 targets under 44 px. Light/dark reviewed by eye.
+
+## Dark home milestone
+- tsc clean, Vitest 90/90 (5 new: dark layout, light unchanged, shortcut unset/set, light shortcut address). Sweep on /home (12 captures): 0 overflow, 0 targets under 44 px. Board-crop comparison: mean abs diff 14.9/255 (rough guide only).

@@ -17,7 +17,7 @@ Status: ✅ built and compared against the board crop · ◐ partial · ⬜ not 
 | 3 | Passenger home | 2:172 | `/home` | ✅ |
 | 4 | Choose ride | 2:281 | `/choose-ride` | ✅ |
 | 5 | Live tracking | 2:366 | `/ride/tracking` | ✅ sample data (no tracking service) |
-| 14 | Dark home | 8:454 | `/home` (dark theme) | ◐ theme tokens provisional, not compared |
+| 14 | Dark home | 8:454 | `/home` (dark theme) | ✔ dedicated layout, compared to board crop (diff 14.9) |
 | 19 | Destination search | see CSV | `/destination` | ✅ |
 | 20 | Confirm pickup | see CSV | `/pickup` | ✅ |
 | 21 | Schedule ride | see CSV | `/schedule` | ✅ (submit not connected) |

@@ -58,3 +58,8 @@
 - No Figma frames for saved places: layout follows the design system, not a visual comparison.
 - On-device only: places don't sync across devices or survive clearing site data; there is no account-level store. Addresses are free text with no geocoding, map pin or place search (no maps provider). localStorage is readable by anything running on the origin, so these are personal location data: if synced later, store them server-side with access control.
 - The delete confirmation uses the primary button style rather than a destructive (red) one.
+
+## Dark home
+- Compared against the board crop (not a 2x export): mean abs diff 43.7 -> 14.9 after tuning, mostly frame corners/status bar, gradient and map crop. Not pixel-perfect and not claimed to be.
+- Deviations: a schedule (clock) button is kept inside the search pill (reachable nowhere else; not in the frame); the dark frame has no "3 rides nearby" pill or recent destination, so they're omitted in dark only; the map image is the shared stand-in, cropped differently from the frame. Dock restyling (mint active tab) is scoped to this screen; other dark screens keep the provisional dock.
+- Dark tokens remain PROVISIONAL until the Figma MCP/exports are available.

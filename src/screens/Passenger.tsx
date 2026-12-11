@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useBooking, type PaymentMethod } from "../booking/BookingContext";
 import { useSavedPlaces } from "../places/store";
+import { useTheme } from "../theme/ThemeProvider";
 import {
   SAMPLE_DRIVER, SAMPLE_PLACES, SAMPLE_RECENT, SAMPLE_RIDES, SAMPLE_TRIP, SAMPLE_WALLET_BALANCE, kes,
 } from "../demo/sample";
@@ -15,10 +16,65 @@ const greeting = () => {
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 };
 
-/* 03 Passenger home */
+/** Home/Work shortcuts: use the saved address as the destination, or open "add place" when none is saved yet. */
+function useShortcuts() {
+  const nav = useNavigate();
+  const { update } = useBooking();
+  const saved = useSavedPlaces();
+  const find = (kind: "home" | "work") => saved.find((p) => p.kind === kind);
+  const go = (kind: "home" | "work") => {
+    const p = find(kind);
+    if (p) { update({ destination: p.address }); nav("/pickup"); } else nav("/places/new");
+  };
+  return { find, go };
+}
+
+/* 14 Dark home — dedicated dark layout (search, large map, saved-places card). Figma board frame 14. */
+function DarkHome() {
+  const nav = useNavigate();
+  const { find, go } = useShortcuts();
+  const sc = (kind: "home" | "work", icon: "home" | "briefcase", label: string) => {
+    const p = find(kind);
+    return (
+      <button className="dark-saved__item" aria-label={p ? `${label}: ${p.address}` : `Set ${label} address`} onClick={() => go(kind)}>
+        <Icon name={icon} size={22} /><span>{label}</span>
+      </button>
+    );
+  };
+  return (
+    <>
+      <main className="screen screen--with-dock home--dark">
+        <div className="header">
+          <div className="wordmark">elego</div>
+          <span className="grow" />
+          <button className="icon-btn icon-btn--ring" aria-label="Notifications" onClick={() => nav("/notifications")}><Icon name="bell" size={20} /></button>
+        </div>
+        <p className="eyebrow" style={{ marginTop: 21 }}>{greeting()}</p>
+        <h1 className="hello" style={{ marginTop: 8 }}>Where to?</h1>
+        <button className="search search--ring" style={{ marginTop: 15 }} onClick={() => nav("/destination")}>
+          <Icon name="search" size={22} /><span>Enter your destination</span>
+          <span role="link" aria-label="Schedule a ride" style={{ flex: "none", display: "grid", placeItems: "center", minWidth: 44, minHeight: 44 }}
+            onClick={(e) => { e.stopPropagation(); nav("/schedule"); }}><Icon name="clock" size={22} /></span>
+        </button>
+        <div className="home--dark__map"><MapView cars height={285} /></div>
+        <section className="dark-saved" aria-label="Saved places">
+          <h2>Saved places</h2>
+          <div className="pair">{sc("home", "home", "Home")}{sc("work", "briefcase", "Work")}</div>
+        </section>
+      </main>
+      <Dock />
+    </>
+  );
+}
+
+/* 03 Passenger home (light) / 14 Dark home */
 export function PassengerHome() {
   const nav = useNavigate();
   const { update } = useBooking();
+  const { theme } = useTheme();
+  const { find, go } = useShortcuts();
+  if (theme === "dark") return <DarkHome />;
+  const sub = (kind: "home" | "work") => find(kind)?.address ?? "Set address";
   return (
     <>
       <main className="screen screen--with-dock">
@@ -36,8 +92,8 @@ export function PassengerHome() {
         </button>
         <h2 className="section" style={{ margin: "26px 0 12px" }}>Saved places</h2>
         <div className="pair">
-          <button className="saved"><Icon name="home" size={22} /><span className="row__main" style={{ display: "flex", flexDirection: "column" }}><span className="row__title">Home</span><span className="row__sub">Set address</span></span></button>
-          <button className="saved"><Icon name="briefcase" size={22} /><span className="row__main" style={{ display: "flex", flexDirection: "column" }}><span className="row__title">Work</span><span className="row__sub">Set address</span></span></button>
+          <button className="saved" onClick={() => go("home")}><Icon name="home" size={22} /><span className="row__main" style={{ display: "flex", flexDirection: "column" }}><span className="row__title">Home</span><span className="row__sub">{sub("home")}</span></span></button>
+          <button className="saved" onClick={() => go("work")}><Icon name="briefcase" size={22} /><span className="row__main" style={{ display: "flex", flexDirection: "column" }}><span className="row__title">Work</span><span className="row__sub">{sub("work")}</span></span></button>
         </div>
         <div style={{ margin: "24px 0 19px" }}>
           <MapView cars height={212}>

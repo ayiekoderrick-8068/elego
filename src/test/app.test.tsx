@@ -695,3 +695,40 @@ describe("saved places", () => {
     expect(screen.getByText("Place not found")).toBeInTheDocument();
   });
 });
+
+describe("dark home & home shortcuts", () => {
+  it("uses the dedicated dark layout in dark theme", () => {
+    localStorage.setItem("elego.theme", "dark");
+    mount("/home", "passenger");
+    expect(screen.getByRole("region", { name: "Saved places" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Map preview" })).toBeInTheDocument();
+    expect(screen.queryByText("Recent destination")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Enter your destination" })).toBeInTheDocument();
+  });
+  it("keeps the light layout (recent destination) in light theme", () => {
+    localStorage.setItem("elego.theme", "light");
+    mount("/home", "passenger");
+    expect(screen.getByText("Recent destination")).toBeInTheDocument();
+  });
+  it("dark Home shortcut opens 'add place' when unset", () => {
+    localStorage.setItem("elego.theme", "dark");
+    mount("/home", "passenger");
+    fireEvent.click(screen.getByRole("button", { name: "Set Home address" }));
+    expect(screen.getByRole("heading", { name: "New place" })).toBeInTheDocument();
+  });
+  it("dark Work shortcut starts a ride to the saved address", () => {
+    localStorage.setItem("elego.theme", "dark");
+    localStorage.setItem("elego.places.v1", JSON.stringify([{ id: "w", kind: "work", name: "Work", address: "Westlands Road" }]));
+    places._reset();
+    mount("/home", "passenger");
+    fireEvent.click(screen.getByRole("button", { name: "Work: Westlands Road" }));
+    expect(screen.getByRole("heading", { name: "Confirm pickup" })).toBeInTheDocument();
+  });
+  it("light home shortcuts show the saved address", () => {
+    localStorage.setItem("elego.theme", "light");
+    localStorage.setItem("elego.places.v1", JSON.stringify([{ id: "h", kind: "home", name: "Home", address: "Lavington" }]));
+    places._reset();
+    mount("/home", "passenger");
+    expect(screen.getByText("Lavington")).toBeInTheDocument();
+  });
+});
