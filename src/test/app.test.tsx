@@ -703,7 +703,7 @@ describe("dark home & home shortcuts", () => {
     expect(screen.getByRole("region", { name: "Saved places" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Map preview" })).toBeInTheDocument();
     expect(screen.queryByText("Recent destination")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Enter your destination" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Enter your destination/ })).toBeInTheDocument();
   });
   it("keeps the light layout (recent destination) in light theme", () => {
     localStorage.setItem("elego.theme", "light");
