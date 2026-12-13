@@ -93,3 +93,9 @@
 - New `/driver/ratings` (driver-gated, UI only): average rating, star display and rating count, a 5-to-1 star distribution, and recent reviews (stars, rider first name, when, optional comment) with a filter (All / 5 stars / 4 stars / 3 or less). The filter lives in the URL and invalid values are ignored; empty state offers "Show all reviews".
 - Reached from a new "Ratings & reviews" row in the driver Account menu (not shown to passengers). Added a `star` icon.
 - The average (4.8) and count (136) are computed from the sample distribution, not hard-coded. Read-only: replying to or reporting a review is not offered and the screen says so. All data is labelled sample data. No Figma frame; not visually compared.
+
+## Driver vehicle details
+- New `/driver/vehicle` (driver-gated, UI only): vehicle summary (type, plate, colour, seats), a details card, and a documents list (registration, insurance, inspection) with Valid / Expiring soon (30 days or fewer) / Expired chips and relative expiry text, plus an "N documents need attention" line. Read-only: no editing or upload; "Contact support to update vehicle details" links to Help.
+- Reached from a new "Vehicle details" row in the driver Account menu (not shown to passengers). The sample plate matches the sample driver's vehicle.
+- The screen states that statuses are not an official compliance check and that records aren't connected. Sample data; no Figma frame; not visually compared.
+- Dock fix: `/driver/ratings` and `/driver/vehicle` now highlight Account, and `/payout-history` (and its detail) highlights Wallet. Previously ratings highlighted Home and payout history highlighted nothing. Covered by new tests.

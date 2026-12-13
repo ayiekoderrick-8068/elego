@@ -1,6 +1,7 @@
 import { render, screen, fireEvent, act, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { SAMPLE_DRIVER_TRIPS, SAMPLE_EARNINGS_DAYS, SAMPLE_WEEK } from "../demo/sample";
+import { SAMPLE_DRIVER, SAMPLE_DRIVER_TRIPS, SAMPLE_EARNINGS_DAYS, SAMPLE_VEHICLE, SAMPLE_WEEK } from "../demo/sample";
+import { docState } from "../screens/Vehicle";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import { BookingProvider } from "../booking/BookingContext";
@@ -707,6 +708,59 @@ describe("driver ratings & reviews", () => {
     a.unmount();
     mount("/account", "passenger");
     expect(screen.queryByRole("button", { name: /Ratings & reviews/ })).not.toBeInTheDocument();
+  });
+});
+
+describe("driver dock highlighting", () => {
+  it.each([
+    ["/driver/ratings", "Account"],
+    ["/driver/vehicle", "Account"],
+    ["/payout-history", "Wallet"],
+    ["/payout-history/p1", "Wallet"],
+    ["/driver/earnings/thu", "Wallet"],
+    ["/driver/trips/dt-1", "Activity"],
+    ["/driver", "Home"],
+  ])("%s highlights %s", (path, tab) => {
+    mount(path, "driver");
+    expect(screen.getByRole("link", { name: new RegExp(`^${tab}`) })).toHaveAttribute("aria-current", "page");
+  });
+});
+
+describe("driver vehicle details", () => {
+  it("is denied to passengers", () => {
+    mount("/driver/vehicle", "passenger");
+    expect(screen.getByText("Driver access required")).toBeInTheDocument();
+  });
+  it("shows the vehicle and flags documents by expiry", () => {
+    mount("/driver/vehicle", "driver");
+    expect(screen.getByRole("heading", { name: "Your vehicle" })).toBeInTheDocument();
+    expect(screen.getAllByText(/KDM 234A/).length).toBeGreaterThan(0);
+    expect(screen.getByRole("listitem", { name: "Vehicle registration, Valid, Expires in 310 days" })).toBeInTheDocument();
+    expect(screen.getByRole("listitem", { name: "Inspection certificate, Expiring soon, Expires in 12 days" })).toBeInTheDocument();
+    expect(screen.getByText(/1 document needs attention: Inspection certificate/)).toBeInTheDocument();
+    expect(screen.getByText(/not an official compliance check/)).toBeInTheDocument();
+  });
+  it("classifies expiry states at the boundaries", () => {
+    expect(docState(-1)).toBe("expired");
+    expect(docState(0)).toBe("soon");
+    expect(docState(30)).toBe("soon");
+    expect(docState(31)).toBe("valid");
+  });
+  it("offers support, not editing", () => {
+    mount("/driver/vehicle", "driver");
+    expect(screen.getByRole("link", { name: /Contact support/ })).toHaveAttribute("href", "/help");
+    expect(screen.queryByRole("button", { name: /Edit|Save|Upload/ })).not.toBeInTheDocument();
+  });
+  it("is reachable from the driver account and not offered to passengers", () => {
+    const a = mount("/account", "driver");
+    fireEvent.click(screen.getByRole("button", { name: /Vehicle details/ }));
+    expect(screen.getByRole("heading", { name: "Your vehicle" })).toBeInTheDocument();
+    a.unmount();
+    mount("/account", "passenger");
+    expect(screen.queryByRole("button", { name: /Vehicle details/ })).not.toBeInTheDocument();
+  });
+  it("the sample plate matches the sample driver's vehicle", () => {
+    expect(SAMPLE_DRIVER.vehicle).toContain(SAMPLE_VEHICLE.plate);
   });
 });
 

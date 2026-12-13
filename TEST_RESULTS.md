@@ -29,3 +29,7 @@
 ## Driver ratings and reviews
 - Vitest: 120 passed (120), tsc clean (3 repeat runs all 120/120). New tests: passenger denial, derived average/count/distribution, review list and filters including no-comment reviews, invalid URL value, account entry for drivers only.
 - qa/shots.mjs on ratings (default and filtered) and account: 36 captures, no overflow, no touch targets under 44px. Light and dark checked by eye at 390px.
+
+## Driver vehicle details
+- Vitest: 133 passed (133), tsc clean. New tests: passenger denial, vehicle and document states, expiry boundaries (-1, 0, 30, 31), no edit controls, account entry for drivers only, plate consistency, and dock highlighting for seven driver routes.
+- qa/shots.mjs on vehicle and account: 24 captures, no overflow, no touch targets under 44px. Light and dark checked by eye at 390px.

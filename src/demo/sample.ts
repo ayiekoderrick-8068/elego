@@ -132,6 +132,15 @@ export const SAMPLE_REVIEWS: SampleReview[] = [
   { id: "r8", stars: 2, rider: "Kevin", when: "20 days ago", comment: "Pickup took longer than expected." },
 ];
 
+/* ---- Driver vehicle sample data (DEMO ONLY — no vehicle/compliance service). Plate matches SAMPLE_DRIVER. ---- */
+export const SAMPLE_VEHICLE = { type: "Electric", plate: "KDM 234A", colour: "White", seats: 4 };
+export interface SampleVehicleDoc { id: string; name: string; /** Days until expiry, relative to now; negative = already expired. */ daysLeft: number }
+export const SAMPLE_VEHICLE_DOCS: SampleVehicleDoc[] = [
+  { id: "reg", name: "Vehicle registration", daysLeft: 310 },
+  { id: "ins", name: "Insurance", daysLeft: 45 },
+  { id: "insp", name: "Inspection certificate", daysLeft: 12 },
+];
+
 /* ---- Driver payout sample data (DEMO ONLY — no payouts service exists) ---- */
 export interface SamplePayout { id: string; day: "This week" | "Earlier"; when: string; method: string; amount: number; status: "paid" | "pending" | "failed"; ref: string; requested: string; settled?: string; reason?: string }
 export const SAMPLE_PAYOUTS: SamplePayout[] = [

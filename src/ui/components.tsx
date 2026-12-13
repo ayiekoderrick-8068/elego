@@ -85,8 +85,8 @@ export const PASSENGER_TABS: DockTab[] = [
 export const DRIVER_TABS: DockTab[] = [
   { to: "/driver", label: "Home", icon: "home" },
   { to: "/driver/trips", label: "Activity", icon: "activity" },
-  { to: "/driver/earnings", label: "Wallet", icon: "wallet" },
-  { to: "/account", label: "Account", icon: "account" },
+  { to: "/driver/earnings", label: "Wallet", icon: "wallet", match: ["/payout-history"] },
+  { to: "/account", label: "Account", icon: "account", match: ["/driver/ratings", "/driver/vehicle"] },
 ];
 /** Index of the tab whose path (or match prefix) is the longest prefix of the current path. */
 export function activeTab(tabs: DockTab[], pathname: string) {

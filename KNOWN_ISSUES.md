@@ -13,5 +13,7 @@
 - Driver trip detail is sample data (no trips service). No route map, fees, tips, rider rating, cancellation reason/who cancelled, or receipt export. Not compared with any Figma frame. (This resolves the earlier "rows are not tappable" note for driver trip history.)
 
 - Driver ratings are sample data (no ratings service). The distribution covers all ratings but the list shows only 8 recent sample reviews, so the filter only filters those. No reply/report, no period filter, no per-trip link. Not compared with any Figma frame.
-- On `/driver/ratings` and other `/driver/...` sub-screens without their own tab, the dock highlights "Home" (longest-prefix match on `/driver`). It should highlight Account for ratings. Not fixed yet.
+- (Fixed) The dock used to highlight Home on `/driver/ratings`; ratings and vehicle now highlight Account and payout history highlights Wallet.
 - A `ReferenceError: window is not defined` teardown message appeared once in one test run (all tests still passed) and did not reproduce in 3 further runs. Not investigated further.
+
+- Driver vehicle details are sample data (no vehicle or compliance service). Document expiry is relative to "now" (days left), not real dates; nothing can be edited, uploaded or verified, and there is no vehicle photo, make/model, or battery/range info. Not compared with any Figma frame.

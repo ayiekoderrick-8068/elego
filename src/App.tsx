@@ -3,6 +3,7 @@ import { ForgotPassword, Login, Onboarding, Register, ResetPassword, VerifyOtp, 
 import { Account } from "./screens/Account";
 import { Activity, Receipt } from "./screens/Activity";
 import { DriverRatings } from "./screens/Ratings";
+import { DriverVehicle } from "./screens/Vehicle";
 import { DriverTripDetail, DriverTrips } from "./screens/DriverTrips";
 import { PayoutDetail, PayoutHistory } from "./screens/Payouts";
 import { Messages } from "./screens/Messages";
@@ -65,6 +66,7 @@ export default function App() {
         <Route path="/driver/pickup" element={<RequireRole role="driver"><DriverPickup /></RequireRole>} />
         <Route path="/driver/active" element={<RequireRole role="driver"><DriverActiveRide /></RequireRole>} />
         <Route path="/driver/earnings" element={<RequireRole role="driver"><DriverEarnings /></RequireRole>} />
+        <Route path="/driver/vehicle" element={<RequireRole role="driver"><DriverVehicle /></RequireRole>} />
         <Route path="/driver/ratings" element={<RequireRole role="driver"><DriverRatings /></RequireRole>} />
         <Route path="/driver/trips" element={<RequireRole role="driver"><DriverTrips /></RequireRole>} />
         <Route path="/driver/trips/:id" element={<RequireRole role="driver"><DriverTripDetail /></RequireRole>} />
