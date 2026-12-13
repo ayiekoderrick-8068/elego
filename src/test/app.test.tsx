@@ -1,6 +1,6 @@
 import { render, screen, fireEvent, act, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { SAMPLE_EARNINGS_DAYS, SAMPLE_WEEK } from "../demo/sample";
+import { SAMPLE_DRIVER_TRIPS, SAMPLE_EARNINGS_DAYS, SAMPLE_WEEK } from "../demo/sample";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import { BookingProvider } from "../booking/BookingContext";
@@ -610,16 +610,16 @@ describe("driver trip history", () => {
   it("lists driver trips with earnings that match today's total", () => {
     mount("/driver/trips", "driver");
     expect(screen.getByRole("heading", { name: "Your trips" })).toBeInTheDocument();
-    expect(screen.getAllByRole("group", { name: / to .*, (completed|cancelled)$/ })).toHaveLength(12);
+    expect(screen.getAllByRole("link", { name: / to .*, (completed|cancelled)$/ })).toHaveLength(12);
     fireEvent.click(screen.getByRole("button", { name: "Today" }));
-    expect(screen.getAllByRole("group", { name: / to .*, completed$/ })).toHaveLength(5);
+    expect(screen.getAllByRole("link", { name: / to .*, completed$/ })).toHaveLength(5);
     expect(screen.getByText("KES 2,450")).toBeInTheDocument();
     expect(screen.getByText("5 completed trips · sample data")).toBeInTheDocument();
   });
   it("filters by status and shows a cancelled chip without an amount", () => {
     mount("/driver/trips", "driver");
     fireEvent.click(screen.getByRole("button", { name: "Cancelled" }));
-    expect(screen.getAllByRole("group", { name: /cancelled$/ })).toHaveLength(2);
+    expect(screen.getAllByRole("link", { name: /cancelled$/ })).toHaveLength(2);
     expect(screen.getAllByText("Cancelled").length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("KES 0")).toBeInTheDocument();
     expect(screen.getByText("0 completed trips · sample data")).toBeInTheDocument();
@@ -628,11 +628,11 @@ describe("driver trip history", () => {
     mount("/driver/trips?status=cancelled&period=1", "driver");
     expect(screen.getByText("No trips match")).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("button", { name: "Clear filters" })[0]);
-    expect(screen.getAllByRole("group", { name: / to / })).toHaveLength(12);
+    expect(screen.getAllByRole("link", { name: / to / })).toHaveLength(12);
   });
   it("ignores invalid filter values in the URL", () => {
     mount("/driver/trips?status=<script>&period=bogus", "driver");
-    expect(screen.getAllByRole("group", { name: / to / })).toHaveLength(12);
+    expect(screen.getAllByRole("link", { name: / to / })).toHaveLength(12);
   });
   it("driver Activity tab opens it, and /activity redirects drivers here", () => {
     mount("/activity", "driver");
@@ -642,6 +642,34 @@ describe("driver trip history", () => {
   it("passengers still get the passenger activity screen", () => {
     mount("/activity", "passenger");
     expect(screen.getByRole("heading", { name: "Activity" })).toBeInTheDocument();
+  });
+  it("opens a trip's detail from the list", () => {
+    mount("/driver/trips", "driver");
+    fireEvent.click(screen.getByRole("link", { name: "Sarit Centre to Nairobi CBD, completed" }));
+    expect(screen.getByRole("heading", { name: "Trip" })).toBeInTheDocument();
+    expect(screen.getByText("KES 560")).toBeInTheDocument();
+    expect(screen.getByText("Brian")).toBeInTheDocument();
+    expect(screen.getByText("8.8 km")).toBeInTheDocument();
+    expect(screen.getByText("SAMPLE-DT-2")).toBeInTheDocument();
+    expect(screen.getByText(/Riders are shown by first name only/)).toBeInTheDocument();
+  });
+  it("cancelled trip detail shows no earnings, distance or time", () => {
+    mount("/driver/trips/dt-7", "driver");
+    expect(screen.getByText("None")).toBeInTheDocument();
+    expect(screen.getByText(/no earnings or distance/)).toBeInTheDocument();
+    expect(screen.queryByText("Distance")).not.toBeInTheDocument();
+    expect(screen.queryByText("Trip time")).not.toBeInTheDocument();
+  });
+  it("trip detail is denied to passengers and unknown ids show not-found", () => {
+    const a = mount("/driver/trips/dt-1", "passenger");
+    expect(screen.getByText("Driver access required")).toBeInTheDocument();
+    a.unmount();
+    mount("/driver/trips/nope", "driver");
+    expect(screen.getByText("Trip not found")).toBeInTheDocument();
+  });
+  it("sample trip ids are well-formed and unique (the detail route depends on them)", () => {
+    for (const tr of SAMPLE_DRIVER_TRIPS) expect(tr.id).toMatch(/^dt-\d+$/);
+    expect(new Set(SAMPLE_DRIVER_TRIPS.map((tr) => tr.id)).size).toBe(SAMPLE_DRIVER_TRIPS.length);
   });
 });
 

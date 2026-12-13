@@ -1,6 +1,7 @@
-import { useSearchParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { SAMPLE_DRIVER_TRIPS, kes, type SampleDriverTrip } from "../demo/sample";
-import { Button, Dock, DRIVER_TABS, EmptyState, Header, HeroCard } from "../ui/components";
+import { Button, Dock, DRIVER_TABS, EmptyState, GlassCard, Header, HeroCard } from "../ui/components";
+import { KeyValueCard } from "../ui/ride";
 import { Icon } from "../ui/Icon";
 
 type Status = "all" | SampleDriverTrip["status"];
@@ -51,14 +52,15 @@ export function DriverTrips() {
             <h2 className="day">{d}</h2>
             <div className="stack" style={{ gap: 11 }}>
               {list.filter((t) => t.day === d).map((t) => (
-                <div key={t.id} className="txrow trip" role="group" aria-label={`${t.pickup} to ${t.dropoff}, ${t.status}`}>
+                <Link key={t.id} to={`/driver/trips/${t.id}`} className="txrow trip" aria-label={`${t.pickup} to ${t.dropoff}, ${t.status}`}>
                   <span className="item__icon"><Icon name="car" size={20} /></span>
                   <span className="row__main">
                     <span className="row__title">{t.pickup} → {t.dropoff}</span>
                     <span className="row__sub">{t.when} · {t.rider}{t.status === "completed" ? ` · ${t.km} km` : ""}</span>
                   </span>
                   {t.status === "completed" ? <span className="txrow__amt">{kes(t.earned)}</span> : <span className="chip chip--muted">Cancelled</span>}
-                </div>
+                  <Icon name="chevron" size={18} />
+                </Link>
               ))}
             </div>
           </section>
@@ -69,6 +71,53 @@ export function DriverTrips() {
             {filtered && <Button variant="secondary" style={{ marginTop: 12 }} onClick={() => setParams({}, { replace: true })}>Clear filters</Button>}
           </>
         )}
+      </main>
+      <Dock tabs={DRIVER_TABS} />
+    </>
+  );
+}
+
+/* Driver trip detail. Sample trip (DEMO): no trips service exists. Shows only a rider's first name. Route is driver-gated (UI only). */
+export function DriverTripDetail() {
+  const { id } = useParams();
+  const nav = useNavigate();
+  const t = SAMPLE_DRIVER_TRIPS.find((x) => x.id === id);
+  if (!t) {
+    return (
+      <main className="screen">
+        <Header title="Trip" bell={false} />
+        <EmptyState title="Trip not found" body="We couldn't find that trip." />
+        <Button style={{ marginTop: 16 }} onClick={() => nav("/driver/trips", { replace: true })}>Back to trip history</Button>
+      </main>
+    );
+  }
+  const done = t.status === "completed";
+  return (
+    <>
+      <main className="screen screen--with-dock">
+        <Header title="Trip" bell={false} />
+        <div className="stack" style={{ marginTop: 20, gap: 16 }}>
+          <GlassCard className="">
+            <div className="row">
+              <div className="row__main">
+                <p className="row__sub">{done ? "You earned" : "Earnings"}</p>
+                <p className="screen__title" style={{ marginTop: 2 }}>{done ? kes(t.earned) : "None"}</p>
+              </div>
+              <span className={`chip ${done ? "chip--paid" : "chip--muted"}`}>{done ? "Completed" : "Cancelled"}</span>
+            </div>
+            <p className="row__sub" style={{ marginTop: 10 }}>{t.when}</p>
+          </GlassCard>
+          <KeyValueCard rows={[
+            ["Pickup", t.pickup],
+            ["Drop-off", t.dropoff],
+            ["Rider", t.rider],
+            ...(done ? ([["Distance", `${t.km} km`], ["Trip time", `${t.minutes} min`]] as [string, string][]) : []),
+            ["Reference", t.id.toUpperCase().replace("DT-", "SAMPLE-DT-")],
+          ]} />
+          {!done && <p className="note-text">This trip was cancelled, so there are no earnings or distance to show.</p>}
+          <p className="note-text">Riders are shown by first name only. Fees, tips and a route map aren't available yet, and this is a sample trip — trip records aren't connected.</p>
+          <p className="link-row"><Link to="/help">Contact support about this trip</Link></p>
+        </div>
       </main>
       <Dock tabs={DRIVER_TABS} />
     </>

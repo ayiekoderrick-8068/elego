@@ -83,3 +83,8 @@
 - New `/driver/trips` screen (driver-gated, UI only): earned total and completed count for the current view, status filter (All/Completed/Cancelled), period filter (Any time/Today/Last 7 days), trips grouped by day with pickup -> drop-off, time, rider first name, distance and earnings; cancelled trips show a "Cancelled" chip and no amount. Filters live in the URL and invalid values are ignored; empty state with Clear filters.
 - The driver dock's Activity tab now opens it, and `/activity` redirects drivers to it. Before, drivers saw passenger-style trips (with a driver name and vehicle) under Activity, which was wrong for them.
 - Sample data only (`SAMPLE_DRIVER_TRIPS`, 12 trips; today's completed trips sum to the dashboard's KES 2,450 / 5). Rider names are sample first names. No Figma frame; not visually compared.
+
+## Driver trip detail
+- New `/driver/trips/:id` (driver-gated, UI only): earnings and status, pickup, drop-off, rider (first name only), distance and trip time for completed trips, a sample reference (`SAMPLE-DT-n`), and a Contact support link to Help. Cancelled trips show "None" for earnings and omit distance/time, with a note. Unknown ids show "Trip not found".
+- Rows in driver trip history are now links to the detail (they were plain rows).
+- Sample data only. No route map, fees or tips, and no rider contact details (deliberately). No Figma frame; not visually compared.

@@ -21,3 +21,7 @@
 ## Driver trip history
 - Vitest: 111 passed (111), tsc clean. New tests: passenger denial, list and today's total, status/period filters, empty state and clear, invalid URL values, driver Activity tab and /activity redirect, passenger Activity unchanged.
 - qa/shots.mjs on three filter states: 24 captures after the final copy change, no overflow, no touch targets under 44px. Light and dark checked by eye at 390px.
+
+## Driver trip detail
+- Vitest: 115 passed (115), tsc clean. New tests: list-to-detail navigation with figures, cancelled detail (no earnings/distance/time), passenger denial, not-found, id well-formedness. Existing trip-history tests updated from group rows to link rows.
+- qa/shots.mjs on the list and three detail states: 48 captures, no overflow, no touch targets under 44px. Completed (light) and cancelled (dark) checked by eye at 390px.
