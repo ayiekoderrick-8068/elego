@@ -11,3 +11,7 @@
 - Driver trip history is sample data (no trips service). Rows are not tappable: there is no driver trip detail/receipt screen yet, no search, no fees/tips, and the "Earned" figure is the sum of listed trips only. Not compared with any Figma frame.
 
 - Driver trip detail is sample data (no trips service). No route map, fees, tips, rider rating, cancellation reason/who cancelled, or receipt export. Not compared with any Figma frame. (This resolves the earlier "rows are not tappable" note for driver trip history.)
+
+- Driver ratings are sample data (no ratings service). The distribution covers all ratings but the list shows only 8 recent sample reviews, so the filter only filters those. No reply/report, no period filter, no per-trip link. Not compared with any Figma frame.
+- On `/driver/ratings` and other `/driver/...` sub-screens without their own tab, the dock highlights "Home" (longest-prefix match on `/driver`). It should highlight Account for ratings. Not fixed yet.
+- A `ReferenceError: window is not defined` teardown message appeared once in one test run (all tests still passed) and did not reproduce in 3 further runs. Not investigated further.

@@ -673,6 +673,43 @@ describe("driver trip history", () => {
   });
 });
 
+describe("driver ratings & reviews", () => {
+  it("is denied to passengers", () => {
+    mount("/driver/ratings", "passenger");
+    expect(screen.getByText("Driver access required")).toBeInTheDocument();
+  });
+  it("derives the average and count from the distribution", () => {
+    mount("/driver/ratings", "driver");
+    expect(screen.getByRole("heading", { name: "Your rating" })).toBeInTheDocument();
+    expect(screen.getByText("4.8")).toBeInTheDocument(); // 647 / 136
+    expect(screen.getByText("136 ratings")).toBeInTheDocument();
+    expect(screen.getByRole("listitem", { name: "5 stars: 112 ratings" })).toBeInTheDocument();
+    expect(screen.getAllByRole("img", { name: "5 out of 5 stars" }).length).toBeGreaterThan(0);
+  });
+  it("lists reviews, filters them, and handles reviews without a comment", () => {
+    mount("/driver/ratings", "driver");
+    expect(screen.getAllByRole("article")).toHaveLength(8);
+    expect(screen.getAllByText("No comment left.")).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "3 or less" }));
+    expect(screen.getAllByRole("article")).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: "4 stars" }));
+    expect(screen.getAllByRole("article")).toHaveLength(2);
+    expect(screen.getByText("2 reviews")).toBeInTheDocument();
+  });
+  it("ignores an invalid filter value in the URL", () => {
+    mount("/driver/ratings?stars=<script>", "driver");
+    expect(screen.getAllByRole("article")).toHaveLength(8);
+  });
+  it("is reachable from the driver account and not offered to passengers", () => {
+    const a = mount("/account", "driver");
+    fireEvent.click(screen.getByRole("button", { name: /Ratings & reviews/ }));
+    expect(screen.getByRole("heading", { name: "Your rating" })).toBeInTheDocument();
+    a.unmount();
+    mount("/account", "passenger");
+    expect(screen.queryByRole("button", { name: /Ratings & reviews/ })).not.toBeInTheDocument();
+  });
+});
+
 describe("messages", () => {
   const mountMsg = (svc?: MessageService, role: Role | null = "passenger") =>
     render(

@@ -117,6 +117,21 @@ export const SAMPLE_DRIVER_TRIPS: SampleDriverTrip[] = [
   { id: "dt-12", daysAgo: 28, day: "Earlier", when: "28 days ago · 08:40", pickup: "Lavington", dropoff: "Nairobi CBD", status: "completed", earned: 700, km: 10.3, minutes: 27, rider: "Lucy" },
 ];
 
+/* ---- Driver ratings & reviews sample data (DEMO ONLY — no ratings service). The average is derived from the distribution. ---- */
+/** Rating counts for 5, 4, 3, 2, 1 stars (sample). */
+export const SAMPLE_RATING_COUNTS: Record<1 | 2 | 3 | 4 | 5, number> = { 5: 112, 4: 18, 3: 4, 2: 1, 1: 1 };
+export interface SampleReview { id: string; stars: 1 | 2 | 3 | 4 | 5; rider: string; when: string; comment?: string }
+export const SAMPLE_REVIEWS: SampleReview[] = [
+  { id: "r1", stars: 5, rider: "Amina", when: "Today", comment: "Smooth, quiet ride and right on time." },
+  { id: "r2", stars: 5, rider: "Brian", when: "Today" },
+  { id: "r3", stars: 4, rider: "Cynthia", when: "Yesterday", comment: "Good driver. Took a slightly longer route." },
+  { id: "r4", stars: 5, rider: "Faith", when: "Yesterday", comment: "Very polite and the car was spotless." },
+  { id: "r5", stars: 3, rider: "Hilda", when: "4 days ago", comment: "Arrived a few minutes late." },
+  { id: "r6", stars: 5, rider: "Ian", when: "5 days ago" },
+  { id: "r7", stars: 4, rider: "Joy", when: "9 days ago", comment: "Comfortable ride." },
+  { id: "r8", stars: 2, rider: "Kevin", when: "20 days ago", comment: "Pickup took longer than expected." },
+];
+
 /* ---- Driver payout sample data (DEMO ONLY — no payouts service exists) ---- */
 export interface SamplePayout { id: string; day: "This week" | "Earlier"; when: string; method: string; amount: number; status: "paid" | "pending" | "failed"; ref: string; requested: string; settled?: string; reason?: string }
 export const SAMPLE_PAYOUTS: SamplePayout[] = [

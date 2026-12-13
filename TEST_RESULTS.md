@@ -25,3 +25,7 @@
 ## Driver trip detail
 - Vitest: 115 passed (115), tsc clean. New tests: list-to-detail navigation with figures, cancelled detail (no earnings/distance/time), passenger denial, not-found, id well-formedness. Existing trip-history tests updated from group rows to link rows.
 - qa/shots.mjs on the list and three detail states: 48 captures, no overflow, no touch targets under 44px. Completed (light) and cancelled (dark) checked by eye at 390px.
+
+## Driver ratings and reviews
+- Vitest: 120 passed (120), tsc clean (3 repeat runs all 120/120). New tests: passenger denial, derived average/count/distribution, review list and filters including no-comment reviews, invalid URL value, account entry for drivers only.
+- qa/shots.mjs on ratings (default and filtered) and account: 36 captures, no overflow, no touch targets under 44px. Light and dark checked by eye at 390px.

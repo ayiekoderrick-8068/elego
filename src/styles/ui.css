@@ -451,3 +451,15 @@ a.txrow > svg:last-child { color: var(--text-2); flex: none; }
 .steps__item--failed .steps__dot { border-color: var(--danger); background: var(--danger); }
 .steps__item--failed .row__title { color: var(--danger); }
 .steps__item--todo .row__title { color: var(--text-2); }
+
+/* ---- Driver ratings & reviews ---- */
+.rstars { display: inline-flex; gap: 2px; }
+.rsum { display: flex; gap: 18px; align-items: center; padding: 18px; border-radius: 24px; }
+.rsum__avg { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: none; min-width: 96px; }
+.rsum__avg strong { font-size: 40px; line-height: 1; font-weight: 800; }
+.rsum__dist { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.rdist { display: grid; grid-template-columns: 12px 1fr 28px; align-items: center; gap: 8px; font-size: 12px; color: var(--text-2); }
+.rdist__track { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.rdist__track > span { display: block; height: 100%; border-radius: 4px; background: var(--accent-strong); }
+.rdist__n { text-align: right; }
+.review { padding: 14px 16px; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); }

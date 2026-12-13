@@ -88,3 +88,8 @@
 - New `/driver/trips/:id` (driver-gated, UI only): earnings and status, pickup, drop-off, rider (first name only), distance and trip time for completed trips, a sample reference (`SAMPLE-DT-n`), and a Contact support link to Help. Cancelled trips show "None" for earnings and omit distance/time, with a note. Unknown ids show "Trip not found".
 - Rows in driver trip history are now links to the detail (they were plain rows).
 - Sample data only. No route map, fees or tips, and no rider contact details (deliberately). No Figma frame; not visually compared.
+
+## Driver ratings and reviews
+- New `/driver/ratings` (driver-gated, UI only): average rating, star display and rating count, a 5-to-1 star distribution, and recent reviews (stars, rider first name, when, optional comment) with a filter (All / 5 stars / 4 stars / 3 or less). The filter lives in the URL and invalid values are ignored; empty state offers "Show all reviews".
+- Reached from a new "Ratings & reviews" row in the driver Account menu (not shown to passengers). Added a `star` icon.
+- The average (4.8) and count (136) are computed from the sample distribution, not hard-coded. Read-only: replying to or reporting a review is not offered and the screen says so. All data is labelled sample data. No Figma frame; not visually compared.
