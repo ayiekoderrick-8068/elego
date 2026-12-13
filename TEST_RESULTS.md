@@ -13,3 +13,7 @@
 ## Driver payout detail
 - Vitest: 98 passed (98), tsc clean. New tests cover opening a detail from the list, passenger denial, pending (no completed claim, current step), failed (reason, support link, withdraw), copy reference, and not-found.
 - qa/shots.mjs on the list plus three detail states: 48 captures, no overflow, no touch targets under 44px. Light pending and dark failed checked by eye at 390px.
+
+## Driver earnings detail
+- Vitest: 104 passed (104), tsc clean. New tests: breakdown links, day figures and best-day note, passenger denial, previous/next navigation and edges, not-found, and chart/total consistency.
+- qa/shots.mjs on the list plus Thu/Mon/Sun/unknown day: 60 captures, no overflow, no touch targets under 44px. Thursday (light) and the list (dark) checked by eye at 390px.

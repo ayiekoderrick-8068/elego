@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { SAMPLE_DRIVER_TODAY, SAMPLE_REQUEST as R, SAMPLE_WEEK, kes } from "../demo/sample";
-import { BottomSheet, Button, DRIVER_TABS, Dock, Header, HeroCard, Switch } from "../ui/components";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { SAMPLE_DRIVER_TODAY, SAMPLE_REQUEST as R, SAMPLE_EARNINGS_DAYS, SAMPLE_WEEK, kes } from "../demo/sample";
+import { BottomSheet, Button, DRIVER_TABS, Dock, EmptyState, Header, HeroCard, Switch } from "../ui/components";
 import { Icon } from "../ui/Icon";
 import { KeyValueCard, MapView } from "../ui/ride";
 import { useToast } from "../ui/Toast";
@@ -144,12 +144,71 @@ export function DriverEarnings() {
             </div>
           ))}
         </div>
+        <h2 className="section" style={{ fontSize: 15, margin: "26px 0 12px" }}>Daily breakdown</h2>
+        <div className="stack" style={{ gap: 11 }}>
+          {SAMPLE_EARNINGS_DAYS.map((d) => (
+            <Link key={d.slug} to={`/driver/earnings/${d.slug}`} className="item item--compact" aria-label={`${d.label}, ${kes(d.amount)}, ${d.rides} rides`}>
+              <span className="row__main"><span className="row__title">{d.label}</span><span className="row__sub">{d.rides} rides</span></span>
+              <strong>{kes(d.amount)}</strong>
+              <Icon name="chevron" size={18} />
+            </Link>
+          ))}
+        </div>
         <Link to="/payout-history" className="item item--compact" style={{ marginTop: 26 }}>
           <span className="item__icon item__icon--plain"><Icon name="wallet" size={20} /></span>
           <span className="row__main"><span className="row__title">Payout history</span><span className="row__sub">Review settlements</span></span>
           <Icon name="chevron" size={18} />
         </Link>
         <div style={{ marginTop: 34 }}><Button onClick={() => nav("/wallet/withdraw")}>Withdraw earnings</Button></div>
+      </main>
+      <Dock tabs={DRIVER_TABS} />
+    </>
+  );
+}
+
+/* Driver earnings detail for one day of the week. Sample data (DEMO): no earnings service exists. Route is driver-gated (UI only). */
+export function DriverEarningsDay() {
+  const { day } = useParams();
+  const nav = useNavigate();
+  const i = SAMPLE_EARNINGS_DAYS.findIndex((d) => d.slug === day);
+  if (i < 0) {
+    return (
+      <main className="screen">
+        <Header title="Earnings" bell={false} />
+        <EmptyState title="Day not found" body="We couldn't find earnings for that day." />
+        <Button style={{ marginTop: 16 }} onClick={() => nav("/driver/earnings", { replace: true })}>Back to earnings</Button>
+      </main>
+    );
+  }
+  const d = SAMPLE_EARNINGS_DAYS[i];
+  const avgDay = SAMPLE_WEEK.total / SAMPLE_EARNINGS_DAYS.length;
+  const diff = Math.round(d.amount - avgDay);
+  const best = d.amount === Math.max(...SAMPLE_EARNINGS_DAYS.map((x) => x.amount));
+  const prev = SAMPLE_EARNINGS_DAYS[i - 1];
+  const next = SAMPLE_EARNINGS_DAYS[i + 1];
+  return (
+    <>
+      <main className="screen screen--with-dock">
+        <Header title={d.label} bell={false} />
+        <div style={{ marginTop: 20 }}>
+          <HeroCard flat label={`${d.label}'s earnings`} amount={kes(d.amount)} sub={`${d.rides} completed rides · sample data`} />
+        </div>
+        <div style={{ marginTop: 20 }}>
+          <KeyValueCard rows={[
+            ["Completed rides", String(d.rides)],
+            ["Average per ride", kes(Math.round(d.amount / d.rides))],
+            ["Share of this week", `${Math.round((d.amount / SAMPLE_WEEK.total) * 100)}%`],
+            ["Versus daily average", `${diff >= 0 ? "+" : "−"}${kes(Math.abs(diff))}`],
+            ["Week total", kes(SAMPLE_WEEK.total)],
+          ]} />
+        </div>
+        {best && <p className="note-text" style={{ marginTop: 14 }}>Your best day this week.</p>}
+        <p className="note-text" style={{ marginTop: 14 }}>Fees, commission and tips aren't broken out yet, and these are sample figures — earnings records aren't connected.</p>
+        <nav className="sheet__actions" aria-label="Other days" style={{ marginTop: 22 }}>
+          {prev ? <Button variant="secondary" onClick={() => nav(`/driver/earnings/${prev.slug}`, { replace: true })}>‹ {prev.label}</Button> : <span />}
+          {next ? <Button variant="secondary" onClick={() => nav(`/driver/earnings/${next.slug}`, { replace: true })}>{next.label} ›</Button> : <span />}
+        </nav>
+        <p className="link-row" style={{ marginTop: 18 }}><Link to="/payout-history">Payout history</Link></p>
       </main>
       <Dock tabs={DRIVER_TABS} />
     </>

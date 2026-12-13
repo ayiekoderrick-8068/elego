@@ -14,7 +14,7 @@ import {
 import { LaunchOverlay, LaunchRedirect } from "./splash/Launch";
 import { RequireRole } from "./auth/AuthContext";
 import { ConfirmTransaction, Deposit, PaymentHistory, PaymentSuccess, WalletHome, Withdraw } from "./screens/Wallet";
-import { DriverActiveRide, DriverDashboard, DriverEarnings, DriverPickup, DriverRequest } from "./screens/Driver";
+import { DriverActiveRide, DriverDashboard, DriverEarnings, DriverEarningsDay, DriverPickup, DriverRequest } from "./screens/Driver";
 
 export default function App() {
   return (
@@ -63,6 +63,7 @@ export default function App() {
         <Route path="/driver/pickup" element={<RequireRole role="driver"><DriverPickup /></RequireRole>} />
         <Route path="/driver/active" element={<RequireRole role="driver"><DriverActiveRide /></RequireRole>} />
         <Route path="/driver/earnings" element={<RequireRole role="driver"><DriverEarnings /></RequireRole>} />
+        <Route path="/driver/earnings/:day" element={<RequireRole role="driver"><DriverEarningsDay /></RequireRole>} />
         <Route path="/payout-history" element={<RequireRole role="driver"><PayoutHistory /></RequireRole>} />
         <Route path="/payout-history/:id" element={<RequireRole role="driver"><PayoutDetail /></RequireRole>} />
         <Route path="*" element={<Navigate to="/" replace />} />

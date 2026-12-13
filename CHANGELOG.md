@@ -72,3 +72,9 @@
 - Payout rows in the history list are now links to their detail. Unknown ids show a "Payout not found" state.
 - Honest states: a pending payout explains it is waiting for the provider and never shows a completed time or "Paid". All records are labelled sample data; references are `SAMPLE-000n`.
 - No Figma frame exists for this screen; built from the design system, not visually compared.
+
+## Driver earnings detail
+- New `/driver/earnings/:day` (mon..sun; driver-gated, UI only): the day's total and rides, average per ride, share of the week, difference from the daily average, week total, previous/next day buttons, and a link to payout history. Unknown days show "Day not found".
+- The Earnings screen gained a "Daily breakdown" list linking to each day.
+- Weekly chart, totals and day rows now come from one per-day sample dataset (`SAMPLE_EARNINGS_DAYS`), so they always agree (KES 12,450 / 23 rides). Previously the chart bars were arbitrary heights. The highlighted bar is now the best day (Thursday).
+- All figures are labelled sample data. Fees, commission and tips are NOT shown because their rules are unknown; the screen says so. No Figma frame exists; not visually compared.

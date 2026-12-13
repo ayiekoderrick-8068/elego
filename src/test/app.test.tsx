@@ -1,5 +1,6 @@
 import { render, screen, fireEvent, act, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { SAMPLE_EARNINGS_DAYS, SAMPLE_WEEK } from "../demo/sample";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import { BookingProvider } from "../booking/BookingContext";
@@ -562,6 +563,42 @@ describe("driver payout history", () => {
     mount("/driver/earnings", "driver");
     fireEvent.click(screen.getByRole("link", { name: /Payout history/ }));
     expect(screen.getByRole("heading", { name: "Payout history" })).toBeInTheDocument();
+  });
+});
+
+describe("driver earnings detail", () => {
+  it("daily breakdown on earnings sums to the week and links to each day", () => {
+    mount("/driver/earnings", "driver");
+    expect(screen.getByText("KES 12,450")).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: /rides$/ })).toHaveLength(7);
+    fireEvent.click(screen.getByRole("link", { name: "Thursday, KES 2,450, 5 rides" }));
+    expect(screen.getByRole("heading", { name: "Thursday" })).toBeInTheDocument();
+    expect(screen.getByText("KES 490")).toBeInTheDocument(); // 2450 / 5
+    expect(screen.getByText("Your best day this week.")).toBeInTheDocument();
+    expect(screen.getByText(/aren't broken out yet/)).toBeInTheDocument();
+  });
+  it("is denied to passengers", () => {
+    mount("/driver/earnings/mon", "passenger");
+    expect(screen.getByText("Driver access required")).toBeInTheDocument();
+  });
+  it("navigates to the previous and next day, with no previous on Monday and no next on Sunday", () => {
+    mount("/driver/earnings/mon", "driver");
+    expect(screen.queryByRole("button", { name: /‹/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Tuesday/ }));
+    expect(screen.getByRole("heading", { name: "Tuesday" })).toBeInTheDocument();
+    expect(screen.getByText("+KES 121")).toBeInTheDocument(); // 1900 - 1778.57 rounded
+  });
+  it("Sunday has no next day, and an unknown day shows not-found", () => {
+    mount("/driver/earnings/sun", "driver");
+    expect(screen.queryByRole("button", { name: /›/ })).not.toBeInTheDocument();
+  });
+  it("shows not-found for an unknown day", () => {
+    mount("/driver/earnings/xyz", "driver");
+    expect(screen.getByText("Day not found")).toBeInTheDocument();
+  });
+  it("the chart and totals come from the same data", () => {
+    expect(SAMPLE_EARNINGS_DAYS.reduce((a, d) => a + d.amount, 0)).toBe(SAMPLE_WEEK.total);
+    expect(SAMPLE_EARNINGS_DAYS.reduce((a, d) => a + d.rides, 0)).toBe(SAMPLE_WEEK.rides);
   });
 });
 

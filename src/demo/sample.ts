@@ -35,7 +35,25 @@ export const SAMPLE_REQUEST = {
   km: 8.5, minutes: 18, note: "Call rider on arrival.", passenger: "Brian",
   pickupAddress: "Westgate Mall, Mwanzi Road", destinationAddress: "Kencom, Moi Avenue", pickupEtaMin: 4,
 };
-export const SAMPLE_WEEK = { total: 12450, rides: 23, bars: [["M", 48], ["T", 72], ["W", 45], ["T", 94], ["F", 65], ["S", 89], ["S", 60]] as [string, number][], highlight: 3 };
+export interface SampleEarningsDay { slug: string; label: string; short: string; amount: number; rides: number }
+/** Per-day sample earnings (DEMO ONLY — no earnings service). Sums to the week totals below (KES 12,450 / 23 rides). */
+export const SAMPLE_EARNINGS_DAYS: SampleEarningsDay[] = [
+  { slug: "mon", label: "Monday", short: "M", amount: 1250, rides: 3 },
+  { slug: "tue", label: "Tuesday", short: "T", amount: 1900, rides: 4 },
+  { slug: "wed", label: "Wednesday", short: "W", amount: 1200, rides: 2 },
+  { slug: "thu", label: "Thursday", short: "T", amount: 2450, rides: 5 },
+  { slug: "fri", label: "Friday", short: "F", amount: 1700, rides: 3 },
+  { slug: "sat", label: "Saturday", short: "S", amount: 2350, rides: 4 },
+  { slug: "sun", label: "Sunday", short: "S", amount: 1600, rides: 2 },
+];
+const WEEK_TOTAL = SAMPLE_EARNINGS_DAYS.reduce((a, d) => a + d.amount, 0);
+const WEEK_MAX = Math.max(...SAMPLE_EARNINGS_DAYS.map((d) => d.amount));
+export const SAMPLE_WEEK = {
+  total: WEEK_TOTAL,
+  rides: SAMPLE_EARNINGS_DAYS.reduce((a, d) => a + d.rides, 0),
+  bars: SAMPLE_EARNINGS_DAYS.map((d) => [d.short, Math.round((d.amount / WEEK_MAX) * 94)] as [string, number]),
+  highlight: SAMPLE_EARNINGS_DAYS.findIndex((d) => d.amount === WEEK_MAX),
+};
 
 /* ---- Wallet sample data (DEMO ONLY, from the Figma board) ---- */
 export interface SampleTx { id: string; title: string; sub: string; amount: number; kind: "deposit" | "ride" | "wallet" | "withdraw"; day: "Today" | "Yesterday" }
