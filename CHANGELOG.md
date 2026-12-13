@@ -61,3 +61,8 @@
 ## Destructive button style
 - New `Button variant="danger"` (red, uses the existing `--danger` token: white on #c2362b in light = 5.45:1, dark ink on #ff7b6e in dark = 7.26:1). Applied to the Delete confirmation for saved places; Cancel stays the safe secondary action and keeps initial focus.
 - `--danger` values are still PROVISIONAL (not taken from Figma). `qa/delete-dialog.mjs` captures the dialog in both themes.
+
+## Capacitor wrapper
+- Added `@capacitor/core`, `@capacitor/cli`, `@capacitor/android`, `@capacitor/ios`; `capacitor.config.ts`; generated `android/` and `ios/` projects; npm scripts `cap:sync`, `cap:android`, `cap:ios`.
+- Hardening on top of the generated defaults: Android `allowBackup=false` plus data-extraction rules that exclude everything (session and saved places stay on the device), no cleartext/mixed content, portrait only (Android and iPhone).
+- The stock Capacitor splash artwork was removed; native launch screens are a plain light/dark colour matching the web splash, so the animated splash is the only one the user sees.
