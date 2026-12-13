@@ -4,6 +4,7 @@ import { useAuth } from "../auth/AuthContext";
 import type { OtpPurpose, Role } from "../auth/service";
 import { isEmail, isEmailOrPhone, isKenyanMobile, passwordError } from "../lib/validate";
 import { Button, Field, Header } from "../ui/components";
+import { Icon } from "../ui/Icon";
 import { MapView } from "../ui/ride";
 import { markOnboarded } from "../splash/launch";
 import { useToast } from "../ui/Toast";
@@ -13,23 +14,40 @@ import { useToast } from "../ui/Toast";
 const Banner = ({ text }: { text: string | null }) => (text ? <p className="field__error" role="alert" style={{ fontSize: 13 }}>{text}</p> : null);
 
 
-/* 17 Electric mobility onboarding. Only slide 1 exists in the master board; slides 2-3 are not designed yet. */
+/* 17 Electric mobility onboarding. Only slide 1 exists in the master board; slides 2-3 are built from the design system
+   (same layout, SVG icon plates instead of photography) and their copy only describes what the app really does. */
+const SLIDES = [
+  { title: "Go electric.", sub: "Cleaner rides for everyday journeys.", head: "Designed for the way Nairobi moves.", art: "scooter" as const },
+  { title: "Ride in a few taps.", sub: "From pickup to drop-off, simply.", head: "Choose where to go, see the fare, then confirm.", art: "pin" as const },
+  { title: "Help is close by.", sub: "Support when you need it.", head: "Reach help and safety information from inside the app.", art: "shield" as const },
+];
+
 export function Onboarding() {
   const nav = useNavigate();
+  const [i, setI] = useState(0);
+  const slide = SLIDES[i];
+  const last = i === SLIDES.length - 1;
   const done = () => { markOnboarded(); nav("/welcome", { replace: true }); };
   return (
     <main className="screen">
-      <h1 className="screen__title" style={{ fontSize: 28, fontWeight: 800, marginTop: 57 }}>Go electric.</h1>
-      <p className="screen__sub">Cleaner rides for everyday journeys.</p>
+      {i > 0 && (
+        <button type="button" className="icon-btn onb__back" aria-label="Previous slide" onClick={() => setI(i - 1)}><Icon name="back" /></button>
+      )}
+      <h1 className="screen__title" style={{ fontSize: 28, fontWeight: 800, marginTop: i > 0 ? 13 : 57 }}>{slide.title}</h1>
+      <p className="screen__sub">{slide.sub}</p>
       <div className="onb glass">
-        <img src="/assets/scooter.png" alt="Electric scooter" width="262" height="196" />
+        {slide.art === "scooter"
+          ? <img src="/assets/scooter.png" alt="Electric scooter" width="262" height="196" />
+          : <div className="onb__plate" role="img" aria-label={slide.art === "pin" ? "Map pin" : "Shield with a check mark"}><Icon name={slide.art} size={96} /></div>}
       </div>
-      <div className="dots" aria-hidden="true"><i data-on="true" /><i /><i /></div>
-      <h2 className="section" style={{ fontSize: 19, margin: "36px 0 0" }}>Designed for the way Nairobi moves.</h2>
+      <div className="dots" role="img" aria-label={`Slide ${i + 1} of ${SLIDES.length}`}>
+        {SLIDES.map((_, n) => <i key={n} data-on={n === i} />)}
+      </div>
+      <h2 className="section" style={{ fontSize: 19, margin: "36px 0 0" }}>{slide.head}</h2>
       <div className="grow" />
       <div className="cta stack" style={{ gap: 16, paddingBottom: "calc(var(--safe-bottom) + 9px)" }}>
-        <Button onClick={done}>Next</Button>
-        <Button variant="text" style={{ alignSelf: "center", color: "var(--text-2)", fontWeight: 500, minHeight: 44 }} onClick={done}>Skip</Button>
+        <Button onClick={last ? done : () => setI(i + 1)}>{last ? "Get started" : "Next"}</Button>
+        <Button variant="text" style={{ alignSelf: "center", color: "var(--text-2)", fontWeight: 500, minHeight: 44, minWidth: 88, visibility: last ? "hidden" : "visible" }} disabled={last} onClick={done}>Skip</Button>
       </div>
     </main>
   );

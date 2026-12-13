@@ -289,6 +289,29 @@ describe("launch splash", () => {
     mount("/"); finish();
     expect(screen.getByRole("heading", { name: "Go electric." })).toBeInTheDocument();
   });
+  it("onboarding walks through three slides and Get started marks it seen", () => {
+    mount("/"); finish();
+    const next = () => fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByRole("img", { name: "Slide 1 of 3" })).toBeInTheDocument();
+    next();
+    expect(screen.getByRole("heading", { name: "Ride in a few taps." })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Slide 2 of 3" })).toBeInTheDocument();
+    next();
+    expect(screen.getByRole("heading", { name: "Help is close by." })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Next" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Previous slide" }));
+    expect(screen.getByRole("heading", { name: "Ride in a few taps." })).toBeInTheDocument();
+    next();
+    fireEvent.click(screen.getByRole("button", { name: "Get started" }));
+    expect(localStorage.getItem("elego.onboarded")).toBe("1");
+    expect(screen.getByRole("heading", { name: /Move cleaner/ })).toBeInTheDocument();
+  });
+  it("Skip on slide 2 also finishes onboarding", () => {
+    mount("/"); finish();
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    fireEvent.click(screen.getByRole("button", { name: "Skip" }));
+    expect(localStorage.getItem("elego.onboarded")).toBe("1");
+  });
   it("returning signed-out user lands on login", () => {
     localStorage.setItem("elego.onboarded", "1");
     mount("/"); finish();

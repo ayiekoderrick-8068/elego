@@ -428,3 +428,7 @@
 .home--dark + .dock-wrap .dock__item[aria-current="page"] { color: #0B3B2A; }
 .dark-saved { padding: 16px 16px 14px; }
 .dark-saved h2 { margin-bottom: 8px; }
+
+/* ---- Onboarding slides 2-3 ---- */
+.onb__back { margin-top: 12px; }
+.onb__plate { width: 176px; height: 176px; border-radius: 50%; display: grid; place-items: center; color: var(--accent-strong); background: var(--surface-2); border: 1.5px solid var(--accent-strong); }

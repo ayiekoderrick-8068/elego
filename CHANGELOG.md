@@ -51,3 +51,9 @@
 ## Unreleased — Dedicated dark home
 - `/home` in dark theme now renders the dark frame's own layout (Figma board frame 14): mint wordmark, outlined bell and search, large bright map, outlined "Saved places" card (Home/Work), light-mint active dock tab and gradient background. Light home is unchanged.
 - Home/Work shortcuts (both themes) now work: a saved address starts a ride to it; unset opens "Add a place".
+
+## Onboarding slides 2 and 3
+- Onboarding is now a three-slide flow (Next / Back / Skip, "Get started" on the last slide); finishing or skipping marks onboarding as seen.
+- Slides 2 ("Ride in a few taps.") and 3 ("Help is close by.") are NOT in the Figma board. They reuse slide 1's layout with SVG icon plates (pin, shield) instead of photography, and their copy only describes features that exist.
+- Skip now has a 44px minimum touch width (it was narrower on slide 1).
+- New `qa/onboarding.mjs` sweep: 5 widths x 2 themes x 3 slides, 30 captures, 0 overflow, 0 small touch targets.
