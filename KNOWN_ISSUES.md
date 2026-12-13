@@ -19,3 +19,5 @@
 - Driver vehicle details are sample data (no vehicle or compliance service). Document expiry is relative to "now" (days left), not real dates; nothing can be edited, uploaded or verified, and there is no vehicle photo, make/model, or battery/range info. Not compared with any Figma frame.
 
 - Safety centre: no live trip sharing, no automatic alerts to contacts, no in-app SOS that notifies anyone, and no location sharing; these need a backend and a messaging/dispatch provider. Emergency numbers (999, 112) were entered from general knowledge and should be confirmed by the team before release; no other helplines (e.g. GBV, roadside) are listed. Contacts are not synced across devices. Not compared with any Figma frame.
+
+- Cancel ride: needs a real ride/dispatch backend. Until then an arriving (sample) ride cannot be cancelled and says so. No cancellation fee logic or display, no reason storage, no driver notification, no refund handling. The cancel screen shows "Destination" when none was entered (inherited from the booking summary). Not compared with any Figma frame.

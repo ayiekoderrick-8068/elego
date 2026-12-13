@@ -275,7 +275,7 @@ export function FindingDriver() {
         <p className="screen__sub" style={{ marginTop: 8 }}>{booking.ride.name} · {kes(booking.ride.fare)}</p>
       </div>
       <div className="grow" />
-      <div className="cta"><Button variant="secondary" onClick={() => nav("/home")}>Cancel request</Button></div>
+      <div className="cta"><Button variant="secondary" onClick={() => nav("/ride/cancel?stage=searching")}>Cancel request</Button></div>
     </main>
   );
 }
@@ -304,6 +304,7 @@ export function LiveTracking() {
             <Button variant="secondary" onClick={() => nav("/safety")}><Icon name="shield" size={20} /> Safety</Button>
             <Button onClick={() => nav("/messages")}><Icon name="chat" size={20} /> Message</Button>
           </div>
+          <p className="link-row" style={{ marginTop: 8 }}><Link to="/ride/cancel?stage=arriving" className="linkish--danger">Cancel ride</Link></p>
         </BottomSheet>
       </main>
       <Dock />

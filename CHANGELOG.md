@@ -105,3 +105,9 @@
 - Reachable from Account -> Safety centre and from the previously inert "Safety" button on the live ride screen.
 - Honest by design: Elego does not notify trusted contacts, cannot contact emergency services and cannot share location; the screen says so. Contacts live in `elego.safety.contacts.v1`, are validated on load (corrupt or hostile data is dropped), and are cleared on sign-out like saved places.
 - No Figma frame for this screen; built from the design system, not visually compared.
+
+## Cancel-ride flow
+- New `/ride/cancel?stage=searching|arriving` (invalid stage falls back to arriving): trip summary, an optional single-select reason list (different options while searching vs. while a driver is arriving), a red "Cancel ride" button (the new danger style) and a "Keep my ride" button that returns to the ride screen. "Cancel request" on the finding-driver screen now opens this flow instead of silently going home, and the live ride screen has a new "Cancel ride" link.
+- New ride-service boundary `src/rides/service.tsx` (`RideService.cancel?`, `RideProvider`, `useRides`). The default has no `cancel`, so the UI never claims a driver was notified, a booking was cancelled or a fee was charged unless a real service returns `confirmed`. Service failures and thrown errors show "Not cancelled" and keep the ride.
+- Honest no-service behaviour: while searching, nothing was ever sent to a driver, so clearing the request on this device is accurate and the success text says so; once a driver is shown as arriving, it says the ride was NOT cancelled. No fee is shown or charged, and the screen says fee rules aren't connected. The chosen reason is not stored or sent anywhere without a service.
+- No Figma frame for this screen; built from the design system, not visually compared.

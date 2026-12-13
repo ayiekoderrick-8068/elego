@@ -37,3 +37,7 @@
 ## Safety centre
 - Vitest: 144 passed (144), tsc clean. New tests: emergency tel links, unavailable/not-notified wording, phone normalisation, add/persist/call, validation and duplicates, remove confirmation (danger style, cancel keeps), 5-contact limit, hostile/corrupt storage, sign-out clearing, Account and ride-screen entry points, driver dock.
 - qa/shots.mjs on safety, account, live ride: 36 captures, no overflow, no touch targets under 44px. qa/safety.mjs captured empty, populated and form-error states in light and dark; populated (dark) and form errors (light) checked by eye at 390px. Dialing was not exercised on a real device.
+
+## Cancel-ride flow
+- Vitest: 154 passed (154), tsc clean. New tests (10): entry points from searching and live-ride screens, optional single-select reasons, stage-specific reasons, no-service search path (local clear + "nothing was sent"), no-service arriving path (NOT cancelled), connected-service success with stage/reason passed through, failed and throwing service, Keep my ride and invalid stage fallback, danger styling.
+- qa/shots.mjs on cancel (both stages), live ride and finding driver: 48 captures, no overflow, no touch targets under 44px. qa/cancel.mjs captured form, error and done states in light and dark; error (light) and done (dark) checked by eye at 390px.

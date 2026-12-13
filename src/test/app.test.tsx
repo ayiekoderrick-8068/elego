@@ -14,6 +14,7 @@ import { launchDestination, resetSplashForTests } from "../splash/launch";
 import { ThemeProvider, resolve } from "../theme/ThemeProvider";
 import { ToastProvider } from "../ui/Toast";
 import { places } from "../places/store";
+import { RideProvider, type RideService } from "../rides/service";
 import { MessagingProvider, unavailableMessageService, type MessageService } from "../messages/service";
 
 const mount = (path: string, role: Role | null = null, service?: PaymentService, auth?: AuthService) =>
@@ -817,6 +818,85 @@ describe("safety centre", () => {
   it("drivers see it with their dock", () => {
     mount("/safety", "driver");
     expect(screen.getByRole("link", { name: /Wallet/ })).toBeInTheDocument();
+  });
+});
+
+describe("cancel ride", () => {
+  const mountCancel = (path: string, svc?: RideService) =>
+    render(
+      <ThemeProvider><ToastProvider><AuthProvider initialRole="passenger"><WalletProvider><BookingProvider>
+        <RideProvider service={svc ?? {}}><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></RideProvider>
+      </BookingProvider></WalletProvider></AuthProvider></ToastProvider></ThemeProvider>,
+    );
+  it("Cancel request on the searching screen opens the cancel screen (it no longer jumps home)", () => {
+    mountCancel("/finding-driver");
+    fireEvent.click(screen.getByRole("button", { name: "Cancel request" }));
+    expect(screen.getByRole("heading", { name: "Cancel this ride?" })).toBeInTheDocument();
+    expect(screen.getByText(/No driver has accepted/)).toBeInTheDocument();
+  });
+  it("the live ride screen offers Cancel ride", () => {
+    mountCancel("/ride/tracking");
+    fireEvent.click(screen.getByRole("link", { name: "Cancel ride" }));
+    expect(screen.getByRole("heading", { name: "Cancel this ride?" })).toBeInTheDocument();
+    expect(screen.getByText(/fee rules aren't connected/)).toBeInTheDocument();
+  });
+  it("reasons are optional, single-select and can be unselected", () => {
+    mountCancel("/ride/cancel?stage=searching");
+    const r = screen.getByRole("radio", { name: "Waiting too long" });
+    fireEvent.click(r);
+    expect(r).toHaveAttribute("aria-checked", "true");
+    fireEvent.click(screen.getByRole("radio", { name: "Other" }));
+    expect(r).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(screen.getByRole("radio", { name: "Other" }));
+    expect(screen.getByRole("radio", { name: "Other" })).toHaveAttribute("aria-checked", "false");
+    expect(screen.getByRole("button", { name: "Cancel ride" })).toBeEnabled();
+  });
+  it("uses a different reason list while a driver is arriving", () => {
+    mountCancel("/ride/cancel?stage=arriving");
+    expect(screen.getByRole("radio", { name: "Driver is taking too long" })).toBeInTheDocument();
+    expect(screen.queryByRole("radio", { name: "Waiting too long" })).not.toBeInTheDocument();
+  });
+  it("with no service, cancelling during search clears the local request and says nothing was sent", async () => {
+    mountCancel("/ride/cancel?stage=searching");
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Cancel ride" })); });
+    expect(screen.getByText("Ride cancelled")).toBeInTheDocument();
+    expect(screen.getByText(/hadn't been sent to any driver/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Back to home" }));
+    expect(screen.getByRole("link", { name: /Wallet/ })).toBeInTheDocument();
+  });
+  it("with no service, cancelling an arriving ride is NOT reported as cancelled", async () => {
+    mountCancel("/ride/cancel?stage=arriving");
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Cancel ride" })); });
+    expect(screen.getByRole("alert")).toHaveTextContent(/was not cancelled/);
+    expect(screen.queryByText("Ride cancelled")).not.toBeInTheDocument();
+  });
+  it("a connected service receives the stage and reason, and only its confirmation shows success", async () => {
+    const cancel = vi.fn().mockResolvedValue({ status: "confirmed", message: "Driver notified. No fee charged." });
+    mountCancel("/ride/cancel?stage=arriving", { cancel });
+    fireEvent.click(screen.getByRole("radio", { name: "Booked by mistake" }));
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Cancel ride" })); });
+    expect(cancel).toHaveBeenCalledWith({ stage: "arriving", reason: "Booked by mistake" });
+    expect(screen.getByText("Ride cancelled")).toBeInTheDocument();
+    expect(screen.getByText("Driver notified. No fee charged.")).toBeInTheDocument();
+  });
+  it("a failing or throwing service keeps the ride and shows the error", async () => {
+    const cancel = vi.fn().mockResolvedValueOnce({ status: "failed", message: "Too late to cancel." }).mockRejectedValueOnce(new Error("net"));
+    mountCancel("/ride/cancel?stage=arriving", { cancel });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Cancel ride" })); });
+    expect(screen.getByRole("alert")).toHaveTextContent("Too late to cancel.");
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Cancel ride" })); });
+    expect(screen.getByRole("alert")).toHaveTextContent(/Something went wrong/);
+    expect(screen.queryByText("Ride cancelled")).not.toBeInTheDocument();
+  });
+  it("Keep my ride returns to the ride screen, and a bogus stage falls back safely", () => {
+    mountCancel("/ride/cancel?stage=<script>");
+    expect(screen.getByRole("radio", { name: "Driver is taking too long" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Keep my ride" }));
+    expect(screen.getByText("Driver arriving")).toBeInTheDocument();
+  });
+  it("the confirm button uses the danger style", () => {
+    mountCancel("/ride/cancel");
+    expect(screen.getByRole("button", { name: "Cancel ride" })).toHaveClass("btn--danger");
   });
 });
 

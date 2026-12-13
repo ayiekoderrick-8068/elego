@@ -4,6 +4,7 @@ import { Account } from "./screens/Account";
 import { Activity, Receipt } from "./screens/Activity";
 import { DriverRatings } from "./screens/Ratings";
 import { Safety } from "./screens/Safety";
+import { CancelRide } from "./screens/CancelRide";
 import { DriverVehicle } from "./screens/Vehicle";
 import { DriverTripDetail, DriverTrips } from "./screens/DriverTrips";
 import { PayoutDetail, PayoutHistory } from "./screens/Payouts";
@@ -42,6 +43,7 @@ export default function App() {
         <Route path="/payment-method" element={<SelectPayment />} />
         <Route path="/finding-driver" element={<FindingDriver />} />
         <Route path="/ride/tracking" element={<LiveTracking />} />
+        <Route path="/ride/cancel" element={<CancelRide />} />
         <Route path="/ride/complete" element={<TripComplete />} />
         <Route path="/ride/rate" element={<RateRide />} />
         <Route path="/account" element={<Account />} />
