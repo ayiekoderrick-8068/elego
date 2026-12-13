@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { EmptyState } from "../ui/components";
 import { places } from "../places/store";
 import { contacts } from "../safety/contacts";
+import { paymentPrefs } from "../payments/preferences";
 import { unavailableAuthService, type AuthService, type Role } from "./service";
 
 export type { Role };
@@ -28,7 +29,7 @@ export function AuthProvider({ children, initialRole = null, service = unavailab
     return () => { live = false; };
   }, [ready, service]);
   const signIn = useCallback((r: Role) => setRole(r), []);
-  const signOut = useCallback(() => { places.clear(); contacts.clear(); setRole(null); }, []);
+  const signOut = useCallback(() => { places.clear(); contacts.clear(); paymentPrefs.clear(); setRole(null); }, []);
   const value = useMemo(() => ({ role, ready, service, signIn, signOut }), [role, ready, service, signIn, signOut]);
   return <C.Provider value={value}>{children}</C.Provider>;
 }

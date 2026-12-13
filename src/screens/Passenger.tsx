@@ -217,6 +217,7 @@ export function SelectPayment() {
         {opts.map((o) => <PaymentOption key={o.id} icon={o.icon} title={o.title} sub={o.sub} selected={booking.payment === o.id} onClick={() => update({ payment: o.id })} />)}
       </div>
       <div style={{ marginTop: 31, minHeight: 66 }}><KeyValueCard rows={[["Estimated fare", kes(booking.ride.fare)]]} /></div>
+      <p className="link-row" style={{ marginTop: 12 }}><Link to="/payment-methods">Manage payment methods</Link></p>
       <div className="grow" />
       <div className="cta"><Button onClick={() => nav("/choose-ride")}>Confirm payment method</Button></div>
     </main>

@@ -41,3 +41,7 @@
 ## Cancel-ride flow
 - Vitest: 154 passed (154), tsc clean. New tests (10): entry points from searching and live-ride screens, optional single-select reasons, stage-specific reasons, no-service search path (local clear + "nothing was sent"), no-service arriving path (NOT cancelled), connected-service success with stage/reason passed through, failed and throwing service, Keep my ride and invalid stage fallback, danger styling.
 - qa/shots.mjs on cancel (both stages), live ride and finding driver: 48 captures, no overflow, no touch targets under 44px. qa/cancel.mjs captured form, error and done states in light and dark; error (light) and done (dark) checked by eye at 390px.
+
+## Payment methods management
+- Vitest: 165 passed (165), tsc clean. New tests (11): entry points and driver exclusion, set/clear default, stored default seeds bookings, card unavailable with no card fields, number save/normalise, invalid and duplicate numbers, remove confirmation (danger), 3-number limit, hostile storage, deposit pre-fill, sign-out clearing.
+- qa/shots.mjs on payment-methods, ride payment and account: 36 captures, no overflow, no touch targets under 44px. Light theme checked by eye at 390px; dark not individually inspected.

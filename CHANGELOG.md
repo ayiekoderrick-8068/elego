@@ -111,3 +111,10 @@
 - New ride-service boundary `src/rides/service.tsx` (`RideService.cancel?`, `RideProvider`, `useRides`). The default has no `cancel`, so the UI never claims a driver was notified, a booking was cancelled or a fee was charged unless a real service returns `confirmed`. Service failures and thrown errors show "Not cancelled" and keep the ride.
 - Honest no-service behaviour: while searching, nothing was ever sent to a driver, so clearing the request on this device is accurate and the success text says so; once a driver is shown as arriving, it says the ride was NOT cancelled. No fee is shown or charged, and the screen says fee rules aren't connected. The chosen reason is not stored or sent anywhere without a service.
 - No Figma frame for this screen; built from the design system, not visually compared.
+
+## Payment methods management
+- New `/payment-methods` (passengers; linked from Account and from the ride payment screen): choose a default method for rides (M-Pesa / Elego wallet / Cash; tap again to clear), save up to 3 M-Pesa numbers (normalised to +254, duplicates and invalid numbers rejected, Remove with a red confirmation), and a "Debit / credit card - Not available yet" row.
+- Preferences live ON THIS DEVICE only (`elego.payments.v1`), validated on load, cleared on sign-out. The default seeds new bookings, and the first saved number pre-fills the M-Pesa number on the deposit/withdraw confirmation step.
+- Security by design: NO card fields or card data exist anywhere; the screen says Elego won't ask for card details until a payment provider is connected. Saved numbers are labelled "Not verified" and the screen says saving doesn't link or verify them.
+- Refactor: phone helpers moved to `src/lib/phone.ts` (re-exported from the safety contacts module).
+- No Figma frame for this screen; not visually compared.

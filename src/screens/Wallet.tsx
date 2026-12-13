@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { SAMPLE_RECENT_TX, SAMPLE_TX, kes, signed, type SampleTx } from "../demo/sample";
 import { useWallet } from "../payments/WalletContext";
+import { formatPhone } from "../lib/phone";
+import { paymentPrefs } from "../payments/preferences";
 import { isKenyanMobile, parseAmount, validateAmount, type PayKind, type PayMethod } from "../payments/service";
 import { Button, Dock, EmptyState, Field, Header } from "../ui/components";
 import { Icon, type IconName } from "../ui/Icon";
@@ -115,7 +117,7 @@ export const Withdraw = () => <MoveMoney kind="withdraw" />;
 export function ConfirmTransaction() {
   const nav = useNavigate();
   const { draft, service, setConfirmed } = useWallet();
-  const [phone, setPhone] = useState("");
+  const [phone, setPhone] = useState(() => formatPhone(paymentPrefs.get().numbers[0]?.phone ?? ""));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [phoneErr, setPhoneErr] = useState<string | undefined>();

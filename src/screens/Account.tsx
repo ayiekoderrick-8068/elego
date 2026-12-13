@@ -54,6 +54,7 @@ export function Account() {
                 {driver && <Row icon="car" label="Vehicle details" to="/driver/vehicle" />}
                 {driver && <Row icon="star" label="Ratings & reviews" to="/driver/ratings" />}
                 <Row icon="wallet" label={driver ? "Earnings" : "Wallet & payments"} to={driver ? "/driver/earnings" : "/wallet"} />
+                {!driver && <Row icon="card" label="Payment methods" to="/payment-methods" />}
               </div>
             </>
           )}

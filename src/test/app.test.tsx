@@ -2,6 +2,7 @@ import { render, screen, fireEvent, act, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { SAMPLE_DRIVER, SAMPLE_DRIVER_TRIPS, SAMPLE_EARNINGS_DAYS, SAMPLE_VEHICLE, SAMPLE_WEEK } from "../demo/sample";
 import { docState } from "../screens/Vehicle";
+import { KEY as PAY_KEY, MAX_NUMBERS, paymentPrefs } from "../payments/preferences";
 import { KEY as CONTACTS_KEY, contacts, normalizePhone } from "../safety/contacts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
@@ -22,7 +23,7 @@ const mount = (path: string, role: Role | null = null, service?: PaymentService,
     <ThemeProvider><ToastProvider><AuthProvider initialRole={role} service={auth}><WalletProvider service={service}><BookingProvider><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></BookingProvider></WalletProvider></AuthProvider></ToastProvider></ThemeProvider>,
   );
 
-beforeEach(() => { localStorage.clear(); places._reset(); contacts._reset(); delete document.documentElement.dataset.theme; delete document.documentElement.dataset.launched; resetSplashForTests(true); });
+beforeEach(() => { localStorage.clear(); places._reset(); contacts._reset(); paymentPrefs._reset(); delete document.documentElement.dataset.theme; delete document.documentElement.dataset.launched; resetSplashForTests(true); });
 
 describe("theme", () => {
   it("resolves system preference", () => {
@@ -897,6 +898,104 @@ describe("cancel ride", () => {
   it("the confirm button uses the danger style", () => {
     mountCancel("/ride/cancel");
     expect(screen.getByRole("button", { name: "Cancel ride" })).toHaveClass("btn--danger");
+  });
+});
+
+describe("payment methods", () => {
+  const seedPrefs = (p: unknown) => { localStorage.setItem(PAY_KEY, JSON.stringify(p)); paymentPrefs._reset(); };
+  it("is reachable from Account (passengers only) and from the ride payment screen", () => {
+    const a = mount("/account", "passenger");
+    fireEvent.click(screen.getByRole("button", { name: /Payment methods/ }));
+    expect(screen.getByRole("heading", { name: "Payment methods", level: 1 })).toBeInTheDocument();
+    a.unmount();
+    const b = mount("/account", "driver");
+    expect(screen.queryByRole("button", { name: /Payment methods/ })).not.toBeInTheDocument();
+    b.unmount();
+    mount("/payment-method", "passenger");
+    fireEvent.click(screen.getByRole("link", { name: "Manage payment methods" }));
+    expect(screen.getByRole("heading", { name: "Payment methods", level: 1 })).toBeInTheDocument();
+  });
+  it("sets and clears a default method, persisting it on-device", () => {
+    mount("/payment-methods", "passenger");
+    const wallet = screen.getByRole("radio", { name: /Elego wallet/ });
+    expect(wallet).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(wallet);
+    expect(wallet).toHaveAttribute("aria-checked", "true");
+    expect(JSON.parse(localStorage.getItem(PAY_KEY)!).defaultMethod).toBe("wallet");
+    fireEvent.click(wallet);
+    expect(wallet).toHaveAttribute("aria-checked", "false");
+    expect(JSON.parse(localStorage.getItem(PAY_KEY)!).defaultMethod).toBeNull();
+  });
+  it("a stored default is used for new bookings", () => {
+    seedPrefs({ defaultMethod: "cash", numbers: [] });
+    mount("/payment-method", "passenger");
+    expect(screen.getByRole("button", { name: /^Cash/ })).toHaveAttribute("aria-pressed", "true");
+  });
+  it("cards are shown as unavailable and no card fields exist anywhere on the screen", () => {
+    mount("/payment-methods", "passenger");
+    expect(screen.getByText("Debit / credit card").closest("[aria-disabled]")).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByText(/won't ask for card details/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/card number|cvv|expiry/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("radio", { name: /card/i })).not.toBeInTheDocument();
+  });
+  it("saves a normalised M-Pesa number and says it isn't verified", () => {
+    mount("/payment-methods", "passenger");
+    fireEvent.click(screen.getByRole("button", { name: "Add an M-Pesa number" }));
+    expect(screen.getByText(/doesn't link or verify/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("M-Pesa number"), { target: { value: "0712 345 678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save number" }));
+    expect(screen.getByText("+254 712 345 678")).toBeInTheDocument();
+    expect(screen.getByText("Not verified")).toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem(PAY_KEY)!).numbers[0].phone).toBe("+254712345678");
+  });
+  it("rejects invalid and duplicate numbers", () => {
+    seedPrefs({ defaultMethod: null, numbers: [{ id: "a", phone: "+254712345678" }] });
+    mount("/payment-methods", "passenger");
+    fireEvent.click(screen.getByRole("button", { name: "Add an M-Pesa number" }));
+    fireEvent.change(screen.getByLabelText("M-Pesa number"), { target: { value: "12345" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save number" }));
+    expect(screen.getByText(/Enter a valid Safaricom number/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("M-Pesa number"), { target: { value: "0712345678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save number" }));
+    expect(screen.getByText("That number is already saved")).toBeInTheDocument();
+    expect(paymentPrefs.get().numbers).toHaveLength(1);
+  });
+  it("asks before removing with a danger confirm; cancel keeps the number", () => {
+    seedPrefs({ defaultMethod: null, numbers: [{ id: "a", phone: "+254712345678" }] });
+    mount("/payment-methods", "passenger");
+    fireEvent.click(screen.getByRole("button", { name: /Remove \+254 712 345 678/ }));
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Cancel" }));
+    expect(screen.getByText("+254 712 345 678")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Remove \+254 712 345 678/ }));
+    const confirm = within(screen.getByRole("alertdialog")).getByRole("button", { name: "Remove" });
+    expect(confirm).toHaveClass("btn--danger");
+    fireEvent.click(confirm);
+    expect(screen.getByText("No saved numbers")).toBeInTheDocument();
+  });
+  it(`limits saved numbers to ${MAX_NUMBERS}`, () => {
+    seedPrefs({ defaultMethod: null, numbers: [1, 2, 3].map((i) => ({ id: `n${i}`, phone: `+25471234567${i}` })) });
+    mount("/payment-methods", "passenger");
+    expect(screen.getByRole("button", { name: /Limit of 3 reached/ })).toBeDisabled();
+    expect(paymentPrefs.addNumber("0722000000").ok).toBe(false);
+  });
+  it("ignores corrupt or hostile stored data", () => {
+    seedPrefs({ defaultMethod: "bitcoin", numbers: [{ id: "a", phone: "<script>" }, { id: "b", phone: "0712345678" }, { id: "b", phone: "0711111111" }, null, "x"] });
+    expect(paymentPrefs.get()).toEqual({ defaultMethod: null, numbers: [{ id: "b", phone: "+254712345678" }] });
+    localStorage.setItem(PAY_KEY, "{bad"); paymentPrefs._reset();
+    expect(paymentPrefs.get()).toEqual({ defaultMethod: null, numbers: [] });
+  });
+  it("a saved number pre-fills M-Pesa deposits", () => {
+    seedPrefs({ defaultMethod: null, numbers: [{ id: "a", phone: "+254712345678" }] });
+    mount("/wallet/deposit", "passenger");
+    fireEvent.click(screen.getByRole("button", { name: /^Continue/ }));
+    expect(screen.getByLabelText("Mobile number")).toHaveValue("+254 712 345 678");
+  });
+  it("signing out clears payment preferences from the device", () => {
+    seedPrefs({ defaultMethod: "wallet", numbers: [{ id: "a", phone: "+254712345678" }] });
+    mount("/account", "passenger");
+    fireEvent.click(screen.getByRole("button", { name: /Sign out/ }));
+    expect(localStorage.getItem(PAY_KEY)).toBeNull();
+    expect(paymentPrefs.get()).toEqual({ defaultMethod: null, numbers: [] });
   });
 });
 

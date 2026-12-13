@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
-import { isKenyanMobile } from "../lib/validate";
+import { formatPhone, normalizePhone } from "../lib/phone";
+export { formatPhone, normalizePhone };
 
 /**
  * Trusted contacts — stored ON THIS DEVICE only (localStorage). There is no account/sync backend, so contacts are not
@@ -13,15 +14,6 @@ export const MAX_CONTACTS = 5;
 export const MAX_NAME = 40;
 
 const clean = (s: unknown, max: number) => (typeof s === "string" ? s.replace(/\s+/g, " ").trim().slice(0, max) : "");
-
-/** Normalise a Kenyan mobile number to +254XXXXXXXXX, or null if it isn't one. */
-export function normalizePhone(input: string): string | null {
-  if (!isKenyanMobile(input)) return null;
-  const d = input.replace(/[\s-]/g, "").replace(/^\+/, "");
-  return "+254" + d.replace(/^254/, "").replace(/^0/, "");
-}
-/** "+254712345678" -> "+254 712 345 678" */
-export const formatPhone = (p: string) => p.replace(/^(\+254)(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3 $4");
 
 function load(): TrustedContact[] {
   try {
