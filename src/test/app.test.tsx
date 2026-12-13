@@ -602,6 +602,49 @@ describe("driver earnings detail", () => {
   });
 });
 
+describe("driver trip history", () => {
+  it("is denied to passengers", () => {
+    mount("/driver/trips", "passenger");
+    expect(screen.getByText("Driver access required")).toBeInTheDocument();
+  });
+  it("lists driver trips with earnings that match today's total", () => {
+    mount("/driver/trips", "driver");
+    expect(screen.getByRole("heading", { name: "Your trips" })).toBeInTheDocument();
+    expect(screen.getAllByRole("group", { name: / to .*, (completed|cancelled)$/ })).toHaveLength(12);
+    fireEvent.click(screen.getByRole("button", { name: "Today" }));
+    expect(screen.getAllByRole("group", { name: / to .*, completed$/ })).toHaveLength(5);
+    expect(screen.getByText("KES 2,450")).toBeInTheDocument();
+    expect(screen.getByText("5 completed trips · sample data")).toBeInTheDocument();
+  });
+  it("filters by status and shows a cancelled chip without an amount", () => {
+    mount("/driver/trips", "driver");
+    fireEvent.click(screen.getByRole("button", { name: "Cancelled" }));
+    expect(screen.getAllByRole("group", { name: /cancelled$/ })).toHaveLength(2);
+    expect(screen.getAllByText("Cancelled").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("KES 0")).toBeInTheDocument();
+    expect(screen.getByText("0 completed trips · sample data")).toBeInTheDocument();
+  });
+  it("combines filters, shows an empty state and clears them", () => {
+    mount("/driver/trips?status=cancelled&period=1", "driver");
+    expect(screen.getByText("No trips match")).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("button", { name: "Clear filters" })[0]);
+    expect(screen.getAllByRole("group", { name: / to / })).toHaveLength(12);
+  });
+  it("ignores invalid filter values in the URL", () => {
+    mount("/driver/trips?status=<script>&period=bogus", "driver");
+    expect(screen.getAllByRole("group", { name: / to / })).toHaveLength(12);
+  });
+  it("driver Activity tab opens it, and /activity redirects drivers here", () => {
+    mount("/activity", "driver");
+    expect(screen.getByRole("heading", { name: "Trip history" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Activity/ })).toHaveAttribute("aria-current", "page");
+  });
+  it("passengers still get the passenger activity screen", () => {
+    mount("/activity", "passenger");
+    expect(screen.getByRole("heading", { name: "Activity" })).toBeInTheDocument();
+  });
+});
+
 describe("messages", () => {
   const mountMsg = (svc?: MessageService, role: Role | null = "passenger") =>
     render(

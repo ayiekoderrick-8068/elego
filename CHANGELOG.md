@@ -78,3 +78,8 @@
 - The Earnings screen gained a "Daily breakdown" list linking to each day.
 - Weekly chart, totals and day rows now come from one per-day sample dataset (`SAMPLE_EARNINGS_DAYS`), so they always agree (KES 12,450 / 23 rides). Previously the chart bars were arbitrary heights. The highlighted bar is now the best day (Thursday).
 - All figures are labelled sample data. Fees, commission and tips are NOT shown because their rules are unknown; the screen says so. No Figma frame exists; not visually compared.
+
+## Driver trip history
+- New `/driver/trips` screen (driver-gated, UI only): earned total and completed count for the current view, status filter (All/Completed/Cancelled), period filter (Any time/Today/Last 7 days), trips grouped by day with pickup -> drop-off, time, rider first name, distance and earnings; cancelled trips show a "Cancelled" chip and no amount. Filters live in the URL and invalid values are ignored; empty state with Clear filters.
+- The driver dock's Activity tab now opens it, and `/activity` redirects drivers to it. Before, drivers saw passenger-style trips (with a driver name and vehicle) under Activity, which was wrong for them.
+- Sample data only (`SAMPLE_DRIVER_TRIPS`, 12 trips; today's completed trips sum to the dashboard's KES 2,450 / 5). Rider names are sample first names. No Figma frame; not visually compared.

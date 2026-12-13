@@ -97,6 +97,26 @@ export const SAMPLE_TRIPS: SampleTrip[] = [
   { id: "trip-7", daysAgo: 45, day: "Earlier", when: "45 days ago · 08:40", pickup: "Upper Hill", dropoff: "JKIA Terminal 1A", status: "cancelled", fare: 0, payment: "—", km: 0, minutes: 0, driver: "—", vehicle: "—" },
 ];
 
+/* ---- Driver trip history sample data (DEMO ONLY — no trips service). Today's completed trips sum to SAMPLE_DRIVER_TODAY (KES 2,450 / 5). ---- */
+export interface SampleDriverTrip {
+  id: string; daysAgo: number; day: "Today" | "Yesterday" | "Earlier"; when: string; pickup: string; dropoff: string;
+  status: "completed" | "cancelled"; earned: number; km: number; minutes: number; rider: string;
+}
+export const SAMPLE_DRIVER_TRIPS: SampleDriverTrip[] = [
+  { id: "dt-1", daysAgo: 0, day: "Today", when: "Today · 17:40", pickup: "Westlands", dropoff: "Kilimani", status: "completed", earned: 420, km: 6.2, minutes: 16, rider: "Amina" },
+  { id: "dt-2", daysAgo: 0, day: "Today", when: "Today · 15:10", pickup: "Sarit Centre", dropoff: "Nairobi CBD", status: "completed", earned: 560, km: 8.8, minutes: 22, rider: "Brian" },
+  { id: "dt-3", daysAgo: 0, day: "Today", when: "Today · 12:55", pickup: "Yaya Centre", dropoff: "Lavington", status: "completed", earned: 480, km: 7.1, minutes: 18, rider: "Cynthia" },
+  { id: "dt-4", daysAgo: 0, day: "Today", when: "Today · 10:20", pickup: "Kencom", dropoff: "Upper Hill", status: "completed", earned: 520, km: 7.9, minutes: 20, rider: "David" },
+  { id: "dt-5", daysAgo: 0, day: "Today", when: "Today · 08:05", pickup: "Westgate Mall", dropoff: "Parklands", status: "completed", earned: 470, km: 6.8, minutes: 17, rider: "Esther" },
+  { id: "dt-6", daysAgo: 1, day: "Yesterday", when: "Yesterday · 18:30", pickup: "Two Rivers", dropoff: "Westlands", status: "completed", earned: 540, km: 7.9, minutes: 19, rider: "Faith" },
+  { id: "dt-7", daysAgo: 1, day: "Yesterday", when: "Yesterday · 14:12", pickup: "JKIA Terminal 1A", dropoff: "Sarit Centre", status: "cancelled", earned: 0, km: 0, minutes: 0, rider: "George" },
+  { id: "dt-8", daysAgo: 1, day: "Yesterday", when: "Yesterday · 09:45", pickup: "Karen", dropoff: "Yaya Centre", status: "completed", earned: 780, km: 11.2, minutes: 24, rider: "Hilda" },
+  { id: "dt-9", daysAgo: 4, day: "Earlier", when: "Fri · 19:05", pickup: "Kencom", dropoff: "Kileleshwa", status: "completed", earned: 450, km: 6.5, minutes: 17, rider: "Ian" },
+  { id: "dt-10", daysAgo: 9, day: "Earlier", when: "9 days ago · 11:30", pickup: "Westlands", dropoff: "Gigiri", status: "completed", earned: 610, km: 9.4, minutes: 23, rider: "Joy" },
+  { id: "dt-11", daysAgo: 20, day: "Earlier", when: "20 days ago · 16:15", pickup: "Upper Hill", dropoff: "Embakasi", status: "cancelled", earned: 0, km: 0, minutes: 0, rider: "Kevin" },
+  { id: "dt-12", daysAgo: 28, day: "Earlier", when: "28 days ago · 08:40", pickup: "Lavington", dropoff: "Nairobi CBD", status: "completed", earned: 700, km: 10.3, minutes: 27, rider: "Lucy" },
+];
+
 /* ---- Driver payout sample data (DEMO ONLY — no payouts service exists) ---- */
 export interface SamplePayout { id: string; day: "This week" | "Earlier"; when: string; method: string; amount: number; status: "paid" | "pending" | "failed"; ref: string; requested: string; settled?: string; reason?: string }
 export const SAMPLE_PAYOUTS: SamplePayout[] = [

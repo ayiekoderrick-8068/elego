@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { ForgotPassword, Login, Onboarding, Register, ResetPassword, VerifyOtp, Welcome } from "./screens/Auth";
 import { Account } from "./screens/Account";
 import { Activity, Receipt } from "./screens/Activity";
+import { DriverTrips } from "./screens/DriverTrips";
 import { PayoutDetail, PayoutHistory } from "./screens/Payouts";
 import { Messages } from "./screens/Messages";
 import { PlaceForm, SavedPlaces } from "./screens/Places";
@@ -63,6 +64,7 @@ export default function App() {
         <Route path="/driver/pickup" element={<RequireRole role="driver"><DriverPickup /></RequireRole>} />
         <Route path="/driver/active" element={<RequireRole role="driver"><DriverActiveRide /></RequireRole>} />
         <Route path="/driver/earnings" element={<RequireRole role="driver"><DriverEarnings /></RequireRole>} />
+        <Route path="/driver/trips" element={<RequireRole role="driver"><DriverTrips /></RequireRole>} />
         <Route path="/driver/earnings/:day" element={<RequireRole role="driver"><DriverEarningsDay /></RequireRole>} />
         <Route path="/payout-history" element={<RequireRole role="driver"><PayoutHistory /></RequireRole>} />
         <Route path="/payout-history/:id" element={<RequireRole role="driver"><PayoutDetail /></RequireRole>} />

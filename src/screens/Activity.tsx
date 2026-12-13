@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { useBooking } from "../booking/BookingContext";
 import { SAMPLE_TRIPS, SAMPLE_TRIP, kes, type SampleTrip } from "../demo/sample";
@@ -13,7 +13,13 @@ const DAYS = ["Today", "Yesterday", "Earlier"] as const;
 const PERIODS: [PeriodFilter, string][] = [["any", "Any time"], ["7", "Last 7 days"], ["30", "Last 30 days"]];
 
 /* 7 Activity — trip history. Sample trips (DEMO); no trip-records service is connected. Filters live in the URL so Back from a receipt keeps them. */
+/** Drivers have their own trip history (the sample trips here are rides taken as a passenger). */
 export function Activity() {
+  const { role } = useAuth();
+  return role === "driver" ? <Navigate to="/driver/trips" replace /> : <PassengerActivity />;
+}
+
+function PassengerActivity() {
   const { role } = useAuth();
   const [params, setParams] = useSearchParams();
   const filters = useMemo(() => parseFilters(params), [params]);

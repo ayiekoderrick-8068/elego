@@ -84,7 +84,7 @@ export const PASSENGER_TABS: DockTab[] = [
 ];
 export const DRIVER_TABS: DockTab[] = [
   { to: "/driver", label: "Home", icon: "home" },
-  { to: "/activity", label: "Activity", icon: "activity" },
+  { to: "/driver/trips", label: "Activity", icon: "activity" },
   { to: "/driver/earnings", label: "Wallet", icon: "wallet" },
   { to: "/account", label: "Account", icon: "account" },
 ];

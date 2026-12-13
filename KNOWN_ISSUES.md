@@ -7,3 +7,5 @@
 - Payout detail is built on sample data only (no payouts service). The failed-state reason text is a sample string; real provider failure reasons, fees and settlement times need the backend. The failed step shows a filled red dot without an icon. Not compared with any Figma frame.
 
 - Earnings detail is per-day sample data only (no earnings service). No per-trip list, fees, commission, tips or other weeks/periods; "this week" is the only period. Not compared with any Figma frame.
+
+- Driver trip history is sample data (no trips service). Rows are not tappable: there is no driver trip detail/receipt screen yet, no search, no fees/tips, and the "Earned" figure is the sum of listed trips only. Not compared with any Figma frame.
