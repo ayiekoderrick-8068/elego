@@ -66,3 +66,9 @@
 - Added `@capacitor/core`, `@capacitor/cli`, `@capacitor/android`, `@capacitor/ios`; `capacitor.config.ts`; generated `android/` and `ios/` projects; npm scripts `cap:sync`, `cap:android`, `cap:ios`.
 - Hardening on top of the generated defaults: Android `allowBackup=false` plus data-extraction rules that exclude everything (session and saved places stay on the device), no cleartext/mixed content, portrait only (Android and iPhone).
 - The stock Capacitor splash artwork was removed; native launch screens are a plain light/dark colour matching the web splash, so the animated splash is the only one the user sees.
+
+## Driver payout detail
+- New `/payout-history/:id` screen (driver-gated, UI only): amount and status, a Requested -> Processing -> Paid/Failed progress list, reference/method/requested/completed details, Copy reference (real clipboard), Contact support (links to Help), and "Try withdrawing again" on failed payouts (opens Withdraw; it does not retry anything itself).
+- Payout rows in the history list are now links to their detail. Unknown ids show a "Payout not found" state.
+- Honest states: a pending payout explains it is waiting for the provider and never shows a completed time or "Paid". All records are labelled sample data; references are `SAMPLE-000n`.
+- No Figma frame exists for this screen; built from the design system, not visually compared.

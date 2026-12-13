@@ -80,12 +80,12 @@ export const SAMPLE_TRIPS: SampleTrip[] = [
 ];
 
 /* ---- Driver payout sample data (DEMO ONLY — no payouts service exists) ---- */
-export interface SamplePayout { id: string; day: "This week" | "Earlier"; when: string; method: string; amount: number; status: "paid" | "pending" | "failed" }
+export interface SamplePayout { id: string; day: "This week" | "Earlier"; when: string; method: string; amount: number; status: "paid" | "pending" | "failed"; ref: string; requested: string; settled?: string; reason?: string }
 export const SAMPLE_PAYOUTS: SamplePayout[] = [
-  { id: "p1", day: "This week", when: "Today · 10:05", method: "M-Pesa •••• 678", amount: 5000, status: "pending" },
-  { id: "p2", day: "This week", when: "Mon · 16:40", method: "M-Pesa •••• 678", amount: 3200, status: "paid" },
-  { id: "p3", day: "Earlier", when: "12 Jan · 09:12", method: "Bank •••• 4421", amount: 8000, status: "paid" },
-  { id: "p4", day: "Earlier", when: "05 Jan · 18:30", method: "M-Pesa •••• 678", amount: 1500, status: "failed" },
+  { id: "p1", day: "This week", when: "Today · 10:05", method: "M-Pesa •••• 678", amount: 5000, status: "pending", ref: "SAMPLE-0005", requested: "Today · 10:05" },
+  { id: "p2", day: "This week", when: "Mon · 16:40", method: "M-Pesa •••• 678", amount: 3200, status: "paid", ref: "SAMPLE-0004", requested: "Mon · 16:38", settled: "Mon · 16:40" },
+  { id: "p3", day: "Earlier", when: "12 Jan · 09:12", method: "Bank •••• 4421", amount: 8000, status: "paid", ref: "SAMPLE-0003", requested: "12 Jan · 09:10", settled: "12 Jan · 09:12" },
+  { id: "p4", day: "Earlier", when: "05 Jan · 18:30", method: "M-Pesa •••• 678", amount: 1500, status: "failed", ref: "SAMPLE-0002", requested: "05 Jan · 18:28", reason: "The provider could not complete this transfer (sample reason)." },
 ];
 
 /* ---- Messages sample data (DEMO ONLY — no messaging service) ---- */

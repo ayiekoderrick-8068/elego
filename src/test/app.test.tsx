@@ -515,11 +515,48 @@ describe("driver payout history", () => {
   it("lists payouts with statuses and filters them", () => {
     mount("/payout-history", "driver");
     expect(screen.getByText("Paid out")).toBeInTheDocument();
-    expect(screen.getAllByRole("group", { name: /payout,/ })).toHaveLength(4);
+    expect(screen.getAllByRole("link", { name: /payout,/ })).toHaveLength(4);
     fireEvent.click(screen.getByRole("button", { name: "Failed" }));
-    expect(screen.getAllByRole("group", { name: /payout,/ })).toHaveLength(1);
+    expect(screen.getAllByRole("link", { name: /payout,/ })).toHaveLength(1);
     fireEvent.click(screen.getByRole("button", { name: "Pending" }));
-    expect(screen.getByRole("group", { name: "KES 5,000 payout, Pending" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "KES 5,000 payout, Pending" })).toBeInTheDocument();
+  });
+  it("opens a payout's detail from the list", () => {
+    mount("/payout-history", "driver");
+    fireEvent.click(screen.getByRole("link", { name: "KES 3,200 payout, Paid" }));
+    expect(screen.getByRole("heading", { name: "Payout" })).toBeInTheDocument();
+    expect(screen.getByText("SAMPLE-0004")).toBeInTheDocument();
+    expect(screen.getByText("Completed")).toBeInTheDocument();
+    expect(screen.getByText(/Sample payout/)).toBeInTheDocument();
+  });
+  it("detail is denied to passengers", () => {
+    mount("/payout-history/p2", "passenger");
+    expect(screen.getByText("Driver access required")).toBeInTheDocument();
+  });
+  it("pending detail never claims it was paid and explains the wait", () => {
+    mount("/payout-history/p1", "driver");
+    expect(screen.getByText(/Waiting for confirmation/)).toBeInTheDocument();
+    expect(screen.queryByText("Completed")).not.toBeInTheDocument();
+    expect(screen.getByRole("listitem", { current: "step" })).toHaveTextContent("Processing");
+  });
+  it("failed detail shows the reason and offers a retry via withdraw and support", () => {
+    mount("/payout-history/p4", "driver");
+    expect(screen.getByRole("alert")).toHaveTextContent(/could not complete/);
+    expect(screen.getByRole("link", { name: /Contact support/ })).toHaveAttribute("href", "/help");
+    fireEvent.click(screen.getByRole("button", { name: "Try withdrawing again" }));
+    expect(screen.getAllByRole("heading", { name: /Withdraw/ }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: "Try withdrawing again" })).not.toBeInTheDocument();
+  });
+  it("copies the reference to the clipboard", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    mount("/payout-history/p2", "driver");
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Copy reference" })); });
+    expect(writeText).toHaveBeenCalledWith("SAMPLE-0004");
+  });
+  it("shows not-found for an unknown payout", () => {
+    mount("/payout-history/nope", "driver");
+    expect(screen.getByText("Payout not found")).toBeInTheDocument();
   });
   it("is reachable from driver earnings", () => {
     mount("/driver/earnings", "driver");
