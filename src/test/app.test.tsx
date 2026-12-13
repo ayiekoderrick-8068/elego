@@ -671,7 +671,10 @@ describe("saved places", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(screen.getByText("Ngong Rd")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Delete Gym" }));
-    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete" }));
+    const confirmBtn = within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete" });
+    expect(confirmBtn).toHaveClass("btn--danger");
+    expect(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Cancel" })).not.toHaveClass("btn--danger");
+    fireEvent.click(confirmBtn);
     expect(screen.queryByText("Ngong Rd")).not.toBeInTheDocument();
     expect(screen.getByText("No saved places yet")).toBeInTheDocument();
   });

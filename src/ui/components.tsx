@@ -5,7 +5,7 @@ import { tap } from "./haptics";
 import { useTheme, type ThemePreference } from "../theme/ThemeProvider";
 
 /* ---------- Buttons ---------- */
-type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "text" };
+type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "text" | "danger" };
 export function Button({ variant = "primary", onClick, className = "", ...rest }: BtnProps) {
   return (
     <button

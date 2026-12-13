@@ -49,7 +49,7 @@ export function SavedPlaces() {
             <p id="del-d" className="row__sub" style={{ marginTop: 6 }}>This removes it from this device. You can add it again later.</p>
             <div className="sheet__actions">
               <Button variant="secondary" autoFocus onClick={() => setConfirming(null)}>Cancel</Button>
-              <Button onClick={() => { places.remove(confirming.id); setConfirming(null); toast("Place deleted."); }}>Delete</Button>
+              <Button variant="danger" onClick={() => { places.remove(confirming.id); setConfirming(null); toast("Place deleted."); }}>Delete</Button>
             </div>
           </div>
         </div>

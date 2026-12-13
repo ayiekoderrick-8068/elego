@@ -432,3 +432,7 @@
 /* ---- Onboarding slides 2-3 ---- */
 .onb__back { margin-top: 12px; }
 .onb__plate { width: 176px; height: 176px; border-radius: 50%; display: grid; place-items: center; color: var(--accent-strong); background: var(--surface-2); border: 1.5px solid var(--accent-strong); }
+
+/* ---- Destructive button (white on #c2362b in light, dark ink on #ff7b6e in dark; both >= 4.5:1) ---- */
+.btn--danger { background: var(--danger); color: #fff; }
+:root[data-theme="dark"] .btn--danger { color: #2a0a07; }

@@ -57,3 +57,7 @@
 - Slides 2 ("Ride in a few taps.") and 3 ("Help is close by.") are NOT in the Figma board. They reuse slide 1's layout with SVG icon plates (pin, shield) instead of photography, and their copy only describes features that exist.
 - Skip now has a 44px minimum touch width (it was narrower on slide 1).
 - New `qa/onboarding.mjs` sweep: 5 widths x 2 themes x 3 slides, 30 captures, 0 overflow, 0 small touch targets.
+
+## Destructive button style
+- New `Button variant="danger"` (red, uses the existing `--danger` token: white on #c2362b in light = 5.45:1, dark ink on #ff7b6e in dark = 7.26:1). Applied to the Delete confirmation for saved places; Cancel stays the safe secondary action and keeps initial focus.
+- `--danger` values are still PROVISIONAL (not taken from Figma). `qa/delete-dialog.mjs` captures the dialog in both themes.
