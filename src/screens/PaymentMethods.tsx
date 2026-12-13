@@ -93,7 +93,7 @@ export function PaymentMethods() {
         <span className="row__main"><span className="row__title">Debit / credit card</span><span className="row__sub">Not available yet</span></span>
       </div>
       <p className="note-text" style={{ marginTop: 10 }}>Card payments need a payment provider, which isn't connected. Elego won't ask for card details until it is.</p>
-      <p className="link-row" style={{ marginTop: 18 }}><Link to="/wallet">Wallet & balance</Link></p>
+      <p className="link-row" style={{ marginTop: 18 }}><Link to="/wallet">Wallet & balance</Link> · <Link to="/promo">Promo codes</Link></p>
 
       {confirming && (
         <div className="scrim" role="presentation">

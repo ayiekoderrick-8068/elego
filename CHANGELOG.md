@@ -118,3 +118,8 @@
 - Security by design: NO card fields or card data exist anywhere; the screen says Elego won't ask for card details until a payment provider is connected. Saved numbers are labelled "Not verified" and the screen says saving doesn't link or verify them.
 - Refactor: phone helpers moved to `src/lib/phone.ts` (re-exported from the safety contacts module).
 - No Figma frame for this screen; not visually compared.
+
+## Promo codes
+- New `/promo` (passengers; linked from Account and from Payment methods): code entry with client-side format checking (4-20 characters, letters/digits/hyphens, upper-cased, spaces removed) and an empty "Your promos" state.
+- New promo service boundary `src/promos/service.tsx` (`PromoService.redeem?`, `PromoProvider`, `usePromos`). The default has no `redeem`, so submitting a valid code says "Promo codes aren't connected yet. Your code wasn't applied and nothing was changed." No discount, credit or "applied" state is ever shown unless a connected service returns `applied`; invalid/failed/throwing services show an error and keep the typed code.
+- The code is only passed to a connected service and is never stored on the device (tested). No Figma frame; not visually compared.

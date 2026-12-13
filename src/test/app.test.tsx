@@ -15,6 +15,7 @@ import { launchDestination, resetSplashForTests } from "../splash/launch";
 import { ThemeProvider, resolve } from "../theme/ThemeProvider";
 import { ToastProvider } from "../ui/Toast";
 import { places } from "../places/store";
+import { PromoProvider, codeError, normalizeCode, type PromoService } from "../promos/service";
 import { RideProvider, type RideService } from "../rides/service";
 import { MessagingProvider, unavailableMessageService, type MessageService } from "../messages/service";
 
@@ -996,6 +997,79 @@ describe("payment methods", () => {
     fireEvent.click(screen.getByRole("button", { name: /Sign out/ }));
     expect(localStorage.getItem(PAY_KEY)).toBeNull();
     expect(paymentPrefs.get()).toEqual({ defaultMethod: null, numbers: [] });
+  });
+});
+
+describe("promo codes", () => {
+  const mountPromo = (svc?: PromoService, role: Role | null = "passenger") =>
+    render(
+      <ThemeProvider><ToastProvider><AuthProvider initialRole={role}><WalletProvider><BookingProvider>
+        <PromoProvider service={svc ?? {}}><MemoryRouter initialEntries={["/promo"]}><App /></MemoryRouter></PromoProvider>
+      </BookingProvider></WalletProvider></AuthProvider></ToastProvider></ThemeProvider>,
+    );
+  const enter = (v: string) => fireEvent.change(screen.getByLabelText("Promo code"), { target: { value: v } });
+  const apply = async () => { await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Apply code" })); }); };
+  it("normalises and validates code format", () => {
+    expect(normalizeCode(" ab c-12 ")).toBe("ABC-12");
+    expect(codeError("")).toBe("Enter a promo code");
+    expect(codeError("ab")).toMatch(/at least/);
+    expect(codeError("x".repeat(21))).toMatch(/at most/);
+    expect(codeError("AB<C>")).toMatch(/letters, numbers/);
+    expect(codeError("WELCOME10")).toBeUndefined();
+  });
+  it("is reachable from Account (passengers only) and from payment methods", () => {
+    const a = mount("/account", "passenger");
+    fireEvent.click(screen.getByRole("button", { name: /Promo codes/ }));
+    expect(screen.getByRole("heading", { name: "Promo codes", level: 1 })).toBeInTheDocument();
+    a.unmount();
+    const b = mount("/account", "driver");
+    expect(screen.queryByRole("button", { name: /Promo codes/ })).not.toBeInTheDocument();
+    b.unmount();
+    mount("/payment-methods", "passenger");
+    fireEvent.click(screen.getByRole("link", { name: "Promo codes" }));
+    expect(screen.getByRole("heading", { name: "Promo codes", level: 1 })).toBeInTheDocument();
+  });
+  it("shows a format error without calling anything", async () => {
+    mountPromo();
+    await apply();
+    expect(screen.getByText("Enter a promo code")).toBeInTheDocument();
+  });
+  it("with no service, a valid code is NOT applied and no discount is shown", async () => {
+    mountPromo();
+    enter("welcome10");
+    await apply();
+    expect(screen.getByRole("alert")).toHaveTextContent(/wasn't applied and nothing was changed/);
+    expect(screen.queryByText(/% off|discount applied|credit added/i)).not.toBeInTheDocument();
+    expect(screen.getByText("No active promos")).toBeInTheDocument();
+  });
+  it("a connected service gets the normalised code; only 'applied' shows success and clears the field", async () => {
+    const redeem = vi.fn().mockResolvedValue({ status: "applied", message: "10% off your next ride." });
+    mountPromo({ redeem });
+    enter(" welcome 10 ");
+    await apply();
+    expect(redeem).toHaveBeenCalledWith("WELCOME10");
+    expect(screen.getByText("10% off your next ride.")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Promo code")).toHaveValue("");
+  });
+  it("invalid, failed and throwing services show an error and keep the code", async () => {
+    const redeem = vi.fn()
+      .mockResolvedValueOnce({ status: "invalid", message: "That code isn't valid." })
+      .mockRejectedValueOnce(new Error("net"));
+    mountPromo({ redeem });
+    enter("BADCODE");
+    await apply();
+    expect(screen.getByRole("alert")).toHaveTextContent("That code isn't valid.");
+    expect(screen.getByLabelText("Promo code")).toHaveValue("BADCODE");
+    await apply();
+    expect(screen.getByRole("alert")).toHaveTextContent(/Something went wrong/);
+    expect(screen.queryByText(/% off|applied successfully/i)).not.toBeInTheDocument();
+  });
+  it("does not store the code on the device", async () => {
+    mountPromo();
+    enter("WELCOME10");
+    await apply();
+    expect(JSON.stringify({ ...localStorage })).not.toMatch(/WELCOME10/i);
   });
 });
 

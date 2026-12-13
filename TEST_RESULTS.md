@@ -45,3 +45,7 @@
 ## Payment methods management
 - Vitest: 165 passed (165), tsc clean. New tests (11): entry points and driver exclusion, set/clear default, stored default seeds bookings, card unavailable with no card fields, number save/normalise, invalid and duplicate numbers, remove confirmation (danger), 3-number limit, hostile storage, deposit pre-fill, sign-out clearing.
 - qa/shots.mjs on payment-methods, ride payment and account: 36 captures, no overflow, no touch targets under 44px. Light theme checked by eye at 390px; dark not individually inspected.
+
+## Promo codes
+- Vitest: 172 passed (172), tsc clean. New tests (7): format validation, entry points and driver exclusion, empty-code error, no-service path never shows a discount, connected-service success (normalised code, field cleared), invalid/throwing service, code not persisted.
+- qa/shots.mjs on promo, payment-methods and account: 36 captures, no overflow, no touch targets under 44px. Not individually inspected by eye.

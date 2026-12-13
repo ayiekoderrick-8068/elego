@@ -23,3 +23,5 @@
 - Cancel ride: needs a real ride/dispatch backend. Until then an arriving (sample) ride cannot be cancelled and says so. No cancellation fee logic or display, no reason storage, no driver notification, no refund handling. The cancel screen shows "Destination" when none was entered (inherited from the booking summary). Not compared with any Figma frame.
 
 - Payment methods: preferences are device-local and unverified; no card linking, tokenisation, removal of provider-held methods, or sync across devices (all need a payment provider/backend). The ride payment screen still lists "Debit / credit card" as selectable (inherited from the Figma board) even though cards are unavailable; selecting it cannot complete a real payment. Not compared with any Figma frame.
+
+- Promo codes need a promotions backend: redemption, validation, expiry, per-user limits and abuse protection must all be server-side (the client format check is only for typos). Nothing is applied to fares; there is no promo field on the ride/payment screens yet. Not compared with any Figma frame.
