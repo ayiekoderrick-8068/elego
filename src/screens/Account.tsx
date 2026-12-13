@@ -64,7 +64,7 @@ export function Account() {
             <ThemeControl />
           </GlassCard>
           <h2 className="menu__label">Support</h2>
-          <div className="menu"><Row icon="help" label="Help & support" to="/help" /></div>
+          <div className="menu"><Row icon="shield" label="Safety centre" to="/safety" /><Row icon="help" label="Help & support" to="/help" /></div>
           {role && <div className="menu" style={{ marginTop: 16 }}><Row icon="logout" label="Sign out" danger onClick={() => { signOut(); nav("/login", { replace: true }); }} /></div>}
         </div>
       </main>

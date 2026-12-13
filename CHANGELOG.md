@@ -99,3 +99,9 @@
 - Reached from a new "Vehicle details" row in the driver Account menu (not shown to passengers). The sample plate matches the sample driver's vehicle.
 - The screen states that statuses are not an official compliance check and that records aren't connected. Sample data; no Figma frame; not visually compared.
 - Dock fix: `/driver/ratings` and `/driver/vehicle` now highlight Account, and `/payout-history` (and its detail) highlights Wallet. Previously ratings highlighted Home and payout history highlighted nothing. Covered by new tests.
+
+## Safety centre
+- New `/safety` (available to everyone; drivers also see their dock): emergency numbers 999 and 112 as real `tel:` dial links, up to 5 trusted contacts stored ON THIS DEVICE only (name + Kenyan mobile, validated and normalised to +254, duplicates rejected, Call link, Remove with a red-styled confirmation), a "Live trip sharing — Not available yet" row, and static safety tips.
+- Reachable from Account -> Safety centre and from the previously inert "Safety" button on the live ride screen.
+- Honest by design: Elego does not notify trusted contacts, cannot contact emergency services and cannot share location; the screen says so. Contacts live in `elego.safety.contacts.v1`, are validated on load (corrupt or hostile data is dropped), and are cleared on sign-out like saved places.
+- No Figma frame for this screen; built from the design system, not visually compared.

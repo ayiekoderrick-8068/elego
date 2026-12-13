@@ -2,6 +2,7 @@ import { render, screen, fireEvent, act, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { SAMPLE_DRIVER, SAMPLE_DRIVER_TRIPS, SAMPLE_EARNINGS_DAYS, SAMPLE_VEHICLE, SAMPLE_WEEK } from "../demo/sample";
 import { docState } from "../screens/Vehicle";
+import { KEY as CONTACTS_KEY, contacts, normalizePhone } from "../safety/contacts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import { BookingProvider } from "../booking/BookingContext";
@@ -20,7 +21,7 @@ const mount = (path: string, role: Role | null = null, service?: PaymentService,
     <ThemeProvider><ToastProvider><AuthProvider initialRole={role} service={auth}><WalletProvider service={service}><BookingProvider><MemoryRouter initialEntries={[path]}><App /></MemoryRouter></BookingProvider></WalletProvider></AuthProvider></ToastProvider></ThemeProvider>,
   );
 
-beforeEach(() => { localStorage.clear(); places._reset(); delete document.documentElement.dataset.theme; delete document.documentElement.dataset.launched; resetSplashForTests(true); });
+beforeEach(() => { localStorage.clear(); places._reset(); contacts._reset(); delete document.documentElement.dataset.theme; delete document.documentElement.dataset.launched; resetSplashForTests(true); });
 
 describe("theme", () => {
   it("resolves system preference", () => {
@@ -723,6 +724,99 @@ describe("driver dock highlighting", () => {
   ])("%s highlights %s", (path, tab) => {
     mount(path, "driver");
     expect(screen.getByRole("link", { name: new RegExp(`^${tab}`) })).toHaveAttribute("aria-current", "page");
+  });
+});
+
+describe("safety centre", () => {
+  const seed = (list: unknown) => { localStorage.setItem(CONTACTS_KEY, JSON.stringify(list)); contacts._reset(); };
+  it("is available signed out or in, with real emergency dial links", () => {
+    mount("/safety");
+    expect(screen.getByRole("heading", { name: "Safety centre", level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Call 999, Police & emergency" })).toHaveAttribute("href", "tel:999");
+    expect(screen.getByRole("link", { name: "Call 112, General emergency" })).toHaveAttribute("href", "tel:112");
+    expect(screen.getByText(/can't contact emergency services/)).toBeInTheDocument();
+  });
+  it("says live trip sharing is unavailable and that contacts are not notified", () => {
+    mount("/safety", "passenger");
+    expect(screen.getByText("Not available yet")).toBeInTheDocument();
+    expect(screen.getByText(/does not notify them/)).toBeInTheDocument();
+  });
+  it("normalises Kenyan numbers and rejects others", () => {
+    expect(normalizePhone("0712 345 678")).toBe("+254712345678");
+    expect(normalizePhone("+254-112-345-678")).toBe("+254112345678");
+    expect(normalizePhone("254712345678")).toBe("+254712345678");
+    expect(normalizePhone("12345")).toBeNull();
+    expect(normalizePhone("0212345678")).toBeNull();
+  });
+  it("adds a trusted contact, persists it on-device, and offers a call link", () => {
+    mount("/safety", "passenger");
+    fireEvent.click(screen.getByRole("button", { name: "Add a trusted contact" }));
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Mum" } });
+    fireEvent.change(screen.getByLabelText("Mobile number"), { target: { value: "0712 345 678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add contact" }));
+    expect(screen.getByText("Mum")).toBeInTheDocument();
+    expect(screen.getByText("+254 712 345 678")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Call Mum" })).toHaveAttribute("href", "tel:+254712345678");
+    expect(JSON.parse(localStorage.getItem(CONTACTS_KEY)!)[0]).toMatchObject({ name: "Mum", phone: "+254712345678" });
+  });
+  it("validates name and number, and rejects duplicates", () => {
+    seed([{ id: "a", name: "Mum", phone: "+254712345678" }]);
+    mount("/safety", "passenger");
+    fireEvent.click(screen.getByRole("button", { name: "Add a trusted contact" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add contact" }));
+    expect(screen.getByText("Enter a name")).toBeInTheDocument();
+    expect(screen.getByText("Enter a valid Kenyan mobile number")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Also Mum" } });
+    fireEvent.change(screen.getByLabelText("Mobile number"), { target: { value: "0712345678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add contact" }));
+    expect(screen.getByText("That number is already added")).toBeInTheDocument();
+    expect(contacts.list()).toHaveLength(1);
+  });
+  it("asks before removing with a danger-styled confirm, and cancel keeps the contact", () => {
+    seed([{ id: "a", name: "Mum", phone: "+254712345678" }]);
+    mount("/safety", "passenger");
+    fireEvent.click(screen.getByRole("button", { name: "Remove Mum" }));
+    const dlg = screen.getByRole("alertdialog");
+    fireEvent.click(within(dlg).getByRole("button", { name: "Cancel" }));
+    expect(screen.getByText("Mum")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Remove Mum" }));
+    const confirm = within(screen.getByRole("alertdialog")).getByRole("button", { name: "Remove" });
+    expect(confirm).toHaveClass("btn--danger");
+    fireEvent.click(confirm);
+    expect(screen.queryByText("Mum")).not.toBeInTheDocument();
+    expect(screen.getByText("No trusted contacts yet")).toBeInTheDocument();
+  });
+  it("enforces the contact limit", () => {
+    seed(Array.from({ length: 5 }, (_, i) => ({ id: `c${i}`, name: `Person ${i}`, phone: `+25471234567${i}` })));
+    mount("/safety", "passenger");
+    expect(screen.getByRole("button", { name: /Limit of 5 reached/ })).toBeDisabled();
+    expect(contacts.add({ name: "Extra", phone: "0722000000" }).ok).toBe(false);
+  });
+  it("ignores corrupt or hostile stored data", () => {
+    seed([{ id: "a", name: "<img src=x onerror=alert(1)>", phone: "0712345678" }, { id: "b", name: "Bad", phone: "nope" }, { id: "a", name: "Dup id", phone: "0711111111" }, "junk", null]);
+    expect(contacts.list().map((c) => c.id)).toEqual(["a"]);
+    localStorage.setItem(CONTACTS_KEY, "{not json"); contacts._reset();
+    expect(contacts.list()).toEqual([]);
+  });
+  it("signing out clears trusted contacts from the device", () => {
+    seed([{ id: "a", name: "Mum", phone: "+254712345678" }]);
+    mount("/account", "passenger");
+    fireEvent.click(screen.getByRole("button", { name: /Sign out/ }));
+    expect(localStorage.getItem(CONTACTS_KEY)).toBeNull();
+    expect(contacts.list()).toEqual([]);
+  });
+  it("is reachable from Account and from the live ride Safety button", () => {
+    const a = mount("/account", "passenger");
+    fireEvent.click(screen.getByRole("button", { name: /Safety centre/ }));
+    expect(screen.getByRole("heading", { name: "Safety centre", level: 1 })).toBeInTheDocument();
+    a.unmount();
+    mount("/ride/tracking", "passenger");
+    fireEvent.click(screen.getByRole("button", { name: /Safety/ }));
+    expect(screen.getByRole("heading", { name: "Safety centre", level: 1 })).toBeInTheDocument();
+  });
+  it("drivers see it with their dock", () => {
+    mount("/safety", "driver");
+    expect(screen.getByRole("link", { name: /Wallet/ })).toBeInTheDocument();
   });
 });
 

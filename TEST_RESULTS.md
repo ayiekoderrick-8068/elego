@@ -33,3 +33,7 @@
 ## Driver vehicle details
 - Vitest: 133 passed (133), tsc clean. New tests: passenger denial, vehicle and document states, expiry boundaries (-1, 0, 30, 31), no edit controls, account entry for drivers only, plate consistency, and dock highlighting for seven driver routes.
 - qa/shots.mjs on vehicle and account: 24 captures, no overflow, no touch targets under 44px. Light and dark checked by eye at 390px.
+
+## Safety centre
+- Vitest: 144 passed (144), tsc clean. New tests: emergency tel links, unavailable/not-notified wording, phone normalisation, add/persist/call, validation and duplicates, remove confirmation (danger style, cancel keeps), 5-contact limit, hostile/corrupt storage, sign-out clearing, Account and ride-screen entry points, driver dock.
+- qa/shots.mjs on safety, account, live ride: 36 captures, no overflow, no touch targets under 44px. qa/safety.mjs captured empty, populated and form-error states in light and dark; populated (dark) and form errors (light) checked by eye at 390px. Dialing was not exercised on a real device.

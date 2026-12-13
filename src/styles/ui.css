@@ -468,3 +468,8 @@ a.txrow > svg:last-child { color: var(--text-2); flex: none; }
 .docs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }
 .docs__item { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 10px 16px; }
 .docs__item + .docs__item { border-top: 1px solid var(--border); }
+
+/* ---- Safety centre ---- */
+a.sos { color: inherit; text-decoration: none; min-height: 56px; }
+a.sos > svg:last-child { color: var(--text-2); flex: none; }
+.tips { margin: 0; padding: 0 0 0 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.45; color: var(--text-2); }

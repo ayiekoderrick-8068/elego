@@ -3,6 +3,7 @@ import { ForgotPassword, Login, Onboarding, Register, ResetPassword, VerifyOtp, 
 import { Account } from "./screens/Account";
 import { Activity, Receipt } from "./screens/Activity";
 import { DriverRatings } from "./screens/Ratings";
+import { Safety } from "./screens/Safety";
 import { DriverVehicle } from "./screens/Vehicle";
 import { DriverTripDetail, DriverTrips } from "./screens/DriverTrips";
 import { PayoutDetail, PayoutHistory } from "./screens/Payouts";
@@ -54,6 +55,7 @@ export default function App() {
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/profile/edit" element={<EditProfile />} />
         <Route path="/security" element={<Security />} />
+        <Route path="/safety" element={<Safety />} />
         <Route path="/help" element={<Help />} />
         <Route path="/wallet" element={<WalletHome />} />
         <Route path="/wallet/deposit" element={<Deposit />} />
