@@ -33,6 +33,7 @@ export function registerRides(app: FastifyInstance, db: Db, auth: AuthFn) {
     insert: db.prepare("INSERT INTO rides (id, passenger_id, pickup, destination, ride_type, payment, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 'searching', ?, ?)"),
     byId: db.prepare(`${sel} WHERE r.id = ?`),
     passengerActive: db.prepare(`${sel} WHERE r.passenger_id = ? AND r.status IN ${ACTIVE}`),
+    passengerLast: db.prepare(`${sel} WHERE r.passenger_id = ? ORDER BY r.updated_at DESC, r.created_at DESC LIMIT 1`),
     driverActive: db.prepare(`${sel} WHERE r.driver_id = ? AND r.status IN ${DRIVER_ACTIVE}`),
     open: db.prepare(`${sel} WHERE r.status = 'searching' ORDER BY r.created_at ASC LIMIT 20`),
     cancel: db.prepare("UPDATE rides SET status = 'cancelled', cancelled_by = 'passenger', cancel_reason = ?, updated_at = ? WHERE id = ? AND passenger_id = ? AND status IN ('searching','accepted','arrived')"),
@@ -67,6 +68,13 @@ export function registerRides(app: FastifyInstance, db: Db, auth: AuthFn) {
   app.get("/api/rides/current", async (req, reply) => {
     const a = need(req, reply, "passenger"); if (!a) return;
     const r = q.passengerActive.get(a.user.id) as unknown as Row | undefined;
+    return { ride: r ? view(r) : null };
+  });
+
+  // Most recent ride in any state, so the app can tell "completed" from "cancelled" once a ride is no longer active.
+  app.get("/api/rides/last", async (req, reply) => {
+    const a = need(req, reply, "passenger"); if (!a) return;
+    const r = q.passengerLast.get(a.user.id) as unknown as Row | undefined;
     return { ride: r ? view(r) : null };
   });
 

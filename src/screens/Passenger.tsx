@@ -4,6 +4,7 @@ import { useBooking, type PaymentMethod } from "../booking/BookingContext";
 import { useSavedPlaces } from "../places/store";
 import { useTheme } from "../theme/ThemeProvider";
 import { useRides } from "../rides/service";
+import { LiveRideTracking, LiveTripComplete } from "./RideLive";
 import {
   SAMPLE_DRIVER, SAMPLE_PLACES, SAMPLE_RECENT, SAMPLE_RIDES, SAMPLE_TRIP, SAMPLE_WALLET_BALANCE, kes,
 } from "../demo/sample";
@@ -320,6 +321,10 @@ export function FindingDriver() {
 
 /* 05 Live tracking — sample data preview until a dispatch/tracking service exists. */
 export function LiveTracking() {
+  const rides = useRides();
+  return rides.current && rides.last ? <LiveRideTracking /> : <SampleTracking />;
+}
+function SampleTracking() {
   const nav = useNavigate();
   const { booking } = useBooking();
   return (
@@ -352,6 +357,10 @@ export function LiveTracking() {
 
 /* 24 Trip complete */
 export function TripComplete() {
+  const rides = useRides();
+  return rides.last ? <LiveTripComplete /> : <SampleTripComplete />;
+}
+function SampleTripComplete() {
   const nav = useNavigate();
   const { booking } = useBooking();
   return (

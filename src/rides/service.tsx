@@ -13,7 +13,7 @@ export type CancelResult =
   | { status: "unavailable" | "failed"; message: string };
 export interface RideRequest { pickup: string; destination: string; rideType: string; payment: string }
 export type RideState = "searching" | "accepted" | "arrived" | "in_progress" | "completed" | "cancelled";
-export interface RideSnapshot { state: RideState; driverName?: string }
+export interface RideSnapshot { state: RideState; driverName?: string; pickup?: string; destination?: string; payment?: string }
 export type RequestResult = { status: "ok"; ride: RideSnapshot } | { status: "unavailable" | "failed"; message: string };
 export type CurrentResult = { status: "ok"; ride: RideSnapshot | null } | { status: "unavailable" | "failed"; message: string };
 export interface RideService {
@@ -22,6 +22,8 @@ export interface RideService {
   request?(req: RideRequest): Promise<RequestResult>;
   /** The signed-in rider ride in progress (matched driver, progress), or null. */
   current?(): Promise<CurrentResult>;
+  /** The most recent ride in any state, to tell a finished trip from a cancelled one. */
+  last?(): Promise<CurrentResult>;
 }
 
 export const unavailableRideService: RideService = {};

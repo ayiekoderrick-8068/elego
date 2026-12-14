@@ -133,3 +133,8 @@
 - App: DriverService boundary + HTTP implementation. Dashboard, Request, Pickup and Active ride use real requests and trip steps when connected (accept, arrived, start, complete), and keep the labelled sample flow when not.
 - Live driver screens show no sample passenger, fare or route; fare reads as not set until pricing exists.
 - Verified end to end against the running server (passenger request, driver accept, arrived, in_progress, completed). 188 app tests, 30 server tests.
+
+## Unreleased - passenger live tracking
+- Server: GET /api/rides/last (most recent ride, any state) so the app can tell completed from cancelled.
+- App: Live tracking and Trip complete follow the real ride when a ride service is connected (driver name, stage, cancel only while allowed). No sample ETA, vehicle, distance or fare; fare reads as not set; trip complete says payment is not connected. Sample screens remain when no service.
+- 196 app tests, 31 server tests.

@@ -56,6 +56,24 @@ describe("requesting a ride", () => {
   });
 });
 
+describe("last ride", () => {
+  it("reports completed or cancelled once the ride is no longer active, and only to its owner", async () => {
+    const a = await passenger("0712000001"), b = await passenger("0712000002"), d = await driver();
+    expect((await call("GET", "/api/rides/last", a)).json().ride).toBeNull();
+    const id = (await call("POST", "/api/rides", a, body)).json().ride.id;
+    await call("POST", `/api/driver/rides/${id}/accept`, d);
+    for (const s of ["arrived", "in_progress", "completed"]) await call("POST", `/api/driver/rides/${id}/status`, d, { status: s });
+    expect((await call("GET", "/api/rides/current", a)).json().ride).toBeNull();
+    expect((await call("GET", "/api/rides/last", a)).json().ride).toMatchObject({ id, status: "completed", driver: { name: "Dina Driver" } });
+    expect((await call("GET", "/api/rides/last", b)).json().ride).toBeNull();
+    await call("POST", "/api/rides", a, body);
+    await call("POST", "/api/rides/current/cancel", a, {});
+    expect((await call("GET", "/api/rides/last", a)).json().ride.status).toBe("cancelled");
+    expect((await call("GET", "/api/rides/last")).statusCode).toBe(401);
+    expect((await call("GET", "/api/rides/last", d)).statusCode).toBe(403);
+  });
+});
+
 describe("cancelling", () => {
   it("cancels the caller's own searching ride, frees them to book again, and records the reason", async () => {
     const p = await passenger();
