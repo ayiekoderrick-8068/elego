@@ -1,0 +1,43 @@
+# Single-host deployment: the app behind Caddy, which terminates TLS (automatic HTTPS).
+#   docker compose --env-file .env.production up -d --build
+# See docs/DEPLOYMENT.md. Nothing here contains secrets; values come from .env.production.
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:?set ALLOWED_ORIGINS in .env.production}
+      TRUST_PROXY: "true" # we are behind Caddy, so rate limits see the real client IP
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+    volumes:
+      - elego-data:/data
+    expose:
+      - "8787"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      ELEGO_DOMAIN: ${ELEGO_DOMAIN:?set ELEGO_DOMAIN in .env.production}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env.production}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  elego-data:
+  caddy-data:
+  caddy-config:

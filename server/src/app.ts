@@ -10,6 +10,7 @@ import { registerRides } from "./rides.js";
 import { registerMessages } from "./messages.js";
 import { registerSync } from "./sync.js";
 import { registerAccount, type ConfirmResult } from "./account.js";
+import { registerStatic } from "./static.js";
 
 export interface AppOptions {
   db: Db;
@@ -18,6 +19,10 @@ export interface AppOptions {
   /** true in production: cookies are marked Secure. */
   secureCookies?: boolean;
   logger?: boolean;
+  /** Trust X-Forwarded-* from the reverse proxy in front of the server (true only when behind one). */
+  trustProxy?: boolean;
+  /** Directory of the built web app to serve (with SPA fallback + CSP). Omit in dev, where Vite serves it. */
+  staticDir?: string;
   limits?: { login?: number; register?: number; message?: number; sync?: number; account?: number; windowMs?: number };
 }
 
@@ -41,9 +46,14 @@ export function buildApp(opts: AppOptions) {
   const app = Fastify({
     logger: opts.logger ? { level: "info", redact: ["req.headers.cookie", "req.headers.authorization", "res.headers['set-cookie']"] } : false,
     bodyLimit: 10 * 1024,
+    trustProxy: opts.trustProxy ?? false,
   });
 
-  void app.register(helmet, { contentSecurityPolicy: false });
+  void app.register(helmet, {
+    contentSecurityPolicy: opts.staticDir
+      ? { directives: { defaultSrc: ["'self'"], scriptSrc: ["'self'"], styleSrc: ["'self'", "'unsafe-inline'"], imgSrc: ["'self'", "data:", "blob:"], fontSrc: ["'self'"], connectSrc: ["'self'"], objectSrc: ["'none'"], baseUri: ["'self'"], formAction: ["'self'"], frameAncestors: ["'none'"] } }
+      : false,
+  });
   void app.register(cookie);
   void app.register(rateLimit, { global: false });
 
@@ -206,6 +216,8 @@ export function buildApp(opts: AppOptions) {
   });
 
   });
+
+  if (opts.staticDir) registerStatic(app, opts.staticDir);
 
   return app;
 }

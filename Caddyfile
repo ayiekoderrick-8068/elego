@@ -1,0 +1,9 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$ELEGO_DOMAIN} {
+	encode zstd gzip
+	# The app container is only reachable through this proxy; it never has a public port.
+	reverse_proxy app:8787
+}

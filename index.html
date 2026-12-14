@@ -10,17 +10,8 @@
       html[data-theme="dark"]:not([data-launched]), html[data-theme="dark"]:not([data-launched]) body { background: #092C20; }
     </style>
     <title>Elego — Liquid Mobility</title>
-    <script>
-      // Apply stored theme before first paint to avoid a flash of the wrong theme.
-      (function () {
-        try {
-          var p = localStorage.getItem("elego.theme") || "system";
-          var dark = p === "dark" || (p === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-          document.documentElement.dataset.theme = dark ? "dark" : "light";
-          if (dark) document.querySelector('meta[name="theme-color"]').setAttribute("content", "#092C20");
-        } catch (e) {}
-      })();
-    </script>
+    <!-- Applies the stored theme before first paint. External (not inline) so a strict CSP can forbid inline scripts. -->
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

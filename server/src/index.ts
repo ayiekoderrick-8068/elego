@@ -1,16 +1,41 @@
 import { openDb } from "./db.js";
 import { buildApp } from "./app.js";
+import { loadConfig, type Config } from "./config.js";
 
-const prod = process.env.NODE_ENV === "production";
-const db = openDb(process.env.DATABASE_PATH ?? "data/elego.db");
-const allowedOrigins = process.env.ALLOWED_ORIGINS?.split(",").map((s) => s.trim()).filter(Boolean);
+let cfg: Config;
+try {
+  cfg = loadConfig(process.env);
+} catch (err) {
+  console.error(`Configuration error: ${(err as Error).message}`);
+  process.exit(1);
+}
 
-const app = buildApp({ db, allowedOrigins, secureCookies: prod, logger: true });
-const port = Number(process.env.PORT ?? 8787);
+const db = openDb(cfg.databasePath);
+const app = buildApp({
+  db,
+  allowedOrigins: cfg.allowedOrigins,
+  secureCookies: cfg.production,
+  trustProxy: cfg.trustProxy,
+  staticDir: cfg.staticDir,
+  logger: true,
+});
+
 // Bind to loopback by default; a deployment must opt in to exposing it (and sit behind TLS).
-const host = process.env.HOST ?? "127.0.0.1";
-
-app.listen({ port, host }).catch((err) => {
+app.listen({ port: cfg.port, host: cfg.host }).catch((err) => {
   app.log.error(err);
   process.exit(1);
 });
+
+// Graceful shutdown: stop accepting requests, let in-flight ones finish, then close the database.
+let stopping = false;
+for (const sig of ["SIGTERM", "SIGINT"] as const) {
+  process.on(sig, () => {
+    if (stopping) return;
+    stopping = true;
+    app.log.info({ sig }, "shutting down");
+    app.close().then(
+      () => { db.close(); process.exit(0); },
+      (err) => { app.log.error(err); process.exit(1); },
+    );
+  });
+}
