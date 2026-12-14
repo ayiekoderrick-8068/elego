@@ -4,6 +4,7 @@ import { QUICK_REPLIES, SAMPLE_DRIVER, SAMPLE_MESSAGES, SAMPLE_REQUEST } from ".
 import { useMessaging } from "../messages/service";
 import { Header } from "../ui/components";
 import { Icon } from "../ui/Icon";
+import { LiveMessages } from "./MessagesLive";
 
 type Status = "sending" | "sent" | "failed";
 interface Msg { id: string; from: "me" | "them"; text: string; time: string; status?: Status; error?: string }
@@ -12,6 +13,9 @@ const now = () => new Date().toLocaleTimeString("en-KE", { hour: "2-digit", minu
 
 /* 35 Messages — trip chat. History is DEMO; a message is "sent" only when the messaging service confirms it. */
 export function Messages() {
+  return useMessaging().list ? <LiveMessages /> : <SampleMessages />;
+}
+function SampleMessages() {
   const { role } = useAuth();
   const svc = useMessaging();
   const other = role === "driver" ? SAMPLE_REQUEST.passenger : SAMPLE_DRIVER.name;

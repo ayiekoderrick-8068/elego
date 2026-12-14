@@ -54,6 +54,16 @@ export function openDb(path: string): Db {
       created_at   INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS ratings_driver ON ratings(driver_id, created_at);
+    CREATE TABLE IF NOT EXISTS messages (
+      id         TEXT PRIMARY KEY,
+      ride_id    TEXT NOT NULL REFERENCES rides(id),
+      sender_id  TEXT NOT NULL REFERENCES users(id),
+      body       TEXT NOT NULL,
+      client_id  TEXT,
+      created_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS messages_ride ON messages(ride_id, created_at);
+    CREATE UNIQUE INDEX IF NOT EXISTS messages_client ON messages(sender_id, client_id) WHERE client_id IS NOT NULL;
   `);
   return db;
 }

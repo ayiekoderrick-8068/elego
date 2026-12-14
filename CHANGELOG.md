@@ -147,3 +147,7 @@
 ## Unreleased - ratings
 - Server: ratings table (one per completed ride, not editable); POST /api/rides/:id/rating (rider only, completed trips only, validated stars/tags/comment); GET /api/driver/ratings (distribution, average, recent reviews, rider first name only). The rider sees their own rating on last/history; drivers never get it through passenger routes. 43 server tests.
 - App: Rate screen saves through the server and thanks the rider only after it confirms (nothing preselected, star required, server reasons shown); trip complete offers the review only while it can be given; driver Ratings shows the real summary and reviews with an honest empty state. Sample screens remain when not connected. 222 app tests.
+
+## Unreleased - messages
+- Server: trip chat (GET/POST /api/messages). Exists only for the caller own ACTIVE ride with a driver; only the two parties can read or write; the client never names a ride; 1-500 chars; rate-limited; clientId makes retries idempotent; closes when the trip ends. Rider sees the driver name, driver sees the rider first name only. 52 server tests.
+- App: Messages screen follows the server (polls every 3s); a message is Sent only after the server confirms, failed ones can be retried without duplicates, closed state when there is no active trip. Labelled sample chat remains when not connected. 229 app tests.
