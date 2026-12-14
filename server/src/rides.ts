@@ -14,7 +14,7 @@ const ACTIVE = "('searching','accepted','arrived','in_progress')";
 const DRIVER_ACTIVE = "('accepted','arrived','in_progress')";
 const NEXT: Record<string, string> = { accepted: "arrived", arrived: "in_progress", in_progress: "completed" };
 
-interface Row { id: string; passenger_id: string; driver_id: string | null; pickup: string; destination: string; ride_type: string; payment: string; status: string; created_at: number; updated_at: number; driver_name?: string | null }
+interface Row { id: string; passenger_id: string; driver_id: string | null; pickup: string; destination: string; ride_type: string; payment: string; status: string; created_at: number; updated_at: number; driver_name?: string | null; rider_name?: string | null }
 type Authed = { user: { id: string; role: "passenger" | "driver" } };
 type AuthFn = (req: FastifyRequest) => Authed | null;
 
@@ -34,6 +34,8 @@ export function registerRides(app: FastifyInstance, db: Db, auth: AuthFn) {
     byId: db.prepare(`${sel} WHERE r.id = ?`),
     passengerActive: db.prepare(`${sel} WHERE r.passenger_id = ? AND r.status IN ${ACTIVE}`),
     passengerLast: db.prepare(`${sel} WHERE r.passenger_id = ? ORDER BY r.updated_at DESC, r.created_at DESC LIMIT 1`),
+    historyPassenger: db.prepare(`${sel} WHERE r.passenger_id = ? AND r.status IN ('completed','cancelled') ORDER BY r.updated_at DESC LIMIT 50`),
+    historyDriver: db.prepare("SELECT r.*, p.name AS rider_name FROM rides r JOIN users p ON p.id = r.passenger_id WHERE r.driver_id = ? AND r.status IN ('completed','cancelled') ORDER BY r.updated_at DESC LIMIT 50"),
     driverActive: db.prepare(`${sel} WHERE r.driver_id = ? AND r.status IN ${DRIVER_ACTIVE}`),
     open: db.prepare(`${sel} WHERE r.status = 'searching' ORDER BY r.created_at ASC LIMIT 20`),
     cancel: db.prepare("UPDATE rides SET status = 'cancelled', cancelled_by = 'passenger', cancel_reason = ?, updated_at = ? WHERE id = ? AND passenger_id = ? AND status IN ('searching','accepted','arrived')"),
@@ -76,6 +78,18 @@ export function registerRides(app: FastifyInstance, db: Db, auth: AuthFn) {
     const a = need(req, reply, "passenger"); if (!a) return;
     const r = q.passengerLast.get(a.user.id) as unknown as Row | undefined;
     return { ride: r ? view(r) : null };
+  });
+
+  // Finished rides (completed or cancelled) for whoever is signed in: rides they booked, or rides they drove.
+  // A driver sees the rider's FIRST name only. No fares: pricing doesn't exist yet.
+  app.get("/api/rides/history", async (req, reply) => {
+    const a = auth(req);
+    if (!a) return reply.code(401).send({ message: "Not signed in." });
+    if (a.user.role === "driver") {
+      const rows = q.historyDriver.all(a.user.id) as unknown as Row[];
+      return { trips: rows.map((r) => ({ ...view(r), rider: (r.rider_name ?? "").trim().split(/\s+/)[0] || "Rider" })) };
+    }
+    return { trips: (q.historyPassenger.all(a.user.id) as unknown as Row[]).map(view) };
   });
 
   app.post("/api/rides/current/cancel", async (req, reply) => {

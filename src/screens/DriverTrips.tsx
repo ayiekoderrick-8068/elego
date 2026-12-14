@@ -3,6 +3,8 @@ import { SAMPLE_DRIVER_TRIPS, kes, type SampleDriverTrip } from "../demo/sample"
 import { Button, Dock, DRIVER_TABS, EmptyState, GlassCard, Header, HeroCard } from "../ui/components";
 import { KeyValueCard } from "../ui/ride";
 import { Icon } from "../ui/Icon";
+import { useDriverService } from "../driver/service";
+import { DriverTripDetailLive, DriverTripsLive } from "./TripsLive";
 
 type Status = "all" | SampleDriverTrip["status"];
 type Period = "any" | "1" | "7";
@@ -12,6 +14,9 @@ const DAYS = ["Today", "Yesterday", "Earlier"] as const;
 
 /* Driver trip history. Sample trips (DEMO): no trips service exists. Filters live in the URL and are validated. Route is driver-gated (UI only). */
 export function DriverTrips() {
+  return useDriverService().history ? <DriverTripsLive /> : <SampleDriverTrips />;
+}
+function SampleDriverTrips() {
   const [params, setParams] = useSearchParams();
   const rawS = params.get("status"), rawP = params.get("period");
   const status: Status = STATUSES.includes(rawS as Status) ? (rawS as Status) : "all";
@@ -79,6 +84,9 @@ export function DriverTrips() {
 
 /* Driver trip detail. Sample trip (DEMO): no trips service exists. Shows only a rider's first name. Route is driver-gated (UI only). */
 export function DriverTripDetail() {
+  return useDriverService().history ? <DriverTripDetailLive /> : <SampleDriverTripDetail />;
+}
+function SampleDriverTripDetail() {
   const { id } = useParams();
   const nav = useNavigate();
   const t = SAMPLE_DRIVER_TRIPS.find((x) => x.id === id);

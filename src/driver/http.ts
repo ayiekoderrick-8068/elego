@@ -1,3 +1,4 @@
+import { fetchHistory } from "../rides/http";
 import type { DriverResult, DriverRide, DriverService } from "./service";
 
 /** DriverService backed by the Elego server. */
@@ -22,6 +23,7 @@ export function createHttpDriverService(base = "/api"): DriverService {
   }
   const ride = (j: Wire) => j.ride ?? undefined;
   return {
+    history: () => fetchHistory(base),
     requests: () => call("GET", "/driver/requests", (j) => j.requests),
     current: () => call("GET", "/driver/rides/current", (j) => (j.ride === undefined ? undefined : j.ride)),
     accept: (id) => call("POST", `/driver/rides/${encodeURIComponent(id)}/accept`, ride, {}),

@@ -3,10 +3,12 @@ import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-r
 import { useAuth } from "../auth/AuthContext";
 import { useBooking } from "../booking/BookingContext";
 import { SAMPLE_TRIPS, SAMPLE_TRIP, kes, type SampleTrip } from "../demo/sample";
-import { Button, Chip, Dock, DRIVER_TABS, EmptyState, GlassCard, Header } from "../ui/components";
+import { Button, Chip, Dock, DRIVER_TABS, EmptyState, ErrorState, GlassCard, Header } from "../ui/components";
 import { Icon } from "../ui/Icon";
 import { KeyValueCard } from "../ui/ride";
 import { useToast } from "../ui/Toast";
+import { useRides } from "../rides/service";
+import { LiveReceipt, toSampleTrip, useTrips } from "./TripsLive";
 import { advancedCount, applyFilters, isFiltered, parseFilters, serializeFilters, PAYMENTS, type PeriodFilter, type TripFilters } from "../lib/tripFilters";
 
 const DAYS = ["Today", "Yesterday", "Earlier"] as const;
@@ -16,16 +18,36 @@ const PERIODS: [PeriodFilter, string][] = [["any", "Any time"], ["7", "Last 7 da
 /** Drivers have their own trip history (the sample trips here are rides taken as a passenger). */
 export function Activity() {
   const { role } = useAuth();
-  return role === "driver" ? <Navigate to="/driver/trips" replace /> : <PassengerActivity />;
+  return role === "driver" ? <Navigate to="/driver/trips" replace /> : <PassengerActivityLoader />;
 }
 
-function PassengerActivity() {
+/** With a connected ride service the list is what the server recorded; otherwise it is the labelled sample list. */
+function PassengerActivityLoader() {
+  const rides = useRides();
+  const state = useTrips(rides.history);
+  if (!rides.history) return <ActivityView trips={SAMPLE_TRIPS} live={false} />;
+  if (state.kind === "ok") return <ActivityView trips={state.trips.map((t) => toSampleTrip(t))} live />;
+  return (
+    <>
+      <main className="screen screen--with-dock">
+        <Header title="Activity" back={false} />
+        <h1 className="screen__title" style={{ marginTop: 20 }}>Your trips</h1>
+        {state.kind === "loading"
+          ? <p className="screen__sub" role="status">Loading your trips…</p>
+          : <div style={{ marginTop: 20 }}><ErrorState title="Couldn't load your trips" body={state.message} /></div>}
+      </main>
+      <Dock />
+    </>
+  );
+}
+
+function ActivityView({ trips, live }: { trips: SampleTrip[]; live: boolean }) {
   const { role } = useAuth();
   const [params, setParams] = useSearchParams();
   const filters = useMemo(() => parseFilters(params), [params]);
   const [open, setOpen] = useState(() => advancedCount(filters) > 0);
   const set = (patch: Partial<TripFilters>) => setParams(serializeFilters({ ...filters, ...patch }), { replace: true });
-  const list = applyFilters(SAMPLE_TRIPS, filters);
+  const list = applyFilters(trips, filters);
   const days = DAYS.filter((d) => list.some((t) => t.day === d));
   const n = advancedCount(filters);
   return (
@@ -33,7 +55,7 @@ function PassengerActivity() {
       <main className="screen screen--with-dock">
         <Header title="Activity" back={false} />
         <h1 className="screen__title" style={{ marginTop: 20 }}>Your trips</h1>
-        <p className="screen__sub">Past rides and receipts. <span>Sample data — trip history isn't connected yet.</span></p>
+        <p className="screen__sub">Past rides and receipts. {!live && <span>Sample data — trip history isn't connected yet.</span>}</p>
         <div className="search" style={{ marginTop: 20 }}>
           <Icon name="search" size={20} />
           <input className="search__input" type="search" aria-label="Search trips" placeholder="Search pickup or drop-off" maxLength={60} value={filters.q} onChange={(e) => set({ q: e.target.value })} />
@@ -72,18 +94,18 @@ function PassengerActivity() {
                 <Link key={t.id} to={`/receipt/${t.id}`} className="txrow trip" aria-label={`${t.pickup} to ${t.dropoff}, ${t.status}`}>
                   <span className="item__icon"><Icon name="car" size={20} /></span>
                   <span className="row__main"><span className="row__title">{t.pickup} → {t.dropoff}</span><span className="row__sub">{t.when}</span></span>
-                  {t.status === "completed" ? <span className="txrow__amt">{kes(t.fare)}</span> : <span className="chip chip--muted">Cancelled</span>}
+                  {t.status === "completed" ? (live ? <span className="chip chip--paid">Completed</span> : <span className="txrow__amt">{kes(t.fare)}</span>) : <span className="chip chip--muted">Cancelled</span>}
                 </Link>
               ))}
             </div>
           </section>
         ))}
-        {!days.length && (
+        {!days.length && (live && trips.length === 0 ? <EmptyState title="No trips yet" body="Rides you take will appear here." /> : (
           <>
             <EmptyState title="No trips match" body="Try changing or clearing your filters." />
             {isFiltered(filters) && <Button variant="secondary" style={{ marginTop: 12 }} onClick={() => setParams({}, { replace: true })}>Clear filters</Button>}
           </>
-        )}
+        ))}
       </main>
       <Dock tabs={role === "driver" ? DRIVER_TABS : undefined} />
     </>
@@ -95,6 +117,10 @@ function PassengerActivity() {
  * booking. There is no receipt service, so this is an on-screen summary only (not a tax invoice) and has no reference number.
  */
 export function Receipt() {
+  const rides = useRides();
+  return rides.history ? <LiveReceipt /> : <SampleReceipt />;
+}
+function SampleReceipt() {
   const { id } = useParams();
   const nav = useNavigate();
   const toast = useToast();

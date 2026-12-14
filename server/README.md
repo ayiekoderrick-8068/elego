@@ -14,3 +14,4 @@ Fastify + SQLite (node:sqlite, Node 22.5+). Auth only so far: register, login, l
 - Driver: GET /api/driver/requests, GET /api/driver/rides/current, POST /api/driver/rides/:id/accept, POST /api/driver/rides/:id/status (arrived, in_progress, completed in order).
 - One active ride per passenger and per driver (enforced by unique indexes). Roles and ownership are checked on every route; drivers never see passenger contact details.
 - Fares are not handled yet: pricing needs a distance source and a pricing decision, and the server will never trust a client-sent fare.
+- Trips: GET /api/rides/history (passenger: rides booked; driver: rides driven, rider first name only). Finished rides only, newest 50.

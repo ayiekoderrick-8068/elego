@@ -16,6 +16,12 @@ export type RideState = "searching" | "accepted" | "arrived" | "in_progress" | "
 export interface RideSnapshot { state: RideState; driverName?: string; pickup?: string; destination?: string; payment?: string }
 export type RequestResult = { status: "ok"; ride: RideSnapshot } | { status: "unavailable" | "failed"; message: string };
 export type CurrentResult = { status: "ok"; ride: RideSnapshot | null } | { status: "unavailable" | "failed"; message: string };
+/** A finished ride (completed or cancelled) as recorded by the server. There is no fare: pricing isn't connected. */
+export interface TripRecord {
+  id: string; status: "completed" | "cancelled"; pickup: string; destination: string; payment: string;
+  driverName?: string; /** first name only, driver view */ riderName?: string; finishedAt: number;
+}
+export type HistoryResult = { status: "ok"; trips: TripRecord[] } | { status: "unavailable" | "failed"; message: string };
 export interface RideService {
   cancel?(req: CancelRequest): Promise<CancelResult>;
   /** Create a real ride request. Absent => nothing is sent to anyone. */
@@ -24,6 +30,8 @@ export interface RideService {
   current?(): Promise<CurrentResult>;
   /** The most recent ride in any state, to tell a finished trip from a cancelled one. */
   last?(): Promise<CurrentResult>;
+  /** Finished rides for the signed-in rider, newest first. Absent => trip history isn't connected. */
+  history?(): Promise<HistoryResult>;
 }
 
 export const unavailableRideService: RideService = {};

@@ -138,3 +138,8 @@
 - Server: GET /api/rides/last (most recent ride, any state) so the app can tell completed from cancelled.
 - App: Live tracking and Trip complete follow the real ride when a ride service is connected (driver name, stage, cancel only while allowed). No sample ETA, vehicle, distance or fare; fare reads as not set; trip complete says payment is not connected. Sample screens remain when no service.
 - 196 app tests, 31 server tests.
+
+## Unreleased - trip history
+- Server: GET /api/rides/history (finished rides for the signed-in passenger or driver; drivers see the rider first name only; no fares). 36 server tests.
+- App: Activity, Receipt, driver Trips and Trip detail show what the server recorded when a service is connected (no sample fare, distance, vehicle or reference). Loading, empty and error states. Sample screens remain when not connected.
+- 211 app tests.

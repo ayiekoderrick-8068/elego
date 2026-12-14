@@ -1,5 +1,5 @@
 import { createContext, useContext, type ReactNode } from "react";
-import type { RideState } from "../rides/service";
+import type { HistoryResult, RideState } from "../rides/service";
 
 /**
  * Driver dispatch boundary. With no service the driver screens show clearly-labelled sample data and never
@@ -15,6 +15,8 @@ export interface DriverService {
   current?(): Promise<DriverResult<DriverRide | null>>;
   accept?(id: string): Promise<DriverResult<DriverRide>>;
   advance?(id: string, to: TripStep): Promise<DriverResult<DriverRide>>;
+  /** Rides this driver drove (completed or cancelled), newest first. Riders appear by first name only. */
+  history?(): Promise<HistoryResult>;
 }
 
 export const unavailableDriverService: DriverService = {};
