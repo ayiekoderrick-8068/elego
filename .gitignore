@@ -9,3 +9,4 @@ coverage
 test-results
 qa/out
 *.tsbuildinfo
+server/data

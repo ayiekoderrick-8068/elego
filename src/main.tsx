@@ -10,14 +10,17 @@ import { ToastProvider } from "./ui/Toast";
 import { BookingProvider } from "./booking/BookingContext";
 import { AuthProvider, type Role } from "./auth/AuthContext";
 import { WalletProvider } from "./payments/WalletContext";
+import { createHttpAuthService } from "./auth/http";
 
+// API base: same-origin "/api" (Vite proxies it to the server in dev); set VITE_API_URL for a hosted server.
+const authService = createHttpAuthService(import.meta.env.VITE_API_URL ?? "/api");
 const previewRole = (import.meta.env.DEV ? import.meta.env.VITE_PREVIEW_ROLE : undefined) as Role | undefined;
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ThemeProvider>
       <ToastProvider>
-        <AuthProvider initialRole={previewRole ?? null}><WalletProvider><BookingProvider>
+        <AuthProvider initialRole={previewRole ?? null} service={authService}><WalletProvider><BookingProvider>
           <BrowserRouter>
             <App />
           </BrowserRouter>

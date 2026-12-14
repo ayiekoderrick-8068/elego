@@ -129,7 +129,7 @@ export function Login() {
 export function Register() {
   const nav = useNavigate();
   const toast = useToast();
-  const { service } = useAuth();
+  const { service, signIn } = useAuth();
   const [f, setF] = useState({ name: "", phone: "", email: "", pw: "", pw2: "" });
   const [terms, setTerms] = useState(false);
   const [errs, setErrs] = useState<Record<string, string | undefined>>({});
@@ -153,7 +153,11 @@ export function Register() {
     setBusy(true);
     try {
       const res = await service.register({ name: f.name.trim(), phone: f.phone.replace(/[\s-]/g, ""), email: f.email.trim() || undefined, password: f.pw });
-      if (res.ok) nav("/verify-otp?purpose=register");
+      if (res.ok) {
+        // A server that signs the new user in returns their role; otherwise continue to the code step.
+        if (res.data && res.data.role) { signIn(res.data.role); nav("/home", { replace: true }); }
+        else nav("/verify-otp?purpose=register");
+      }
       else setError(res.message);
     } catch { setError("Something went wrong. Please try again."); }
     finally { setBusy(false); }

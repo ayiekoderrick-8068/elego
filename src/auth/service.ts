@@ -9,7 +9,8 @@ export type OtpPurpose = "register" | "reset";
 
 export interface AuthService {
   signIn(req: { id: string; password: string; role: Role }): Promise<Result<{ role: Role }>>;
-  register(req: { name: string; phone: string; email?: string; password: string }): Promise<Result>;
+  /** A returned role means the server created the account AND signed the user in (no code step needed). */
+  register(req: { name: string; phone: string; email?: string; password: string }): Promise<Result<{ role: Role } | void>>;
   requestOtp(req: { purpose: OtpPurpose }): Promise<Result>;
   verifyOtp(req: { purpose: OtpPurpose; code: string }): Promise<Result<{ role?: Role }>>;
   requestPasswordReset(req: { id: string }): Promise<Result>;
@@ -19,6 +20,8 @@ export interface AuthService {
    * Resolve `{ok:true,data:null}` for "no session". The role MUST come from the server.
    */
   restoreSession?(): Promise<Result<{ role: Role } | null>>;
+  /** Optional. End the session SERVER-side (invalidate the cookie/token). */
+  signOut?(): Promise<void>;
   /** Optional. Persist profile changes SERVER-side. Absent => the UI reports "not connected" and saves nothing. */
   updateProfile?(req: { name: string; phone: string; email?: string }): Promise<Result>;
   /** Optional. Must verify `current` server-side before changing the password and should revoke other sessions. */
