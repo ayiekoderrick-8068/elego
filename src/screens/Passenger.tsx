@@ -4,7 +4,7 @@ import { useBooking, type PaymentMethod } from "../booking/BookingContext";
 import { useSavedPlaces } from "../places/store";
 import { useTheme } from "../theme/ThemeProvider";
 import { useRides } from "../rides/service";
-import { LiveRideTracking, LiveTripComplete } from "./RideLive";
+import { LiveRateRide, LiveRideTracking, LiveTripComplete } from "./RideLive";
 import {
   SAMPLE_DRIVER, SAMPLE_PLACES, SAMPLE_RECENT, SAMPLE_RIDES, SAMPLE_TRIP, SAMPLE_WALLET_BALANCE, kes,
 } from "../demo/sample";
@@ -382,6 +382,10 @@ function SampleTripComplete() {
 
 /* 25 Rate ride */
 export function RateRide() {
+  const rides = useRides();
+  return rides.rate && rides.last ? <LiveRateRide /> : <SampleRateRide />;
+}
+function SampleRateRide() {
   const toast = useToast();
   const nav = useNavigate();
   const [stars, setStars] = useState(5);

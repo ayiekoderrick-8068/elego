@@ -10,6 +10,8 @@ export interface DriverRide { id: string; status: RideState; pickup: string; des
 export type DriverResult<T> = { status: "ok"; data: T } | { status: "unavailable" | "failed"; message: string };
 export type TripStep = "arrived" | "in_progress" | "completed";
 
+export interface RatingReview { id: string; stars: 1 | 2 | 3 | 4 | 5; comment: string | null; tags: string[]; createdAt: number; rider: string }
+export interface RatingsData { count: number; average: number | null; counts: Record<1 | 2 | 3 | 4 | 5, number>; reviews: RatingReview[] }
 export interface DriverService {
   requests?(): Promise<DriverResult<DriverRide[]>>;
   current?(): Promise<DriverResult<DriverRide | null>>;
@@ -17,6 +19,8 @@ export interface DriverService {
   advance?(id: string, to: TripStep): Promise<DriverResult<DriverRide>>;
   /** Rides this driver drove (completed or cancelled), newest first. Riders appear by first name only. */
   history?(): Promise<HistoryResult>;
+  /** This driver's real ratings and reviews. Absent => the ratings screen shows labelled sample data. */
+  ratings?(): Promise<DriverResult<RatingsData>>;
 }
 
 export const unavailableDriverService: DriverService = {};

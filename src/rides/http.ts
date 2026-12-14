@@ -1,13 +1,13 @@
-import type { CancelResult, CurrentResult, HistoryResult, RequestResult, RideService, RideSnapshot, RideState, TripRecord } from "./service";
+import type { CancelResult, CurrentResult, HistoryResult, RateResult, RequestResult, RideService, RideSnapshot, RideState, TripRecord } from "./service";
 
 /** RideService backed by the Elego server. Only reports success when the server confirms it. */
 const UNREACHABLE = "Can't reach the server. Check your connection and try again.";
 
-interface Wire { status: RideState; driver: { name: string } | null; pickup?: string; destination?: string; payment?: string }
-const snap = (r: Wire): RideSnapshot => ({ state: r.status, driverName: r.driver?.name, pickup: r.pickup, destination: r.destination, payment: r.payment });
+interface Wire { id?: string; rating?: number | null; status: RideState; driver: { name: string } | null; pickup?: string; destination?: string; payment?: string }
+const snap = (r: Wire): RideSnapshot => ({ id: r.id, rating: r.rating, state: r.status, driverName: r.driver?.name, pickup: r.pickup, destination: r.destination, payment: r.payment });
 
-interface WireTrip { id: string; status: "completed" | "cancelled"; pickup: string; destination: string; payment: string; driver?: { name: string } | null; rider?: string; updatedAt: number }
-export const toTrip = (t: WireTrip): TripRecord => ({ id: t.id, status: t.status, pickup: t.pickup, destination: t.destination, payment: t.payment, driverName: t.driver?.name, riderName: t.rider, finishedAt: t.updatedAt });
+interface WireTrip { id: string; status: "completed" | "cancelled"; pickup: string; destination: string; payment: string; driver?: { name: string } | null; rider?: string; updatedAt: number; rating?: number | null }
+export const toTrip = (t: WireTrip): TripRecord => ({ id: t.id, status: t.status, pickup: t.pickup, destination: t.destination, payment: t.payment, driverName: t.driver?.name, riderName: t.rider, finishedAt: t.updatedAt, rating: t.rating });
 
 /** Shared by the rider and driver services: GET /rides/history. */
 export async function fetchHistory(base: string): Promise<HistoryResult> {
@@ -46,6 +46,12 @@ export function createHttpRideService(base = "/api"): RideService {
       return { status: "failed", message: msg(r.json) };
     },
     history: () => fetchHistory(base),
+    async rate({ rideId, stars, tags, comment }): Promise<RateResult> {
+      const r = await call("POST", `/rides/${encodeURIComponent(rideId)}/rating`, { stars, tags, comment });
+      if (!r) return { status: "failed", message: UNREACHABLE };
+      if (r.ok) return { status: "ok" };
+      return { status: "failed", message: msg(r.json) };
+    },
     async last(): Promise<CurrentResult> {
       const r = await call("GET", "/rides/last");
       if (!r) return { status: "failed", message: UNREACHABLE };

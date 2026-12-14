@@ -143,3 +143,7 @@
 - Server: GET /api/rides/history (finished rides for the signed-in passenger or driver; drivers see the rider first name only; no fares). 36 server tests.
 - App: Activity, Receipt, driver Trips and Trip detail show what the server recorded when a service is connected (no sample fare, distance, vehicle or reference). Loading, empty and error states. Sample screens remain when not connected.
 - 211 app tests.
+
+## Unreleased - ratings
+- Server: ratings table (one per completed ride, not editable); POST /api/rides/:id/rating (rider only, completed trips only, validated stars/tags/comment); GET /api/driver/ratings (distribution, average, recent reviews, rider first name only). The rider sees their own rating on last/history; drivers never get it through passenger routes. 43 server tests.
+- App: Rate screen saves through the server and thanks the rider only after it confirms (nothing preselected, star required, server reasons shown); trip complete offers the review only while it can be given; driver Ratings shows the real summary and reviews with an honest empty state. Sample screens remain when not connected. 222 app tests.

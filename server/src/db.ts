@@ -44,6 +44,16 @@ export function openDb(path: string): Db {
     );
     CREATE UNIQUE INDEX IF NOT EXISTS rides_one_active_per_passenger ON rides(passenger_id) WHERE status IN ('searching','accepted','arrived','in_progress');
     CREATE UNIQUE INDEX IF NOT EXISTS rides_one_active_per_driver ON rides(driver_id) WHERE driver_id IS NOT NULL AND status IN ('accepted','arrived','in_progress');
+    CREATE TABLE IF NOT EXISTS ratings (
+      ride_id      TEXT PRIMARY KEY REFERENCES rides(id),
+      passenger_id TEXT NOT NULL REFERENCES users(id),
+      driver_id    TEXT NOT NULL REFERENCES users(id),
+      stars        INTEGER NOT NULL CHECK (stars BETWEEN 1 AND 5),
+      tags         TEXT NOT NULL DEFAULT '[]',
+      comment      TEXT,
+      created_at   INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS ratings_driver ON ratings(driver_id, created_at);
   `);
   return db;
 }

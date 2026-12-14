@@ -1,9 +1,9 @@
 import { fetchHistory } from "../rides/http";
-import type { DriverResult, DriverRide, DriverService } from "./service";
+import type { DriverResult, DriverRide, DriverService, RatingsData } from "./service";
 
 /** DriverService backed by the Elego server. */
 const UNREACHABLE = "Can't reach the server. Check your connection and try again.";
-type Wire = { message?: unknown; ride?: DriverRide | null; requests?: DriverRide[] };
+type Wire = { message?: unknown; ride?: DriverRide | null; requests?: DriverRide[]; counts?: unknown; reviews?: unknown };
 
 export function createHttpDriverService(base = "/api"): DriverService {
   async function call<T>(method: string, path: string, pick: (j: Wire) => T | undefined, body?: unknown): Promise<DriverResult<T>> {
@@ -24,6 +24,7 @@ export function createHttpDriverService(base = "/api"): DriverService {
   const ride = (j: Wire) => j.ride ?? undefined;
   return {
     history: () => fetchHistory(base),
+    ratings: () => call<RatingsData>("GET", "/driver/ratings", (j) => (j.counts && Array.isArray(j.reviews) ? (j as unknown as RatingsData) : undefined)),
     requests: () => call("GET", "/driver/requests", (j) => j.requests),
     current: () => call("GET", "/driver/rides/current", (j) => (j.ride === undefined ? undefined : j.ride)),
     accept: (id) => call("POST", `/driver/rides/${encodeURIComponent(id)}/accept`, ride, {}),
