@@ -1,9 +1,10 @@
 import { useSyncExternalStore } from "react";
 
 /**
- * Saved places — stored ON THIS DEVICE only (localStorage). There is no account/sync backend, so places are
- * not shared across devices and are cleared on sign-out. Addresses are free text: no geocoding or map pin yet.
- * Location data is personal: nothing here is sent anywhere.
+ * Saved places — kept in localStorage on this device and cleared on sign-out. When a sync service is connected and someone
+ * is signed in, the list is also kept in step with their account (see src/sync): local-first, so it works offline.
+ * Without a sync service nothing leaves the device. Addresses are free text: no geocoding or map pin yet.
+ * Location data is personal; the server returns it only to its owner.
  */
 export type PlaceKind = "home" | "work" | "other";
 export interface SavedPlace { id: string; kind: PlaceKind; name: string; address: string }
@@ -17,27 +18,30 @@ const KINDS: PlaceKind[] = ["home", "work", "other"];
 const clean = (s: unknown, max: number) => (typeof s === "string" ? s.replace(/\s+/g, " ").trim().slice(0, max) : "");
 
 /** Validate whatever is in storage — never trust it. */
+export function sanitize(raw: unknown): SavedPlace[] {
+  if (!Array.isArray(raw)) return [];
+  const out: SavedPlace[] = [];
+  for (const p of raw.slice(0, MAX_PLACES)) {
+    const kind = KINDS.includes(p?.kind) ? (p.kind as PlaceKind) : null;
+    const id = clean(p?.id, 40), name = clean(p?.name, MAX_NAME), address = clean(p?.address, MAX_ADDRESS);
+    if (kind && id && name && address && !out.some((o) => o.id === id)) out.push({ id, kind, name, address });
+  }
+  return out;
+}
 function load(): SavedPlace[] {
-  try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-    if (!Array.isArray(raw)) return [];
-    const out: SavedPlace[] = [];
-    for (const p of raw.slice(0, MAX_PLACES)) {
-      const kind = KINDS.includes(p?.kind) ? (p.kind as PlaceKind) : null;
-      const id = clean(p?.id, 40), name = clean(p?.name, MAX_NAME), address = clean(p?.address, MAX_ADDRESS);
-      if (kind && id && name && address && !out.some((o) => o.id === id)) out.push({ id, kind, name, address });
-    }
-    return out;
-  } catch { return []; }
+  try { return sanitize(JSON.parse(localStorage.getItem(KEY) ?? "[]")); } catch { return []; }
 }
 
 let cache: SavedPlace[] | null = null;
+export type ChangeOrigin = "local" | "remote" | "clear";
 const subs = new Set<() => void>();
+const listeners = new Set<(origin: ChangeOrigin) => void>();
 const get = () => (cache ??= load());
-function commit(next: SavedPlace[]) {
+function commit(next: SavedPlace[], origin: ChangeOrigin = "local") {
   cache = next;
   try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* storage unavailable: session only */ }
   subs.forEach((f) => f());
+  listeners.forEach((f) => f(origin));
 }
 
 export type PlaceInput = { kind: PlaceKind; name: string; address: string };
@@ -73,7 +77,11 @@ export const places = {
   },
   remove(id: string) { commit(get().filter((p) => p.id !== id)); },
   /** Used on sign-out so personal locations don't linger on a shared device. */
-  clear() { cache = []; try { localStorage.removeItem(KEY); } catch { /* ignore */ } subs.forEach((f) => f()); },
+  clear() { cache = []; try { localStorage.removeItem(KEY); } catch { /* ignore */ } subs.forEach((f) => f()); listeners.forEach((f) => f("clear")); },
+  /** Adopt a list that came from the server (re-validated here). Not treated as a user edit, so it is never pushed back. */
+  replaceAll(raw: unknown) { commit(sanitize(raw), "remote"); },
+  /** Subscribe to changes with their origin (used by sync). */
+  onChange(fn: (origin: ChangeOrigin) => void) { listeners.add(fn); return () => { listeners.delete(fn); }; },
   /** Test hook: forget the in-memory cache so the next read re-parses storage. */
   _reset() { cache = null; subs.forEach((f) => f()); },
 };

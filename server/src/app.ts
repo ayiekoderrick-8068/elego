@@ -8,6 +8,7 @@ import { DUMMY_HASH, hashPassword, verifyPassword } from "./passwords.js";
 import { normalizePhone } from "./phone.js";
 import { registerRides } from "./rides.js";
 import { registerMessages } from "./messages.js";
+import { registerSync } from "./sync.js";
 
 export interface AppOptions {
   db: Db;
@@ -16,7 +17,7 @@ export interface AppOptions {
   /** true in production: cookies are marked Secure. */
   secureCookies?: boolean;
   logger?: boolean;
-  limits?: { login?: number; register?: number; message?: number; windowMs?: number };
+  limits?: { login?: number; register?: number; message?: number; sync?: number; windowMs?: number };
 }
 
 const COOKIE = "elego_sid";
@@ -95,6 +96,7 @@ export function buildApp(opts: AppOptions) {
   // Routes live in a child plugin so they load AFTER the rate-limit/cookie/helmet plugins.
   void app.register(async (app) => {
   registerRides(app, db, auth);
+  registerSync(app, db, auth, { max: opts.limits?.sync ?? 60, timeWindow: opts.limits?.windowMs ?? 60_000 });
   registerMessages(app, db, auth, { max: opts.limits?.message ?? 30, timeWindow: opts.limits?.windowMs ?? 60_000 });
 
   app.get("/api/health", async () => ({ ok: true }));

@@ -64,6 +64,14 @@ export function openDb(path: string): Db {
     );
     CREATE INDEX IF NOT EXISTS messages_ride ON messages(ride_id, created_at);
     CREATE UNIQUE INDEX IF NOT EXISTS messages_client ON messages(sender_id, client_id) WHERE client_id IS NOT NULL;
+    CREATE TABLE IF NOT EXISTS user_data (
+      user_id    TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      key        TEXT NOT NULL,
+      version    INTEGER NOT NULL,
+      data       TEXT NOT NULL,
+      updated_at INTEGER NOT NULL,
+      PRIMARY KEY (user_id, key)
+    );
   `);
   return db;
 }

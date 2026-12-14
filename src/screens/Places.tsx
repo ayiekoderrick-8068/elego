@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useBooking } from "../booking/BookingContext";
+import { useSyncActive } from "../sync/SyncProvider";
 import { MAX_ADDRESS, MAX_NAME, MAX_PLACES, places, useSavedPlaces, validatePlace, type PlaceKind, type SavedPlace } from "../places/store";
 import { Button, EmptyState, Field, Header } from "../ui/components";
 import { Icon, type IconName } from "../ui/Icon";
@@ -15,13 +16,14 @@ export function SavedPlaces() {
   const toast = useToast();
   const { update } = useBooking();
   const list = useSavedPlaces();
+  const synced = useSyncActive();
   const [confirming, setConfirming] = useState<SavedPlace | null>(null);
   const full = list.length >= MAX_PLACES;
   return (
     <main className="screen">
       <Header title="Saved places" bell={false} />
       <h1 className="screen__title" style={{ marginTop: 20 }}>Saved places</h1>
-      <p className="screen__sub">Quick access to the places you go most. Saved on this device only.</p>
+      <p className="screen__sub">Quick access to the places you go most. {synced ? "Synced with your account when you're online." : "Saved on this device only."}</p>
       <div className="stack" style={{ marginTop: 24, gap: 12 }}>
         {list.map((p) => (
           <div key={p.id} className="place-card">
@@ -46,7 +48,7 @@ export function SavedPlaces() {
         <div className="scrim" role="presentation">
           <div className="dialog glass" role="alertdialog" aria-modal="true" aria-labelledby="del-t" aria-describedby="del-d">
             <h2 id="del-t" className="row__title" style={{ fontSize: 18 }}>Delete {confirming.name}?</h2>
-            <p id="del-d" className="row__sub" style={{ marginTop: 6 }}>This removes it from this device. You can add it again later.</p>
+            <p id="del-d" className="row__sub" style={{ marginTop: 6 }}>{synced ? "This removes it from your account and your other devices." : "This removes it from this device."} You can add it again later.</p>
             <div className="sheet__actions">
               <Button variant="secondary" autoFocus onClick={() => setConfirming(null)}>Cancel</Button>
               <Button variant="danger" onClick={() => { places.remove(confirming.id); setConfirming(null); toast("Place deleted."); }}>Delete</Button>

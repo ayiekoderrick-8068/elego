@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { MAX_CONTACTS, MAX_NAME, contacts, formatPhone, useTrustedContacts, validateContact, type ContactErrors, type TrustedContact } from "../safety/contacts";
 import { useAuth } from "../auth/AuthContext";
+import { useSyncActive } from "../sync/SyncProvider";
 import { Button, Dock, DRIVER_TABS, EmptyState, Field, Header } from "../ui/components";
 import { Icon } from "../ui/Icon";
 import { useToast } from "../ui/Toast";
@@ -25,6 +26,7 @@ export function Safety() {
   const { role } = useAuth();
   const toast = useToast();
   const list = useTrustedContacts();
+  const synced = useSyncActive();
   const [adding, setAdding] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -65,7 +67,7 @@ export function Safety() {
         <p className="note-text" style={{ marginTop: 10 }}>These open your phone's dialer. Elego can't contact emergency services or share your location for you.</p>
 
         <h2 className="menu__label">Trusted contacts</h2>
-        <p className="row__sub" style={{ marginBottom: 12 }}>Saved on this device only. Elego does not notify them — use these to call someone yourself.</p>
+        <p className="row__sub" style={{ marginBottom: 12 }}>{synced ? "Synced with your account when you're online." : "Saved on this device only."} Elego does not notify them — use these to call someone yourself.</p>
         <div className="stack" style={{ gap: 11 }}>
           {list.map((c) => (
             <div key={c.id} className="place-card">
@@ -111,7 +113,7 @@ export function Safety() {
         <div className="scrim" role="presentation">
           <div className="dialog glass" role="alertdialog" aria-modal="true" aria-labelledby="rm-t" aria-describedby="rm-d">
             <h2 id="rm-t" className="row__title" style={{ fontSize: 18 }}>Remove {confirming.name}?</h2>
-            <p id="rm-d" className="row__sub" style={{ marginTop: 6 }}>They'll be removed from this device. You can add them again later.</p>
+            <p id="rm-d" className="row__sub" style={{ marginTop: 6 }}>{synced ? "They'll be removed from your account and your other devices." : "They'll be removed from this device."} You can add them again later.</p>
             <div className="sheet__actions">
               <Button variant="secondary" autoFocus onClick={() => setConfirming(null)}>Cancel</Button>
               <Button variant="danger" onClick={() => { contacts.remove(confirming.id); setConfirming(null); toast("Contact removed."); }}>Remove</Button>
