@@ -1,6 +1,6 @@
 # Fly.io config: one machine running the app image (API + web), HTTPS handled by Fly.
 # Nothing here is a secret. Edit `app` and ALLOWED_ORIGINS, then see docs/DEPLOYMENT.md ("Fly.io").
-app = "CHANGE-ME-elego"          # must be globally unique; Fly gives https://<app>.fly.dev
+app = "elego"          # must be globally unique; Fly gives https://<app>.fly.dev
 primary_region = "jnb"           # Johannesburg, the closest Fly region to Nairobi
 
 [build]
@@ -8,7 +8,7 @@ primary_region = "jnb"           # Johannesburg, the closest Fly region to Nairo
 
 [env]
   # Must equal your public origin exactly (https, no path). Server refuses to start otherwise.
-  ALLOWED_ORIGINS = "https://CHANGE-ME-elego.fly.dev"
+  ALLOWED_ORIGINS = "https://elego.fly.dev"
   TRUST_PROXY = "true"           # behind Fly's proxy, so rate limits see the real client IP
 
 [[mounts]]
