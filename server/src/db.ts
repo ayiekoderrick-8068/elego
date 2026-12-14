@@ -28,6 +28,22 @@ export function openDb(path: string): Db {
       expires_at INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS sessions_user ON sessions(user_id);
+    CREATE TABLE IF NOT EXISTS rides (
+      id           TEXT PRIMARY KEY,
+      passenger_id TEXT NOT NULL REFERENCES users(id),
+      driver_id    TEXT REFERENCES users(id),
+      pickup       TEXT NOT NULL,
+      destination  TEXT NOT NULL,
+      ride_type    TEXT NOT NULL,
+      payment      TEXT NOT NULL,
+      status       TEXT NOT NULL CHECK (status IN ('searching','accepted','arrived','in_progress','completed','cancelled')),
+      cancelled_by TEXT,
+      cancel_reason TEXT,
+      created_at   INTEGER NOT NULL,
+      updated_at   INTEGER NOT NULL
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS rides_one_active_per_passenger ON rides(passenger_id) WHERE status IN ('searching','accepted','arrived','in_progress');
+    CREATE UNIQUE INDEX IF NOT EXISTS rides_one_active_per_driver ON rides(driver_id) WHERE driver_id IS NOT NULL AND status IN ('accepted','arrived','in_progress');
   `);
   return db;
 }

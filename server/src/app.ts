@@ -6,6 +6,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { Db } from "./db.js";
 import { DUMMY_HASH, hashPassword, verifyPassword } from "./passwords.js";
 import { normalizePhone } from "./phone.js";
+import { registerRides } from "./rides.js";
 
 export interface AppOptions {
   db: Db;
@@ -92,6 +93,8 @@ export function buildApp(opts: AppOptions) {
 
   // Routes live in a child plugin so they load AFTER the rate-limit/cookie/helmet plugins.
   void app.register(async (app) => {
+  registerRides(app, db, auth);
+
   app.get("/api/health", async () => ({ ok: true }));
 
   app.post("/api/auth/register", { config: { rateLimit: { max: opts.limits?.register ?? 5, timeWindow: windowMs } } }, async (req, reply) => {

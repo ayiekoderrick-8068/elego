@@ -123,3 +123,8 @@
 - New `/promo` (passengers; linked from Account and from Payment methods): code entry with client-side format checking (4-20 characters, letters/digits/hyphens, upper-cased, spaces removed) and an empty "Your promos" state.
 - New promo service boundary `src/promos/service.tsx` (`PromoService.redeem?`, `PromoProvider`, `usePromos`). The default has no `redeem`, so submitting a valid code says "Promo codes aren't connected yet. Your code wasn't applied and nothing was changed." No discount, credit or "applied" state is ever shown unless a connected service returns `applied`; invalid/failed/throwing services show an error and keep the typed code.
 - The code is only passed to a connected service and is never stored on the device (tested). No Figma frame; not visually compared.
+
+## Unreleased - ride requests
+- Server: ride lifecycle (request, cancel, driver accept and trip steps) with ownership checks and tests (30 server tests).
+- App: HttpRideService; Finding driver now sends a real request and shows a driver only when the server reports one. Without a service nothing is sent.
+- Root test run excludes server/ (run server tests with: cd server && npm test).

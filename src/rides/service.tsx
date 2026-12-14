@@ -11,7 +11,18 @@ export interface CancelRequest { stage: CancelStage; reason?: string }
 export type CancelResult =
   | { status: "confirmed"; message?: string }
   | { status: "unavailable" | "failed"; message: string };
-export interface RideService { cancel?(req: CancelRequest): Promise<CancelResult> }
+export interface RideRequest { pickup: string; destination: string; rideType: string; payment: string }
+export type RideState = "searching" | "accepted" | "arrived" | "in_progress" | "completed" | "cancelled";
+export interface RideSnapshot { state: RideState; driverName?: string }
+export type RequestResult = { status: "ok"; ride: RideSnapshot } | { status: "unavailable" | "failed"; message: string };
+export type CurrentResult = { status: "ok"; ride: RideSnapshot | null } | { status: "unavailable" | "failed"; message: string };
+export interface RideService {
+  cancel?(req: CancelRequest): Promise<CancelResult>;
+  /** Create a real ride request. Absent => nothing is sent to anyone. */
+  request?(req: RideRequest): Promise<RequestResult>;
+  /** The signed-in rider ride in progress (matched driver, progress), or null. */
+  current?(): Promise<CurrentResult>;
+}
 
 export const unavailableRideService: RideService = {};
 const C = createContext<RideService>(unavailableRideService);

@@ -8,3 +8,9 @@ Fastify + SQLite (node:sqlite, Node 22.5+). Auth only so far: register, login, l
 - Env: DATABASE_PATH, PORT, HOST, ALLOWED_ORIGINS (comma list), NODE_ENV=production (Secure cookies; serve behind TLS).
 - Not built yet: phone/OTP verification and password reset (need an SMS provider), rides, payments (need provider credentials).
 - Passwords: scrypt. Sessions: random token in an httpOnly SameSite=Lax cookie, only its SHA-256 stored. Login is rate-limited and locks after 5 failures.
+
+## Rides (passenger + driver)
+- Passenger: POST /api/rides, GET /api/rides/current, POST /api/rides/current/cancel.
+- Driver: GET /api/driver/requests, GET /api/driver/rides/current, POST /api/driver/rides/:id/accept, POST /api/driver/rides/:id/status (arrived, in_progress, completed in order).
+- One active ride per passenger and per driver (enforced by unique indexes). Roles and ownership are checked on every route; drivers never see passenger contact details.
+- Fares are not handled yet: pricing needs a distance source and a pricing decision, and the server will never trust a client-sent fare.

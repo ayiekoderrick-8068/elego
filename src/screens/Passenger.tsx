@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useBooking, type PaymentMethod } from "../booking/BookingContext";
 import { useSavedPlaces } from "../places/store";
 import { useTheme } from "../theme/ThemeProvider";
+import { useRides } from "../rides/service";
 import {
   SAMPLE_DRIVER, SAMPLE_PLACES, SAMPLE_RECENT, SAMPLE_RIDES, SAMPLE_TRIP, SAMPLE_WALLET_BALANCE, kes,
 } from "../demo/sample";
@@ -254,14 +255,50 @@ export function ScheduleRide() {
 export function FindingDriver() {
   const nav = useNavigate();
   const { booking } = useBooking();
+  const rides = useRides();
+  const connected = !!(rides.request && rides.current);
   const [timedOut, setTimedOut] = useState(false);
-  useEffect(() => { const t = setTimeout(() => setTimedOut(true), 8000); return () => clearTimeout(t); }, []);
+  // With a connected ride service the request is real and the match comes from the server; without one, nothing is sent.
+  const [live, setLive] = useState<{ phase: "searching" | "matched" | "error"; driver?: string; message?: string }>({ phase: "searching" });
+  const started = useRef(false);
+  useEffect(() => { if (connected) return; const t = setTimeout(() => setTimedOut(true), 8000); return () => clearTimeout(t); }, [connected]);
+  useEffect(() => {
+    if (!connected || started.current) return;
+    started.current = true;
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const poll = async () => {
+      const r = await rides.current!();
+      if (!alive) return;
+      if (r.status !== "ok") { setLive({ phase: "error", message: r.message }); return; }
+      if (!r.ride || r.ride.state === "cancelled") { nav("/home", { replace: true }); return; }
+      if (r.ride.state !== "searching") { setLive({ phase: "matched", driver: r.ride.driverName }); return; }
+      timer = setTimeout(poll, 3000);
+    };
+    (async () => {
+      const made = await rides.request!({ pickup: booking.pickup, destination: booking.destination, rideType: booking.ride.id, payment: booking.payment });
+      if (!alive) return;
+      // "already have a ride in progress" is fine: keep following that ride instead of showing an error.
+      if (made.status !== "ok" && !/already have a ride/i.test(made.message)) { setLive({ phase: "error", message: made.message }); return; }
+      poll();
+    })();
+    return () => { alive = false; clearTimeout(timer); };
+  }, [connected, rides, booking, nav]);
   return (
     <main className="screen">
       <Header title="Finding ride" />
       <div style={{ marginTop: 12 }}><MapView cars height={330} /></div>
       <BottomSheet label="Finding driver">
-        {timedOut ? (
+        {connected && live.phase === "error" ? (
+          <ErrorState title="Couldn't request a ride" body={live.message ?? "Something went wrong."} />
+        ) : connected && live.phase === "matched" ? (
+          <div className="success" style={{ padding: "8px 0 4px" }} role="status">
+            <span className="success__badge"><Icon name="check" size={26} /></span>
+            <strong className="success__title">Driver found</strong>
+            <span className="success__sub">{live.driver ? `${live.driver} accepted your request.` : "A driver accepted your request."}</span>
+            <div style={{ marginTop: 12 }}><Button onClick={() => nav("/ride/tracking")}>Track ride</Button></div>
+          </div>
+        ) : !connected && timedOut ? (
           <ErrorState title="No drivers connected" body="Driver dispatch isn't connected yet, so this request can't be matched." />
         ) : (
           <div className="success" style={{ padding: "8px 0 4px" }} role="status">
