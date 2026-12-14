@@ -36,8 +36,8 @@ COPY --from=server /srv/dist ./dist
 COPY --from=web /app/dist ./web
 # The entrypoint fixes /data ownership (hosts mount volumes as root) and then drops to the unprivileged
 # "node" user, so the server never runs as root.
-COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
-RUN mkdir -p /data && chown node:node /data
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod 755 /usr/local/bin/docker-entrypoint.sh && mkdir -p /data && chown node:node /data
 VOLUME /data
 EXPOSE 8787
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
