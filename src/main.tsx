@@ -13,21 +13,24 @@ import { WalletProvider } from "./payments/WalletContext";
 import { createHttpAuthService } from "./auth/http";
 import { RideProvider } from "./rides/service";
 import { createHttpRideService } from "./rides/http";
+import { DriverProvider } from "./driver/service";
+import { createHttpDriverService } from "./driver/http";
 
 // API base: same-origin "/api" (Vite proxies it to the server in dev); set VITE_API_URL for a hosted server.
 const authService = createHttpAuthService(import.meta.env.VITE_API_URL ?? "/api");
 const rideService = createHttpRideService(import.meta.env.VITE_API_URL ?? "/api");
+const driverService = createHttpDriverService(import.meta.env.VITE_API_URL ?? "/api");
 const previewRole = (import.meta.env.DEV ? import.meta.env.VITE_PREVIEW_ROLE : undefined) as Role | undefined;
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ThemeProvider>
       <ToastProvider>
-        <AuthProvider initialRole={previewRole ?? null} service={authService}><WalletProvider><BookingProvider><RideProvider service={rideService}>
+        <AuthProvider initialRole={previewRole ?? null} service={authService}><WalletProvider><BookingProvider><RideProvider service={rideService}><DriverProvider service={driverService}>
           <BrowserRouter>
             <App />
           </BrowserRouter>
-        </RideProvider></BookingProvider></WalletProvider></AuthProvider>
+        </DriverProvider></RideProvider></BookingProvider></WalletProvider></AuthProvider>
       </ToastProvider>
     </ThemeProvider>
   </StrictMode>,

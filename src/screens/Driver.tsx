@@ -5,11 +5,14 @@ import { BottomSheet, Button, DRIVER_TABS, Dock, EmptyState, Header, HeroCard, S
 import { Icon } from "../ui/Icon";
 import { KeyValueCard, MapView } from "../ui/ride";
 import { useToast } from "../ui/Toast";
+import { isLive, useDriverService } from "../driver/service";
+import { LiveActive, LivePickup, LiveRequest, LiveRequests } from "./DriverLive";
 
 /* 06 Driver dashboard. Online state is local only: no dispatch backend yet, so no real requests arrive. */
 export function DriverDashboard() {
   const nav = useNavigate();
   const [online, setOnline] = useState(true);
+  const live = isLive(useDriverService());
   return (
     <>
       <main className="screen screen--with-dock">
@@ -28,7 +31,7 @@ export function DriverDashboard() {
           <HeroCard label="Today's earnings" amount={kes(SAMPLE_DRIVER_TODAY.earnings)} sub={`${SAMPLE_DRIVER_TODAY.trips} trips completed`} />
         </div>
         <h2 className="section" style={{ margin: "30px 0 12px" }}>Nearby requests</h2>
-        {online ? (
+        {live ? <LiveRequests online={online} /> : online ? (
           <div className="req">
             <span className="req__eyebrow">New ride request</span>
             <strong className="req__fare">{kes(R.fare)}</strong>
@@ -49,6 +52,9 @@ export function DriverDashboard() {
 
 /* 26 Incoming ride request */
 export function DriverRequest() {
+  return isLive(useDriverService()) ? <LiveRequest /> : <SampleRequest />;
+}
+function SampleRequest() {
   const nav = useNavigate();
   return (
     <main className="screen">
@@ -76,6 +82,9 @@ export function DriverRequest() {
 
 /* 27 Driver pickup */
 export function DriverPickup() {
+  return isLive(useDriverService()) ? <LivePickup /> : <SamplePickup />;
+}
+function SamplePickup() {
   const nav = useNavigate();
   const toast = useToast();
   return (
@@ -101,6 +110,9 @@ export function DriverPickup() {
 
 /* 28 Active ride */
 export function DriverActiveRide() {
+  return isLive(useDriverService()) ? <LiveActive /> : <SampleActive />;
+}
+function SampleActive() {
   const nav = useNavigate();
   const toast = useToast();
   return (

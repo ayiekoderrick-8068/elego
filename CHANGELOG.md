@@ -128,3 +128,8 @@
 - Server: ride lifecycle (request, cancel, driver accept and trip steps) with ownership checks and tests (30 server tests).
 - App: HttpRideService; Finding driver now sends a real request and shows a driver only when the server reports one. Without a service nothing is sent.
 - Root test run excludes server/ (run server tests with: cd server && npm test).
+
+## Unreleased - driver dispatch
+- App: DriverService boundary + HTTP implementation. Dashboard, Request, Pickup and Active ride use real requests and trip steps when connected (accept, arrived, start, complete), and keep the labelled sample flow when not.
+- Live driver screens show no sample passenger, fare or route; fare reads as not set until pricing exists.
+- Verified end to end against the running server (passenger request, driver accept, arrived, in_progress, completed). 188 app tests, 30 server tests.
