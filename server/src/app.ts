@@ -9,6 +9,7 @@ import { normalizePhone } from "./phone.js";
 import { registerRides } from "./rides.js";
 import { registerMessages } from "./messages.js";
 import { registerSync } from "./sync.js";
+import { registerAccount, type ConfirmResult } from "./account.js";
 
 export interface AppOptions {
   db: Db;
@@ -17,7 +18,7 @@ export interface AppOptions {
   /** true in production: cookies are marked Secure. */
   secureCookies?: boolean;
   logger?: boolean;
-  limits?: { login?: number; register?: number; message?: number; sync?: number; windowMs?: number };
+  limits?: { login?: number; register?: number; message?: number; sync?: number; account?: number; windowMs?: number };
 }
 
 const COOKIE = "elego_sid";
@@ -95,6 +96,16 @@ export function buildApp(opts: AppOptions) {
 
   // Routes live in a child plugin so they load AFTER the rate-limit/cookie/helmet plugins.
   void app.register(async (app) => {
+  // Re-confirm the current password (for export/deletion). Wrong attempts share the sign-in lockout.
+  async function confirmPassword(u: UserRow, password: string): Promise<ConfirmResult> {
+    if (u.locked_until > Date.now()) { await verifyPassword(password, DUMMY_HASH); return "locked"; }
+    if (await verifyPassword(password, u.password_hash)) { if (u.failed_logins) q.setFailed.run(0, 0, u.id); return "ok"; }
+    const fails = u.failed_logins + 1;
+    q.setFailed.run(fails >= MAX_FAILED ? 0 : fails, fails >= MAX_FAILED ? Date.now() + LOCK_MS : 0, u.id);
+    return "wrong";
+  }
+  registerAccount(app, { db, auth, confirmPassword, clearSession: (reply) => void reply.clearCookie(COOKIE, { path: "/" }), limit: { max: opts.limits?.account ?? 5, timeWindow: opts.limits?.windowMs ?? 60_000 } });
+
   registerRides(app, db, auth);
   registerSync(app, db, auth, { max: opts.limits?.sync ?? 60, timeWindow: opts.limits?.windowMs ?? 60_000 });
   registerMessages(app, db, auth, { max: opts.limits?.message ?? 30, timeWindow: opts.limits?.windowMs ?? 60_000 });

@@ -7,3 +7,7 @@ if (!window.matchMedia) {
     addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false,
   })) as unknown as typeof window.matchMedia;
 }
+
+// Async queries (findBy*, waitFor) wait up to 1s by default, which is tight when the whole suite runs in parallel.
+import { configure } from "@testing-library/react";
+configure({ asyncUtilTimeout: 4000 });

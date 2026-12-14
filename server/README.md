@@ -18,3 +18,4 @@ Fastify + SQLite (node:sqlite, Node 22.5+). Auth only so far: register, login, l
 - Ratings: POST /api/rides/:id/rating (rider, completed trip, once), GET /api/driver/ratings.
 - Messages: GET/POST /api/messages (own active ride only; 500 chars; clientId for safe retries).
 - Sync: GET/PUT /api/sync/places and /api/sync/contacts (versioned; stale write returns 409 with the current list).
+- Account: POST /api/account/export and /api/account/delete (password required; deletion anonymises, see account.ts).

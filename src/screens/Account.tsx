@@ -50,6 +50,7 @@ export function Account() {
               <div className="menu">
                 <Row icon="edit" label="Edit profile" to="/profile/edit" />
                 <Row icon="lock" label="Security" to="/security" />
+                <Row icon="shield" label="Your data & privacy" to="/account/data" />
                 {!driver && <Row icon="pin" label="Saved places" to="/places" />}
                 {driver && <Row icon="car" label="Vehicle details" to="/driver/vehicle" />}
                 {driver && <Row icon="star" label="Ratings & reviews" to="/driver/ratings" />}

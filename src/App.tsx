@@ -1,3 +1,4 @@
+import { YourData } from "./screens/YourData";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { ForgotPassword, Login, Onboarding, Register, ResetPassword, VerifyOtp, Welcome } from "./screens/Auth";
 import { Account } from "./screens/Account";
@@ -61,6 +62,7 @@ export default function App() {
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/profile/edit" element={<EditProfile />} />
         <Route path="/security" element={<Security />} />
+        <Route path="/account/data" element={<YourData />} />
         <Route path="/safety" element={<Safety />} />
         <Route path="/help" element={<Help />} />
         <Route path="/wallet" element={<WalletHome />} />

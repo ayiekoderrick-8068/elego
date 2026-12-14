@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { randomUUID } from "node:crypto";
 import type { Db } from "./db.js";
+import { firstName } from "./account.js";
 
 /**
  * Ride lifecycle: searching -> accepted -> arrived -> in_progress -> completed, or cancelled.
@@ -94,7 +95,7 @@ export function registerRides(app: FastifyInstance, db: Db, auth: AuthFn) {
     if (!a) return reply.code(401).send({ message: "Not signed in." });
     if (a.user.role === "driver") {
       const rows = q.historyDriver.all(a.user.id) as unknown as Row[];
-      return { trips: rows.map((r) => ({ ...view(r), rider: (r.rider_name ?? "").trim().split(/\s+/)[0] || "Rider" })) };
+      return { trips: rows.map((r) => ({ ...view(r), rider: firstName(r.rider_name ?? "") })) };
     }
     return { trips: (q.historyPassenger.all(a.user.id) as unknown as Row[]).map(pview) };
   });
@@ -146,7 +147,7 @@ export function registerRides(app: FastifyInstance, db: Db, auth: AuthFn) {
     const count = Object.values(counts).reduce((x, y) => x + y, 0);
     const sum = ([1, 2, 3, 4, 5] as const).reduce((x, l) => x + l * counts[l], 0);
     const reviews = (q.ratingReviews.all(a.user.id) as unknown as { id: string; stars: number; comment: string | null; tags: string; created_at: number; rider_name: string }[]).map((r) => ({
-      id: r.id, stars: r.stars, comment: r.comment, tags: JSON.parse(r.tags) as string[], createdAt: r.created_at, rider: r.rider_name.trim().split(/\s+/)[0] || "Rider",
+      id: r.id, stars: r.stars, comment: r.comment, tags: JSON.parse(r.tags) as string[], createdAt: r.created_at, rider: firstName(r.rider_name),
     }));
     return { count, average: count ? Math.round((sum / count) * 10) / 10 : null, counts, reviews };
   });

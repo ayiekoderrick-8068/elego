@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import { randomUUID } from "node:crypto";
 import type { Db } from "./db.js";
+import { firstName } from "./account.js";
 
 /**
  * Trip chat. A conversation exists only for an ACTIVE ride that has a driver (accepted, arrived or in progress), and
@@ -16,7 +17,6 @@ interface Chat { ride_id: string; passenger_id: string; driver_id: string; drive
 interface MsgRow { id: string; sender_id: string; body: string; created_at: number; client_id: string | null }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
-const firstName = (n: string) => n.trim().split(/\s+/)[0] || "Rider";
 
 export function registerMessages(app: FastifyInstance, db: Db, auth: AuthFn, sendLimit: { max: number; timeWindow: number }) {
   const q = {

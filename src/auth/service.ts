@@ -24,6 +24,10 @@ export interface AuthService {
   signOut?(): Promise<void>;
   /** Optional. Persist profile changes SERVER-side. Absent => the UI reports "not connected" and saves nothing. */
   updateProfile?(req: { name: string; phone: string; email?: string }): Promise<Result>;
+  /** Optional. Download a copy of the account's data. Must re-check the password server-side. */
+  exportData?(req: { password: string }): Promise<Result<{ filename: string; contents: string }>>;
+  /** Optional. Permanently delete the account. Must re-check the password server-side; absent => the UI says it isn't connected. */
+  deleteAccount?(req: { password: string }): Promise<Result>;
   /** Optional. Must verify `current` server-side before changing the password and should revoke other sessions. */
   changePassword?(req: { current: string; next: string }): Promise<Result>;
 }

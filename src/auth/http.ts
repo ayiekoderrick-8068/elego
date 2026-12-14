@@ -51,6 +51,23 @@ export function createHttpAuthService(base = "/api"): AuthService {
       const { res } = await call("POST", "/auth/password", { current, next });
       return res.ok ? { ok: true, data: undefined } : res;
     },
+    async exportData({ password }) {
+      try {
+        const r = await fetch(base + "/account/export", {
+          method: "POST", credentials: "include", headers: { "content-type": "application/json" }, body: JSON.stringify({ password }),
+        });
+        if (!r.ok) {
+          const j = (await r.json().catch(() => ({}))) as { message?: unknown };
+          return { ok: false, message: typeof j.message === "string" ? j.message : "Something went wrong. Please try again." };
+        }
+        const name = /filename="([\w.-]+)"/.exec(r.headers.get("content-disposition") ?? "")?.[1] ?? "elego-data.json";
+        return { ok: true, data: { filename: name, contents: await r.text() } };
+      } catch { return { ok: false, message: UNREACHABLE }; }
+    },
+    async deleteAccount({ password }) {
+      const { res } = await call("POST", "/account/delete", { password });
+      return res.ok ? { ok: true, data: undefined } : res;
+    },
     async signOut() {
       await call("POST", "/auth/logout", {});
     },
