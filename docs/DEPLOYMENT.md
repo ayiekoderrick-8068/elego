@@ -41,6 +41,21 @@ No secret is required by the server today. When SMS or payments are added, their
 5. Create the first driver (drivers are never self-registered):
    `docker compose exec -e DRIVER_PASSWORD='choose-a-strong-one' app node dist/cli/create-driver.js "Full Name" 0712345678`. Use a one-time password and have the driver change it.
 
+## Fly.io (single container: API + web)
+
+`fly.toml` runs the same image on one Fly machine with a persistent volume. Fly provides HTTPS, so Caddy is not used. Nothing has been deployed; these steps are for you to run with your own Fly account.
+
+1. Install `flyctl` and sign in: `fly auth login`.
+2. Edit `fly.toml`: set `app` to a unique name and `ALLOWED_ORIGINS` to `https://<that-name>.fly.dev` (or your custom domain, once added).
+3. `fly apps create <that-name>` then `fly volumes create elego_data --size 1 --region jnb`.
+4. `fly deploy`. Keep exactly one machine (`fly scale count 1`); do not add more.
+5. Check `https://<that-name>.fly.dev/api/health`.
+6. Create the driver with a strong one-time password you choose (never reuse the dev passwords):
+   `fly ssh console -C "env DRIVER_PASSWORD=<strong-password> node dist/cli/create-driver.js 'Full Name' 0712345678"`
+7. Passengers register themselves in the app. Backups: `fly ssh console -C "node dist/cli/backup.js"`, then download them off the volume; also consider `fly volumes snapshots`.
+
+Notes: the image entrypoint runs briefly as root to fix volume ownership, then runs the server as the `node` user. The local development accounts do not exist there and must not be recreated with their dev passwords.
+
 ## Backups and restore
 
 - Backup: `docker compose exec app node dist/cli/backup.js` (writes to `/data/backups`, keeps the newest `BACKUP_KEEP`). Schedule it daily with host cron, and **copy backups off the host**.

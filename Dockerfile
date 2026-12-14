@@ -34,12 +34,14 @@ COPY --from=server /srv/package.json ./package.json
 COPY --from=server /srv/node_modules ./node_modules
 COPY --from=server /srv/dist ./dist
 COPY --from=web /app/dist ./web
-# The data volume must be writable by the unprivileged "node" user.
+# The entrypoint fixes /data ownership (hosts mount volumes as root) and then drops to the unprivileged
+# "node" user, so the server never runs as root.
+COPY --chmod=755 docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN mkdir -p /data && chown node:node /data
-USER node
 VOLUME /data
 EXPOSE 8787
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:'+process.env.PORT+'/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 # ALLOWED_ORIGINS is required (the server refuses to start without it).
+ENTRYPOINT ["docker-entrypoint.sh"]
 CMD ["node", "dist/index.js"]

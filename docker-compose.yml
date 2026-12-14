@@ -18,6 +18,10 @@ services:
       - /tmp
     cap_drop:
       - ALL
+    cap_add: # only what the entrypoint needs to fix /data ownership and drop to the node user
+      - CHOWN
+      - SETUID
+      - SETGID
     security_opt:
       - no-new-privileges:true
 
